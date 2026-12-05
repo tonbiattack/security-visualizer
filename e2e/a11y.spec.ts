@@ -25,6 +25,21 @@ test.describe('アクセシビリティ', () => {
     expect(await seriousViolations(page)).toEqual([]);
   });
 
+  test('逆引き検索に重大な違反が無い', async ({ page }) => {
+    await page.goto('/#/findings');
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+
+  test('リスク判定に重大な違反が無い', async ({ page }) => {
+    await page.goto('/#/risk');
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+
+  test('このサイトについて に重大な違反が無い', async ({ page }) => {
+    await page.goto('/#/about');
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+
   test('ダークテーマでも重大な違反が無い', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: '暗', exact: true }).click();

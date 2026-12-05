@@ -116,6 +116,29 @@ export function HomePage() {
         </div>
       </section>
 
+      <section className="tool-links" aria-label="診断とリスクの入口">
+        <Link className="tool-link" to="/findings">
+          <span className="tool-link__kicker">DIAGNOSIS</span>
+          <span className="tool-link__title">診断の指摘から探す</span>
+          <span className="tool-link__text">
+            「Secure 未設定」「CWE-79」などの指摘名から、対応する教材へ逆引きできます。
+          </span>
+          <span className="tool-link__go" aria-hidden="true">
+            →
+          </span>
+        </Link>
+        <Link className="tool-link" to="/risk">
+          <span className="tool-link__kicker">RISK</span>
+          <span className="tool-link__title">構成から優先度を整理する</span>
+          <span className="tool-link__text">
+            公開範囲・認証・機密性を答えると、成立条件と残存リスクから対応の順番を整理します。
+          </span>
+          <span className="tool-link__go" aria-hidden="true">
+            →
+          </span>
+        </Link>
+      </section>
+
       <section className="catalog" aria-labelledby="catalog-title">
         <div className="catalog__head">
           <h2 id="catalog-title" className="section-title">

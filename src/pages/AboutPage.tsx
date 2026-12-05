@@ -37,9 +37,26 @@ export function AboutPage() {
         </ul>
       </section>
 
+      <section className="block" aria-labelledby="about-tools">
+        <h2 id="about-tools" className="section-title">
+          <span className="section-title__no">02</span>診断結果と構成から探す
+        </h2>
+        <p>
+          教材を読む入口は、一覧だけではありません。診断レポートの指摘名・別名・CWE 番号から対応する教材を
+          引ける「<Link to="/findings">逆引き検索</Link>」と、公開範囲・認証方式・既存の対策から修正の優先度を
+          整理する「<Link to="/risk">リスク判定</Link>」を用意しています。
+        </p>
+        <ul className="list">
+          <li>逆引きは表記揺れを吸収し、CWE は脆弱性の分類としてのみ扱います（CVE 番号とは区別）。</li>
+          <li>リスク判定は 6 テーマの質問に答えると、成立条件・前提・次に確認すること・推奨対策を返します。</li>
+          <li>どちらも固定データとブラウザ内の計算だけで動き、回答は保存も送信もしません。</li>
+          <li>判定は正式なリスクスコアではなく、未知の回答は「要追加調査」として安全側に倒します。</li>
+        </ul>
+      </section>
+
       <section className="block" aria-labelledby="about-safety">
         <h2 id="about-safety" className="section-title">
-          <span className="section-title__no">02</span>安全上の方針
+          <span className="section-title__no">03</span>安全上の方針
         </h2>
         <div className="panel">
           <ul className="list">
@@ -58,10 +75,12 @@ export function AboutPage() {
 
       <section className="block" aria-labelledby="about-how">
         <h2 id="about-how" className="section-title">
-          <span className="section-title__no">03</span>使い方
+          <span className="section-title__no">04</span>使い方
         </h2>
         <ol className="list list--ordered">
           <li>一覧から気になる教材を選びます。検索はタイトル・概要・タグ・本文が対象です。</li>
+          <li>診断結果がある場合は「逆引き検索」で指摘名か CWE 番号を入れ、対応する教材へ移ります。</li>
+          <li>どこから直すか迷う場合は「リスク判定」で構成を答え、優先度と前提を確認します。</li>
           <li>「仕組みの図解」で再生ボタンを押し、登場人物とデータの流れを順に確認します。</li>
           <li>「対策前後の比較」で条件を切り替え、結果の差分を読みます。</li>
           <li>「コードで比べる」で脆弱な例と修正例を見比べ、最後に限界と参考資料を確認します。</li>
@@ -74,7 +93,7 @@ export function AboutPage() {
 
       <section className="block" aria-labelledby="about-tech">
         <h2 id="about-tech" className="section-title">
-          <span className="section-title__no">04</span>技術構成
+          <span className="section-title__no">05</span>技術構成
         </h2>
         <p>
           React + TypeScript + Vite で構築し、図解は SVG で描いています。暗号の教材では Web Crypto API
@@ -85,7 +104,7 @@ export function AboutPage() {
 
       <section className="block" aria-labelledby="about-add">
         <h2 id="about-add" className="section-title">
-          <span className="section-title__no">05</span>教材の追加
+          <span className="section-title__no">06</span>教材の追加
         </h2>
         <p>
           教材は <code>src/lessons/&lt;slug&gt;/index.tsx</code> に 1 ファイルずつ置き、
@@ -97,7 +116,7 @@ export function AboutPage() {
 
       <section className="block" aria-labelledby="about-license">
         <h2 id="about-license" className="section-title">
-          <span className="section-title__no">06</span>ライセンス
+          <span className="section-title__no">07</span>ライセンス
         </h2>
         <p>
           コードは MIT ライセンスです。教材本文の引用・参考にした仕様やドキュメントは、各教材の参考資料に

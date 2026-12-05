@@ -3,6 +3,8 @@ import { HashRouter, Link, NavLink, Route, Routes, useLocation } from 'react-rou
 import { useTheme, type ThemeChoice } from './lib/theme';
 import { HomePage } from './pages/HomePage';
 import { LessonPage } from './pages/LessonPage';
+import { FindingsPage } from './pages/FindingsPage';
+import { RiskPage } from './pages/RiskPage';
 import { AboutPage } from './pages/AboutPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
@@ -78,6 +80,8 @@ function Shell() {
             <NavLink to="/" end>
               教材一覧
             </NavLink>
+            <NavLink to="/findings">逆引き検索</NavLink>
+            <NavLink to="/risk">リスク判定</NavLink>
             <NavLink to="/about">この教材について</NavLink>
             <a
               href="https://github.com/tonbiattack/security-visualizer"
@@ -96,6 +100,8 @@ function Shell() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/lessons/:slug" element={<LessonPage />} />
+          <Route path="/findings" element={<FindingsPage />} />
+          <Route path="/risk" element={<RiskPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
