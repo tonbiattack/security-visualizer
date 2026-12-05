@@ -1,0 +1,177 @@
+import { useState } from 'react'
+import { DemoFrame } from '../../components/DemoFrame'
+import { NoteList, Segmented, Switch, Verdict } from '../../components/controls'
+import { evaluateCsrf } from '../../lib/csrf'
+import type { CsrfDefense } from '../../lib/csrf'
+import type { Lesson } from '../../types'
+
+const DEFENSES: { value: CsrfDefense; label: string; detail: string }[] = [
+  { value: 'none', label: '対策なし', detail: 'Cookie のセッションだけで認証する' },
+  { value: 'token', label: 'CSRF トークン', detail: 'フォームに秘密の値を埋め、送信時に照合する' },
+  { value: 'samesite', label: 'SameSite 属性', detail: 'クロスサイトのリクエストに Cookie を付けない' },
+  { value: 'both', label: '両方を併用', detail: 'トークンと属性の両方で確認する' },
+]
+
+function CsrfDemo() {
+  const [defense, setDefense] = useState<CsrfDefense>('none')
+  const [crossSite, setCrossSite] = useState(true)
+  const [attackerKnowsToken, setAttackerKnowsToken] = useState(false)
+
+  const result = evaluateCsrf({ defense, attackerKnowsToken, crossSite })
+
+  return (
+    <DemoFrame
+      title="攻撃者のページから送金リクエストを送る"
+      intro="被害者が銀行サイトにログイン済みの状態で、攻撃者のページを開いたとします。対策の組み合わせを変えて、リクエストが通るかを比べます。"
+    >
+      <Segmented<CsrfDefense>
+        label="サーバー側の対策"
+        value={defense}
+        onChange={setDefense}
+        options={DEFENSES}
+      />
+
+      <div className="demo-grid">
+        <Switch
+          label="攻撃者のページから送信する（クロスサイト）"
+          hint="オフにすると、正規のページから送信した場合を表します"
+          checked={crossSite}
+          onChange={setCrossSite}
+        />
+        <Switch
+          label="攻撃者がトークンの値を知っている"
+          hint="XSS でページ内容を読まれた場合など。ここだけでは防げません"
+          checked={attackerKnowsToken}
+          onChange={setAttackerKnowsToken}
+          disabled={defense === 'none' || defense === 'samesite'}
+        />
+      </div>
+
+      <div className="demo-row">
+        <div className="result-box">
+          <span className="result-box__label">送信されるリクエスト</span>
+          <code className="mono">
+            POST /transfer  from=口座A&to=攻撃者&amount=100000
+          </code>
+        </div>
+        <div className={`result-box${result.cookieSent ? ' result-box--bad' : ' result-box--ok'}`}>
+          <span className="result-box__label">セッション Cookie</span>
+          {result.cookieSent ? '自動で付与される' : '付与されない'}
+        </div>
+      </div>
+
+      <Verdict tone={result.verdict} title={result.title}>
+        <p>{result.detail}</p>
+      </Verdict>
+
+      <NoteList label="この条件での補足" items={result.notes.length ? result.notes : ['特筆すべき補足はありません。']} />
+
+      <div className="notes">
+        <p className="notes__label">CSRF が成立する前提</p>
+        <ul>
+          <li>ブラウザが、対象サイトの Cookie をリクエストに自動で付ける。</li>
+          <li>サーバーが、リクエストの出所を Cookie の有無だけで判断している。</li>
+          <li>状態を変更する操作が、推測可能なパラメータだけで実行できる。</li>
+        </ul>
+      </div>
+    </DemoFrame>
+  )
+}
+
+const lesson: Lesson = {
+  slug: 'csrf',
+  title: 'クロスサイトリクエストフォージェリ（CSRF） — 正規の Cookie が攻撃者の味方になる',
+  category: 'appsec',
+  summary: '被害者のログイン状態を利用して、攻撃者のページから意図しない操作を送り込む流れを再現し、トークンと SameSite 属性でどこを断ち切れるかを比べます。',
+  tags: ['CSRF', 'SameSite', 'CSRFトークン', 'Origin検証', 'セッション'],
+  overview: [
+    'CSRF は、利用者を騙して「本人が意図しないリクエスト」を正規サイトへ送らせる攻撃です。サーバーから見ると、セッション Cookie が付いた正規のリクエストに見えるため、本人の操作と区別できません。',
+    '成立には、ブラウザが Cookie を自動送信する性質と、サーバーが出所を Cookie だけで判断していることが重なります。画像タグ、自動送信フォーム、fetch など、方法は問いません。GET で状態を変更する設計だと、リンクを開かせるだけで成立します。',
+    '対策の中心は、リクエストが「正規のページから送られた」ことをサーバーが確認できるようにすることです。CSRF トークン、Origin / Referer の検証、SameSite 属性を組み合わせます。ただし、XSS があるとトークンも読み取られるため、XSS 対策が前提になります。',
+  ],
+  conditions: [
+    'セッション Cookie だけで利用者を認証しており、リクエストの出所を検証していない。',
+    '状態を変更する操作（送金、削除、設定変更）を GET や単純な POST で受け付けている。',
+    'CSRF トークンが無い、またはトークンを検証せずに受け取るだけになっている。',
+    'Cookie に SameSite 属性が無い、または SameSite=None で Secure のみに頼っている。',
+    'CORS を設定しているが、認証情報付きのクロスサイト送信を許可している。',
+  ],
+  impact: [
+    '被害者の権限で、送金・購入・削除・パスワード変更などの操作を実行される。',
+    '管理者を標的にすると、利用者アカウントの追加や設定の改変まで行われる。',
+    '操作の記録が被害者本人のものとして残り、検知や否認が難しくなる。',
+  ],
+  mechanism: {
+    caption: '攻撃者のページを開いただけで、被害者の Cookie が付いたリクエストが送信される。',
+    steps: [
+      { from: 'attacker', to: 'attacker', label: '罠ページを用意', detail: '自動送信フォームや画像タグを置いた HTML を用意する。', tone: 'bad' },
+      { from: 'user', to: 'attacker', label: '罠ページを開く', detail: '被害者は掲示板のリンクや広告から遷移する。', tone: 'bad' },
+      { from: 'attacker', to: 'client', label: '自動でリクエスト', detail: 'フォームの submit や img の読み込みで、標的サイトへ送信させる。' },
+      { from: 'client', to: 'server', label: 'Cookie 付きで到達', detail: 'ブラウザが標的サイトのセッション Cookie を自動で付ける。' },
+      { from: 'server', to: 'server', label: '正規利用者と誤認', detail: '出所を検証していないため、本人の操作として処理する。', tone: 'bad' },
+      { from: 'server', to: 'attacker', label: '操作が完了', detail: '送金や削除が実行され、攻撃者は結果だけを受け取る。', tone: 'bad' },
+    ],
+  },
+  demo: {
+    title: '対策の組み合わせを変える',
+    intro: '「対策なし」「CSRF トークン」「SameSite 属性」「両方」を切り替え、クロスサイトからの送信が通るかを確認します。',
+    Component: CsrfDemo,
+  },
+  badCode: {
+    title: 'Cookie だけで認証し、出所を確認しない',
+    lang: 'javascript',
+    code: `// セッション Cookie があれば、本人からの依頼として処理する
+app.post('/transfer', (req, res) => {
+  const user = sessionFromCookie(req)      // Cookie の検証のみ
+  if (!user) return res.status(401).end()
+
+  // 送金先も金額も、リクエストの本文からそのまま受け取る
+  transfer(user.accountId, req.body.to, Number(req.body.amount))
+  res.json({ ok: true })
+})`,
+    note: '攻撃者のページから送られたリクエストにも、ブラウザが Cookie を付けます。サーバーは本人の操作と区別できません。',
+  },
+  goodCode: {
+    title: 'トークン・Origin・SameSite で出所を確認する',
+    lang: 'javascript',
+    code: `app.use(sessionCookie({ sameSite: 'Lax', secure: true, httpOnly: true }))
+
+app.post('/transfer', (req, res) => {
+  const user = sessionFromCookie(req)
+  if (!user) return res.status(401).end()
+
+  // 1. 正規のページで発行したトークンと照合する（セッションに紐づける）
+  if (!verifyCsrfToken(req.session, req.body.csrfToken)) {
+    return res.status(403).json({ error: 'invalid csrf token' })
+  }
+
+  // 2. Origin が自サイトかを確認する（SameSite の補助）
+  const origin = req.get('origin')
+  if (origin && new URL(origin).host !== req.get('host')) {
+    return res.status(403).json({ error: 'bad origin' })
+  }
+
+  transfer(user.accountId, req.body.to, Number(req.body.amount))
+  res.json({ ok: true })
+})`,
+    note: 'トークンは推測できない値にし、セッションごとに発行します。状態を変更する操作は GET で受け付けません。',
+  },
+  limits: [
+    'この教材は固定のダミーデータと判定モデルで説明しており、実際のサーバーやブラウザの Cookie 送信を再現するものではありません。',
+    'SameSite=None はクロスサイトでも Cookie が付くため、サードパーティ Cookie が必要な場面ではトークンが必須です。',
+    'XSS が成立すると、正規のページからトークンを読み取られます。CSRF 対策だけでは守れません。',
+    'Origin / Referer はブラウザやプライバシー設定で欠落することがあります。Referer のみに依存しないでください。',
+    'サブドメイン間の Cookie 共有や、同一サイト内の別アプリからのリクエストは SameSite では区別できません。',
+  ],
+  references: [
+    { title: 'Cross-Site Request Forgery (CSRF)', url: 'https://developer.mozilla.org/ja/docs/Glossary/CSRF', source: 'MDN' },
+    { title: 'Cross-Site Request Forgery Prevention Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html', source: 'OWASP' },
+    { title: 'SameSite cookies explained', url: 'https://web.dev/articles/samesite-cookies-explained', source: 'その他' },
+    { title: 'RFC 6265bis: Cookies: HTTP State Management Mechanism', url: 'https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-rfc6265bis', source: 'RFC' },
+  ],
+  related: ['xss', 'cookie-attributes', 'same-origin-cors'],
+  issue: 5,
+  minutes: 9,
+}
+
+export default lesson

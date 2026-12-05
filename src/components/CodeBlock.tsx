@@ -1,0 +1,55 @@
+import { useEffect, useRef, useState } from 'react';
+
+export interface CodeBlockProps {
+  title: string;
+  code: string;
+  lang?: string;
+  tone?: 'bad' | 'good' | 'neutral';
+  note?: string;
+}
+
+export function CodeBlock({ title, code, lang = 'text', tone = 'neutral', note }: CodeBlockProps) {
+  const [state, setState] = useState<'idle' | 'copied' | 'error'>('idle');
+  const timer = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (timer.current) window.clearTimeout(timer.current);
+  }, []);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(code);
+      setState('copied');
+    } catch {
+      setState('error');
+    }
+    if (timer.current) window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setState('idle'), 2000);
+  }
+
+  const toneLabel = tone === 'bad' ? '脆弱な例' : tone === 'good' ? '修正例' : 'コード';
+
+  return (
+    <div className={`code code--${tone}`}>
+      <div className="code__head">
+        <div className="code__title">
+          <span className="code__tone">{toneLabel}</span>
+          <span>{title}</span>
+        </div>
+        <div className="code__actions">
+          <span className="code__lang">{lang}</span>
+          <button type="button" className="code__copy" onClick={copy} aria-label={`${title} をコピー`}>
+            {state === 'copied' ? 'コピー済み' : 'コピー'}
+          </button>
+        </div>
+      </div>
+      <pre className="code__pre" tabIndex={0} aria-label={`${title} のコード`}>
+        <code>{code}</code>
+      </pre>
+      {note ? <p className="code__note">{note}</p> : null}
+      <p className="visually-hidden" role="status">
+        {state === 'copied' ? 'コードをコピーしました。' : state === 'error' ? 'コピーできませんでした。' : ''}
+      </p>
+    </div>
+  );
+}

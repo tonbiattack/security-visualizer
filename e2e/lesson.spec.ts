@@ -1,0 +1,54 @@
+import { expect, test } from '@playwright/test';
+
+test.describe('教材ページ', () => {
+  test('カードから教材を開き、7 つのセクションを表示する', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('link', { name: /OAuth 2.0 と PKCE/ }).click();
+    await expect(page).toHaveURL(/#\/lessons\/oauth-pkce$/);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('OAuth 2.0 と PKCE');
+    for (const label of ['概要', '発生条件と被害', '仕組みの図解', '対策前後の比較', 'コードで比べる', '限界と注意', '参考資料']) {
+      await expect(page.getByRole('heading', { level: 2, name: new RegExp(label) })).toBeVisible();
+    }
+  });
+
+  test('目次を押してもルートが変わらず、該当セクションへ移動する', async ({ page }) => {
+    await page.goto('/#/lessons/xss');
+    const url = page.url();
+    await page
+      .getByRole('navigation', { name: 'この教材の目次' })
+      .getByRole('button', { name: /コードで比べる/ })
+      .click();
+    await expect(page).toHaveURL(url);
+    await expect
+      .poll(
+        () => page.locator('#code').evaluate((element) => element.getBoundingClientRect().top),
+        { timeout: 5000 },
+      )
+      .toBeLessThan(200);
+  });
+
+  test('図解をステップ実行できる', async ({ page }) => {
+    await page.goto('/#/lessons/csrf');
+    const flow = page.locator('.flow');
+    await expect(flow.getByText('1 / 6')).toBeVisible();
+    await flow.getByRole('button', { name: '次の手順' }).click();
+    await expect(flow.getByText('2 / 6')).toBeVisible();
+    await flow.getByRole('button', { name: 'リセット' }).click();
+    await expect(flow.getByText('1 / 6')).toBeVisible();
+  });
+
+  test('前後の教材へ移動できる', async ({ page }) => {
+    await page.goto('/#/lessons/csrf');
+    const pager = page.getByRole('navigation', { name: '前後の教材' });
+    await pager.getByRole('link', { name: /次の教材/ }).click();
+    await expect(page).toHaveURL(/#\/lessons\/sql-injection$/);
+  });
+
+  test('参考資料は新しいタブで開く', async ({ page }) => {
+    await page.goto('/#/lessons/xss');
+    const reference = page.locator('#references a').first();
+    await expect(reference).toHaveAttribute('target', '_blank');
+    await expect(reference).toHaveAttribute('rel', /noopener/);
+    await expect(reference).toHaveAttribute('href', /^https:\/\//);
+  });
+});
