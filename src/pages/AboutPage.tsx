@@ -12,7 +12,6 @@ export function AboutPage() {
       </nav>
 
       <header className="lesson__head">
-        <p className="eyebrow">ABOUT</p>
         <h1 className="lesson__title">この教材について</h1>
         <p className="lesson__summary">
           Security Visualizer は、Web セキュリティの仕組みを「図解」と「模擬操作」で学ぶための教材集です。

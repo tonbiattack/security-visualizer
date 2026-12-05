@@ -54,6 +54,24 @@ export const RISK_TOPICS: RiskTopic[] = [
         kind: 'yes-no-unknown',
       },
       {
+        id: 'secureAttr',
+        label: 'Secure 属性を付けていますか',
+        hint: 'Secure が無い Cookie は、HTTP の経路でそのまま平文送信されます。',
+        kind: 'yes-no-unknown',
+      },
+      {
+        id: 'httpOnly',
+        label: 'HttpOnly 属性を付けていますか',
+        hint: 'HttpOnly が無いと、XSS が成立したときに JavaScript から読まれます。',
+        kind: 'yes-no-unknown',
+      },
+      {
+        id: 'sameSite',
+        label: 'SameSite を Lax 以上に設定していますか',
+        hint: 'None や未設定はクロスサイトのリクエストにも付与されます。Lax はトップレベル遷移の GET のみ送られます。',
+        kind: 'yes-no-unknown',
+      },
+      {
         id: 'httpsOnly',
         label: 'HTTPS でのみ配信していますか',
         hint: 'HTTP でも同じホストに到達できると、Secure の有無が効いてきます。',
@@ -74,13 +92,16 @@ export const RISK_TOPICS: RiskTopic[] = [
     ],
     decide(answers) {
       const auth = answerOf(answers, 'authCookie');
+      const secure = answerOf(answers, 'secureAttr');
+      const httpOnly = answerOf(answers, 'httpOnly');
+      const sameSite = answerOf(answers, 'sameSite');
       const https = answerOf(answers, 'httpsOnly');
       const plain = answerOf(answers, 'plainHttpReachable');
       const mitigated = yes(answerOf(answers, 'otherMitigation'));
-      const ids = ['authCookie', 'httpsOnly', 'plainHttpReachable'];
-      const labels = ['認証 Cookie か', 'HTTPS のみか', 'HTTP 到達可否'];
+      const ids = ['authCookie', 'secureAttr', 'httpOnly', 'sameSite', 'httpsOnly', 'plainHttpReachable'];
+      const labels = ['認証 Cookie か', 'Secure', 'HttpOnly', 'SameSite', 'HTTPS のみか', 'HTTP 到達可否'];
 
-      if (yes(auth) && (no(https) || yes(plain))) {
+      if (yes(auth) && no(secure) && (no(https) || yes(plain))) {
         return {
           level: mitigated ? 'recommended' : 'fix-now',
           title: '認証 Cookie が平文で送信され得る状態です',
@@ -130,6 +151,55 @@ export const RISK_TOPICS: RiskTopic[] = [
           ],
           mitigations: ['用途に関わらず Secure / HttpOnly / SameSite を付けておく。'],
           residualRisk: '現時点の構成では該当しませんが、構成変更で条件が変わります。',
+          basis: BASIS,
+        };
+      }
+
+      if (yes(auth) && no(secure) && no(plain)) {
+        return {
+          level: 'recommended',
+          title: 'Secure 属性がありません。平文経路が復活すると即座に露出します',
+          reasons: [
+            '認証 Cookie に Secure が付いていません。',
+            '現在 HTTP で到達できなくても、別ポートの待受や構成変更で平文送信に戻ります。',
+            'Secure が無い Cookie は、HTTP のリクエストにそのまま付与されます。',
+          ],
+          assumptions: commonAssumptions(answers),
+          nextChecks: ['Set-Cookie に Secure が付いているか。', 'HTTP の待受が別ポート・別ホスト名に残っていないか。'],
+          mitigations: ['認証 Cookie に Secure を付ける。', 'HTTP を閉じ、HSTS を設定する。'],
+          residualRisk: '平文経路が復活した時点で、Cookie は即座に盗聴可能になります。',
+          basis: BASIS,
+        };
+      }
+
+      if (yes(auth) && yes(secure) && no(httpOnly)) {
+        return {
+          level: 'recommended',
+          title: 'XSS が成立したときに Cookie を読まれる構成です',
+          reasons: [
+            'Secure はありますが、HttpOnly がありません。',
+            'XSS が 1 箇所でも成立すると、JavaScript からセッション ID を読まれます。',
+          ],
+          assumptions: commonAssumptions(answers),
+          nextChecks: ['XSS の出力エスケープが全箇所で行われているか。', 'Set-Cookie に HttpOnly が付いているか。'],
+          mitigations: ['認証 Cookie に HttpOnly を付ける。', '出力の文脈別エスケープを徹底する。'],
+          residualRisk: 'HttpOnly が無い間は、XSS 1 箇所でセッションが奪われます。',
+          basis: BASIS,
+        };
+      }
+
+      if (yes(auth) && yes(secure) && yes(httpOnly) && no(sameSite)) {
+        return {
+          level: 'recommended',
+          title: 'SameSite が無く、クロスサイトのリクエストに Cookie が付きます',
+          reasons: [
+            'Secure と HttpOnly はありますが、SameSite が None か未設定です。',
+            '他サイトからの POST にもセッション Cookie が付与され、CSRF の前提が整います。',
+          ],
+          assumptions: commonAssumptions(answers),
+          nextChecks: ['Set-Cookie の SameSite 値。', 'クロスサイト送信が必要な機能（埋め込み・SSO 戻り）の有無。'],
+          mitigations: ['SameSite=Lax 以上を既定にする。', '状態変更には CSRF トークンも併用する。'],
+          residualRisk: 'SameSite だけでは、同一サイト内の XSS や GET 型の操作を防げません。',
           basis: BASIS,
         };
       }
@@ -298,7 +368,13 @@ export const RISK_TOPICS: RiskTopic[] = [
       {
         id: 'allowAnyOrigin',
         label: '任意のオリジンを許可していますか',
-        hint: 'Access-Control-Allow-Origin: * や、リクエストの Origin をそのまま返す実装。',
+        hint: 'Access-Control-Allow-Origin: * を返しているか。',
+        kind: 'yes-no-unknown',
+      },
+      {
+        id: 'reflectOrigin',
+        label: 'リクエストの Origin をそのまま返していますか',
+        hint: '許可リストに照らさず、受け取った Origin を Access-Control-Allow-Origin に反映する実装。',
         kind: 'yes-no-unknown',
       },
       {
@@ -316,31 +392,71 @@ export const RISK_TOPICS: RiskTopic[] = [
     ],
     decide(answers) {
       const any = answerOf(answers, 'allowAnyOrigin');
+      const reflect = answerOf(answers, 'reflectOrigin');
       const cred = answerOf(answers, 'credentials');
       const tight = answerOf(answers, 'allowlistTight');
-      const ids = ['allowAnyOrigin', 'credentials', 'allowlistTight'];
-      const labels = ['任意オリジン許可', '認証情報の許可', '許可リストの限定'];
+      const ids = ['allowAnyOrigin', 'reflectOrigin', 'credentials', 'allowlistTight'];
+      const labels = ['任意オリジン許可', 'Origin の反射', '認証情報の許可', '許可リストの限定'];
 
-      if (yes(any) && yes(cred)) {
+      if (yes(reflect) && yes(cred)) {
         return {
           level: 'fix-now',
           title: '任意のサイトが認証済みの応答を読める構成です',
           reasons: [
-            '任意のオリジンを許可しています。',
-            '認証情報も許可しているため、利用者の Cookie を伴う応答を他サイトが読めます。',
+            'リクエストの Origin をそのまま許可しているため、どのサイトからでも認証済みの応答を読めます。',
+            '利用者の Cookie を伴うリクエストに対して、攻撃者のサイトが応答本文を取得できます。',
             'ブラウザは「送信」ではなく「読み取り」を制限する仕組みなので、読み取りを許すと機密データが渡ります。',
           ],
           assumptions: commonAssumptions(answers),
           nextChecks: [
-            'Access-Control-Allow-Origin の値を実際の応答で確認する。',
+            'Access-Control-Allow-Origin がリクエストごとに動的に変わっていないか。',
             'Vary: Origin が付いているか（キャッシュ汚染の確認）。',
           ],
           mitigations: [
             '許可オリジンを完全一致の一覧にし、その値だけを返す。',
-            '認証情報が必要な場合はワイルドカードを使わない。',
+            '認証情報が必要な場合はワイルドカードや反射を使わない。',
             '認可はサーバー側で別途行う（CORS は認可の代替ではない）。',
           ],
           residualRisk: '許可リストの運用漏れやサブドメインの乗っ取りで再発し得ます。',
+          basis: BASIS,
+        };
+      }
+
+      if (yes(any) && yes(cred) && no(reflect)) {
+        return {
+          level: 'recommended',
+          title: 'ワイルドカードと認証情報の併用は、ブラウザが応答を遮断します',
+          reasons: [
+            'Access-Control-Allow-Origin: * と認証情報を併用しています。',
+            '仕様上この組み合わせは認められず、ブラウザは応答を JavaScript に渡しません。',
+            'ただし設定不備であり、単純リクエストは送信されサーバー側で処理され得ます。',
+          ],
+          assumptions: commonAssumptions(answers),
+          nextChecks: [
+            '認証情報が必要な応答で * を返していないか。',
+            '同一オリジンからの利用だけで足りないか（CORS 自体が不要な可能性）。',
+          ],
+          mitigations: [
+            '認証情報を扱う場合は、完全一致の許可オリジンを返す。',
+            '公開データのみ * を許可し、認証付きの経路と分ける。',
+          ],
+          residualRisk: '単純リクエストの副作用は、応答が読めなくても実行されます。',
+          basis: BASIS,
+        };
+      }
+
+      if (yes(reflect)) {
+        return {
+          level: 'recommended',
+          title: 'Origin の反射は、意図しないサイトにも許可を与えます',
+          reasons: [
+            'リクエストの Origin をそのまま返しています。',
+            '認証情報を許可していなくても、想定外のオリジンに読み取りを許す可能性があります。',
+          ],
+          assumptions: commonAssumptions(answers),
+          nextChecks: ['反射した Origin を検証する処理があるか。', '許可リストと完全一致で比較しているか。'],
+          mitigations: ['許可リストとの完全一致に変更し、一致した値だけを返す。'],
+          residualRisk: '許可リストの照合が部分一致だと、攻撃者のドメインが通ります。',
           basis: BASIS,
         };
       }
@@ -530,8 +646,8 @@ export const RISK_TOPICS: RiskTopic[] = [
 
       if (no(csp) && yes(inline) && yes(input)) {
         return {
-          level: 'fix-now',
-          title: 'XSS の成立条件が揃い、実行を止める層がありません',
+          level: 'recommended',
+          title: 'XSS が成立したときに実行を止める層がありません',
           reasons: [
             '利用者の入力が画面に反映されています。',
             'インラインスクリプトを許す実装があり、CSP による制限もありません。',
@@ -675,6 +791,23 @@ export const RISK_TOPICS: RiskTopic[] = [
             '可能なら推測困難な ID を使う（ただし認可の代替にはしない）。',
           ],
           residualRisk: '認可の実装漏れが 1 箇所でも残ると、そこから破られます。',
+          basis: BASIS,
+        };
+      }
+
+      if (yes(ids) && no(authz) && no(sensitive)) {
+        return {
+          level: 'recommended',
+          title: 'ID を差し替えると、他人の資源を参照できる可能性があります',
+          reasons: [
+            'URL / API に資源 ID が出ており、利用者が値を変えられます。',
+            '資源ごとの所有者・権限確認がありません。',
+            '機密データではないと回答していますが、影響範囲は資源の内容次第です。',
+          ],
+          assumptions: commonAssumptions(answers),
+          nextChecks: ['資源取得 API で所有者確認が行われているか。', '一覧・検索・エクスポートに認可漏れがないか。'],
+          mitigations: ['資源取得時に所有者・権限をサーバー側で確認する。', '他人の資源は 404 を返して存在を秘匿する。'],
+          residualRisk: '機密性の低い資源でも、改ざんや削除ができる場合は影響が広がります。',
           basis: BASIS,
         };
       }

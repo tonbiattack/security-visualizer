@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { categoryOf } from '../data/categories';
 import { FINDINGS } from '../data/findings';
 import { LESSONS } from '../data/lessons';
 import { searchFindings } from '../lib/findings';
@@ -7,15 +8,26 @@ import { searchFindings } from '../lib/findings';
 const EXAMPLES = ['CWE-79', 'SameSite', 'HSTS 未設定', 'IDOR', '証明書検証', 'open redirect'];
 
 export function FindingsPage() {
-  const [query, setQuery] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [query, setQuery] = useState(() => searchParams.get('q') ?? '');
   const lessonMap = useMemo(() => new Map(LESSONS.map((lesson) => [lesson.slug, lesson])), []);
   const results = useMemo(() => searchFindings(FINDINGS, query), [query]);
+
+  function updateQuery(value: string) {
+    setQuery(value);
+    const next = new URLSearchParams(searchParams);
+    if (value) {
+      next.set('q', value);
+    } else {
+      next.delete('q');
+    }
+    setSearchParams(next, { replace: true });
+  }
 
   return (
     <div className="findings">
       <header className="findings__head">
-        <p className="eyebrow">DIAGNOSIS / 逆引き</p>
-        <h1 className="findings__title">診断の指摘から、教材を探す。</h1>
+        <h1 className="findings__title">診断の指摘から、<br className="title-break" />教材を探す。</h1>
         <p className="findings__lead">
           診断レポートの指摘名・別名・CWE 番号を入力すると、対応する教材へ移動できます。
           表記はベンダーやツールによって揺れるため、代表名と別名をまとめて登録しています。
@@ -40,10 +52,10 @@ export function FindingsPage() {
             value={query}
             placeholder="例: CWE-79、SameSite、HttpOnly 未設定、IDOR"
             autoComplete="off"
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => updateQuery(event.target.value)}
           />
           {query ? (
-            <button type="button" className="search__clear" onClick={() => setQuery('')}>
+            <button type="button" className="search__clear" onClick={() => updateQuery('')}>
               クリア
             </button>
           ) : null}
@@ -56,7 +68,7 @@ export function FindingsPage() {
             key={example}
             type="button"
             className={`chip${query === example ? ' is-active' : ''}`}
-            onClick={() => setQuery(example)}
+            onClick={() => updateQuery(example)}
             aria-pressed={query === example}
           >
             {example}
@@ -77,7 +89,7 @@ export function FindingsPage() {
             一覧から探すこともできます。
           </p>
           <div className="empty__actions">
-            <button type="button" className="btn" onClick={() => setQuery('')}>
+            <button type="button" className="btn" onClick={() => updateQuery('')}>
               入力をクリア
             </button>
             <Link className="btn btn--ghost" to="/">
@@ -91,34 +103,34 @@ export function FindingsPage() {
             const lesson = lessonMap.get(finding.lessonSlug);
             return (
               <li key={finding.id} className="finding">
-                <div className="finding__head">
-                  <div>
-                    <h2 className="finding__title">{finding.title}</h2>
-                    <p className="finding__en" lang="en">
-                      {finding.english}
-                    </p>
-                  </div>
-                  <div className="finding__cwe">
+                <div className="finding__main">
+                  <div className="finding__meta">
+                    {lesson ? <span>{categoryOf(lesson.category).label}</span> : null}
                     {finding.cwes.map((item) => (
-                      <span key={item.id} className="tag">
+                      <span key={item.id} className="tag" title={item.name}>
                         {item.id}
                       </span>
                     ))}
                   </div>
+                  <h2 className="finding__title">{finding.title}</h2>
+                  <p className="finding__en" lang="en">
+                    {finding.english}
+                  </p>
+                  <p className="finding__summary">{finding.summary}</p>
+                  <p className="finding__aliases">
+                    <span className="finding__label">別名</span>
+                    {finding.aliases.join(' / ')}
+                  </p>
                 </div>
-                <p className="finding__summary">{finding.summary}</p>
-                <p className="finding__aliases">
-                  <span className="finding__label">別名</span>
-                  {finding.aliases.join(' / ')}
-                </p>
-                <div className="finding__foot">
-                  <span className="finding__lesson">
-                    教材: {lesson?.title ?? finding.lessonSlug}
-                  </span>
-                  <Link className="btn btn--ghost" to={`/lessons/${finding.lessonSlug}`}>
+
+                <div className="finding__aside">
+
+                  <p className="finding__lesson">{lesson?.title ?? finding.lessonSlug}</p>
+                  <Link className="finding__go" to={`/lessons/${finding.lessonSlug}`}>
                     原因と対策を確認する <span aria-hidden="true">→</span>
                   </Link>
                 </div>
+
                 <ul className="finding__refs" aria-label="対応する公式資料">
                   {finding.references.map((reference) => (
                     <li key={reference.url}>
@@ -137,3 +149,6 @@ export function FindingsPage() {
     </div>
   );
 }
+
+
+

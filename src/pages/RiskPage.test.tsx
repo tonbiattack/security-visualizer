@@ -58,6 +58,17 @@ describe('RiskPage', () => {
     expect(screen.getByText(/社内網は安全な場所とみなさず/)).toBeInTheDocument();
   });
 
+  it('タブは矢印キーで移動できる', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    const csrf = screen.getByRole('tab', { name: 'CSRF' });
+    csrf.focus();
+    await user.keyboard('{ArrowRight}');
+    expect(screen.getByRole('tab', { name: 'CORS' })).toHaveAttribute('aria-selected', 'true');
+    await user.keyboard('{ArrowLeft}');
+    expect(screen.getByRole('tab', { name: 'CSRF' })).toHaveAttribute('aria-selected', 'true');
+  });
+
   it('テーマごとに教材へのリンクを持つ', async () => {
     const user = userEvent.setup();
     renderPage();

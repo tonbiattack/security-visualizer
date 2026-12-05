@@ -27,10 +27,13 @@ describe('リスク判定', () => {
     expect(topic('idor').decide({}).level).toBe('investigate');
   });
 
-  it('Cookie: HTTP 到達可 + 認証 Cookie は優先修正', () => {
+  it('Cookie: HTTP 到達可 + 認証 Cookie + Secure 無しは優先修正', () => {
     const answers: RiskAnswers = {
       exposure: 'internet',
       authCookie: 'yes',
+      secureAttr: 'no',
+      httpOnly: 'no',
+      sameSite: 'no',
       httpsOnly: 'no',
       plainHttpReachable: 'yes',
       otherMitigation: 'no',
@@ -38,10 +41,40 @@ describe('リスク判定', () => {
     expect(topic('cookie-flags').decide(answers).level).toBe('fix-now');
   });
 
+  it('Cookie: Secure があれば HTTP 到達可でも平文送信にならない', () => {
+    const answers: RiskAnswers = {
+      exposure: 'internet',
+      authCookie: 'yes',
+      secureAttr: 'yes',
+      httpOnly: 'yes',
+      sameSite: 'yes',
+      httpsOnly: 'no',
+      plainHttpReachable: 'yes',
+    };
+    const assessment = topic('cookie-flags').decide(answers);
+    expect(assessment.level).toBe('review');
+    expect(assessment.title).not.toContain('平文で送信');
+  });
+
+  it('Cookie: Secure 無しで平文経路が無ければ修正を推奨', () => {
+    const answers: RiskAnswers = {
+      authCookie: 'yes',
+      secureAttr: 'no',
+      httpOnly: 'yes',
+      sameSite: 'yes',
+      httpsOnly: 'yes',
+      plainHttpReachable: 'no',
+    };
+    expect(topic('cookie-flags').decide(answers).level).toBe('recommended');
+  });
+
   it('Cookie: 緩和策があっても修正を推奨し、非該当にはしない', () => {
     const answers: RiskAnswers = {
       exposure: 'intranet',
       authCookie: 'yes',
+      secureAttr: 'no',
+      httpOnly: 'no',
+      sameSite: 'no',
       httpsOnly: 'no',
       plainHttpReachable: 'yes',
       otherMitigation: 'yes',
@@ -51,10 +84,13 @@ describe('リスク判定', () => {
     expect(assessment.level).not.toBe('likely-na');
   });
 
-  it('Cookie: 認証 Cookie で HTTPS のみなら非該当の可能性', () => {
+  it('Cookie: 認証用でなければ用途の確認に留める', () => {
     const answers: RiskAnswers = {
       exposure: 'internet',
       authCookie: 'no',
+      secureAttr: 'yes',
+      httpOnly: 'yes',
+      sameSite: 'yes',
       httpsOnly: 'yes',
       plainHttpReachable: 'no',
     };
@@ -99,17 +135,30 @@ describe('リスク判定', () => {
     expect(topic('csrf').decide({ stateChanging: 'no' }).level).toBe('likely-na');
   });
 
-  it('CORS: 任意オリジン + 認証情報は優先修正', () => {
+  it('CORS: Origin 反射 + 認証情報は優先修正', () => {
     const answers: RiskAnswers = {
-      allowAnyOrigin: 'yes',
+      allowAnyOrigin: 'no',
+      reflectOrigin: 'yes',
       credentials: 'yes',
       allowlistTight: 'no',
     };
     expect(topic('cors').decide(answers).level).toBe('fix-now');
   });
 
+  it('CORS: ワイルドカード + 認証情報はブラウザが遮断するため修正を推奨', () => {
+    const answers: RiskAnswers = {
+      allowAnyOrigin: 'yes',
+      reflectOrigin: 'no',
+      credentials: 'yes',
+      allowlistTight: 'no',
+    };
+    const assessment = topic('cors').decide(answers);
+    expect(assessment.level).toBe('recommended');
+    expect(assessment.reasons.join(' ')).toContain('渡しません');
+  });
+
   it('CORS: 任意オリジンでも認証情報なしは修正を推奨', () => {
-    expect(topic('cors').decide({ allowAnyOrigin: 'yes', credentials: 'no' }).level).toBe('recommended');
+    expect(topic('cors').decide({ allowAnyOrigin: 'yes', reflectOrigin: 'no', credentials: 'no' }).level).toBe('recommended');
   });
 
   it('HSTS: HTTP 到達可で HSTS 無しは修正を推奨', () => {
@@ -120,14 +169,16 @@ describe('リスク判定', () => {
     expect(topic('hsts').decide({ plainHttpReachable: 'no', hsts: 'no' }).level).toBe('likely-na');
   });
 
-  it('CSP: 入力の反映 + インライン + CSP 無しは優先修正', () => {
+  it('CSP: 入力の反映 + インライン + CSP 無しは修正を推奨', () => {
     const answers: RiskAnswers = {
       userInputRendered: 'yes',
       inlineScripts: 'yes',
       cspPresent: 'no',
       nonceOrHash: 'no',
     };
-    expect(topic('csp').decide(answers).level).toBe('fix-now');
+    const assessment = topic('csp').decide(answers);
+    expect(assessment.level).toBe('recommended');
+    expect(assessment.title).not.toContain('成立条件が揃い');
   });
 
   it('IDOR: ID 露出 + 所有者確認なし + 機密データは優先修正', () => {
@@ -137,6 +188,18 @@ describe('リスク判定', () => {
       sensitiveData: 'yes',
     };
     expect(topic('idor').decide(answers).level).toBe('fix-now');
+  });
+
+  it('IDOR: 所有者確認なしでも機密データでなければ修正を推奨', () => {
+    const answers: RiskAnswers = {
+      objectIdsInUrl: 'yes',
+      authzCheck: 'no',
+      sensitiveData: 'no',
+    };
+    const assessment = topic('idor').decide(answers);
+    expect(assessment.level).toBe('recommended');
+    expect(assessment.reasons.join(' ')).toContain('所有者・権限確認がありません');
+    expect(assessment.title).not.toContain('所有者確認はあります');
   });
 
   it('IDOR: 所有者確認ありなら影響範囲の確認', () => {
@@ -158,3 +221,4 @@ describe('リスク判定', () => {
     expect(topic('csrf').decide(answers).level).toBe('investigate');
   });
 });
+

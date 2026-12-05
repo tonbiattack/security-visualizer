@@ -64,7 +64,7 @@ export const FINDINGS: Finding[] = [
     cwes: [{ id: 'CWE-1275', name: 'Sensitive Cookie with Improper SameSite Attribute' }],
     lessonSlug: 'cookie-attributes',
     summary:
-      'SameSite が無い、または None のまま Secure でない Cookie は、クロスサイトのリクエストに付与されやすくなります。',
+      'SameSite が未設定だとブラウザの既定（Lax）で扱われ、トップレベル遷移の GET などではクロスサイト送信されます。SameSite=None は Secure が必須で、満たさない Cookie はブラウザに拒否されます。',
     keywords: ['Cookie', 'SameSite', 'クロスサイト', 'CSRF', 'Lax', 'Strict', 'None'],
     references: [
       {
@@ -212,7 +212,7 @@ export const FINDINGS: Finding[] = [
     cwes: [{ id: 'CWE-942', name: 'Permissive Cross-domain Policy with Untrusted Domains' }],
     lessonSlug: 'same-origin-cors',
     summary:
-      '任意オリジンを許可し、かつ認証情報も許可すると、他サイトのスクリプトが認証済みの応答を読めます。',
+      '許可リストに照らさず任意の Origin を反射し、認証情報も許可すると、他サイトのスクリプトが認証済みの応答を読めます。ワイルドカード * と認証情報の併用は、ブラウザが応答を遮断します。',
     keywords: ['CORS', 'Access-Control-Allow-Origin', 'クロスオリジン', 'Same-Origin Policy', 'Credentials'],
     references: [
       {

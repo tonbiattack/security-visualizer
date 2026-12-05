@@ -40,6 +40,7 @@ export function RiskPage() {
   const answers = answersByTopic[topicId] ?? {};
   const assessment = topic.decide(answers);
   const meta = LEVEL_META[assessment.level];
+  const answeredCount = Object.values(answers).filter(Boolean).length;
 
   function setAnswer(questionId: string, value: string) {
     setAnswersByTopic((previous) => ({
@@ -52,11 +53,17 @@ export function RiskPage() {
     setAnswersByTopic((previous) => ({ ...previous, [topicId]: {} }));
   }
 
+  function moveTopicFocus(from: RiskTopicId, delta: number) {
+    const index = RISK_TOPICS.findIndex((item) => item.id === from);
+    const next = RISK_TOPICS[(index + delta + RISK_TOPICS.length) % RISK_TOPICS.length];
+    setTopicId(next.id);
+    document.getElementById(`risk-tab-${next.id}`)?.focus();
+  }
+
   return (
     <div className="risk">
       <header className="risk__head">
-        <p className="eyebrow">RISK / 構成からの判定</p>
-        <h1 className="risk__title">この構成で、まず何を直すか。</h1>
+        <h1 className="risk__title">この構成で、<br className="title-break" />まず何を直すか。</h1>
         <p className="risk__lead">
           公開範囲・認証方式・データの機密性・既存の対策を答えると、成立条件と残存リスクから
           対応の優先度を整理します。判定はルールベースの簡易評価で、正式なリスクスコアではありません。
@@ -68,21 +75,45 @@ export function RiskPage() {
       </header>
 
       <div className="chips" role="tablist" aria-label="判定するテーマ">
-        {RISK_TOPICS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={item.id === topicId}
-            className={`chip${item.id === topicId ? ' is-active' : ''}`}
-            onClick={() => setTopicId(item.id)}
-          >
-            {TOPIC_SHORT[item.id]}
-          </button>
-        ))}
+        {RISK_TOPICS.map((item) => {
+          const selected = item.id === topicId;
+          return (
+            <button
+              key={item.id}
+              id={`risk-tab-${item.id}`}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              aria-controls={`risk-panel-${item.id}`}
+              tabIndex={selected ? 0 : -1}
+              className={`chip${selected ? ' is-active' : ''}`}
+              onClick={() => setTopicId(item.id)}
+              onKeyDown={(event) => {
+                if (event.key === 'ArrowRight') {
+                  event.preventDefault();
+                  moveTopicFocus(item.id, 1);
+                } else if (event.key === 'ArrowLeft') {
+                  event.preventDefault();
+                  moveTopicFocus(item.id, -1);
+                } else if (event.key === 'Home') {
+                  event.preventDefault();
+                  moveTopicFocus(item.id, -RISK_TOPICS.findIndex((topic) => topic.id === item.id));
+                }
+              }}
+            >
+              {TOPIC_SHORT[item.id]}
+            </button>
+          );
+        })}
       </div>
 
-      <section className="risk__topic" aria-labelledby="risk-topic-title">
+      <section
+        className="risk__topic"
+        id={`risk-panel-${topicId}`}
+        role="tabpanel"
+        aria-labelledby={`risk-tab-${topicId}`}
+        tabIndex={0}
+      >
         <div className="risk__topic-head">
           <div>
             <h2 id="risk-topic-title" className="risk__topic-title">
@@ -93,6 +124,17 @@ export function RiskPage() {
           <Link className="btn btn--ghost" to={`/lessons/${topic.lessonSlug}`}>
             教材: {topic.lessonTitle} <span aria-hidden="true">→</span>
           </Link>
+        </div>
+
+        <div className="risk__verdict" aria-live="polite">
+          <Verdict tone={meta.tone} title={`${meta.label} — ${assessment.title}`}>
+            <p>{assessment.residualRisk}</p>
+            {answeredCount === 0 ? (
+              <p className="risk__verdict-hint">
+                質問に答えると、この判定がその場で更新されます。回答は保存・送信しません。
+              </p>
+            ) : null}
+          </Verdict>
         </div>
 
         <div className="risk__questions">
@@ -117,11 +159,8 @@ export function RiskPage() {
           <span className="risk__actions-note">回答はブラウザ内だけで扱い、保存・送信しません。</span>
         </div>
 
-        <div className="risk__result" aria-live="polite">
-          <Verdict tone={meta.tone} title={`${meta.label} — ${assessment.title}`}>
-            <p>{assessment.residualRisk}</p>
-          </Verdict>
-
+        <div className="risk__details">
+          <h3 className="risk__details-title">判定の内訳</h3>
           <div className="risk__grid">
             <NoteList label="判定の理由" items={assessment.reasons} />
             <NoteList label="前提" items={assessment.assumptions} />
@@ -136,3 +175,4 @@ export function RiskPage() {
     </div>
   );
 }
+

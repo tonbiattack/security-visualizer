@@ -5,9 +5,9 @@ import { describe, expect, it } from 'vitest';
 import { FindingsPage } from './FindingsPage';
 import { FINDINGS } from '../data/findings';
 
-function renderPage() {
+function renderPage(initialEntry = '/') {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[initialEntry]}>
       <FindingsPage />
     </MemoryRouter>,
   );
@@ -17,6 +17,15 @@ describe('FindingsPage', () => {
   it('初期状態ではすべての指摘を表示する', () => {
     renderPage();
     expect(screen.getByRole('status')).toHaveTextContent(`${FINDINGS.length} 件`);
+  });
+
+  it('URL の q から検索語を復元する', () => {
+    renderPage('/findings?q=CWE-79');
+    expect(screen.getByRole('status')).toHaveTextContent('1 件');
+    expect(screen.getByRole('link', { name: /原因と対策を確認する/ })).toHaveAttribute(
+      'href',
+      '/lessons/xss',
+    );
   });
 
   it('CWE 番号で絞り込み、教材へ遷移できる', async () => {
