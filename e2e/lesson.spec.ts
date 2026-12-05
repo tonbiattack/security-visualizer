@@ -51,4 +51,13 @@ test.describe('教材ページ', () => {
     await expect(reference).toHaveAttribute('rel', /noopener/);
     await expect(reference).toHaveAttribute('href', /^https:\/\//);
   });
+
+  test('新しい教材（オープンリダイレクト）のデモを操作できる', async ({ page }) => {
+    await page.goto('/#/lessons/open-redirect');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('オープンリダイレクト');
+    await expect(page.getByText(/外部サイトへ遷移します/)).toBeVisible();
+
+    await page.getByRole('group', { name: '検証の方法' }).getByRole('radio', { name: 'URL 解析' }).check();
+    await expect(page.getByText(/外部への遷移を拒否しました/)).toBeVisible();
+  });
 });

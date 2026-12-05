@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { LESSONS } from './lessons';
 
 describe('教材レジストリ', () => {
-  it('13 本の教材が登録されている', () => {
-    expect(LESSONS).toHaveLength(13);
+  it('21 本の教材が登録されている', () => {
+    expect(LESSONS).toHaveLength(21);
   });
 
   it('slug が重複しない', () => {
@@ -28,7 +28,7 @@ describe('教材レジストリ', () => {
       expect(lesson.references.length).toBeGreaterThanOrEqual(1);
       expect(lesson.minutes).toBeGreaterThan(0);
       expect(lesson.issue).toBeGreaterThanOrEqual(1);
-      expect(lesson.issue).toBeLessThanOrEqual(8);
+      expect(lesson.issue).toBeLessThanOrEqual(20);
       expect(typeof lesson.demo.Component).toBe('function');
     },
   );
@@ -52,13 +52,10 @@ describe('教材レジストリ', () => {
     }
   });
 
-  it('教材の issue 番号は #2〜#7 のいずれかで、すべての番号に教材がある', () => {
-    for (const lesson of LESSONS) {
-      expect(lesson.issue).toBeGreaterThanOrEqual(2);
-      expect(lesson.issue).toBeLessThanOrEqual(7);
-    }
-    for (let issue = 2; issue <= 7; issue += 1) {
-      expect(LESSONS.some((lesson) => lesson.issue === issue)).toBe(true);
+  it('新しい教材の issue 番号が #12〜#20 に割り当てられている', () => {
+    const covered = new Set(LESSONS.map((lesson) => lesson.issue));
+    for (const issue of [12, 14, 15, 16, 17, 18, 19, 20]) {
+      expect(covered.has(issue)).toBe(true);
     }
   });
 

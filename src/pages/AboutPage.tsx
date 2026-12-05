@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { CATEGORIES } from '../data/categories';
 import { LESSONS } from '../data/lessons';
+import { RISK_TOPICS } from '../data/riskTopics';
 
 export function AboutPage() {
   return (
@@ -47,7 +48,9 @@ export function AboutPage() {
         </p>
         <ul className="list">
           <li>逆引きは表記揺れを吸収し、CWE は脆弱性の分類としてのみ扱います（CVE 番号とは区別）。</li>
-          <li>リスク判定は 6 テーマの質問に答えると、成立条件・前提・次に確認すること・推奨対策を返します。</li>
+          <li>
+            リスク判定は {RISK_TOPICS.length} テーマの質問に答えると、成立条件・前提・次に確認すること・推奨対策を返します。
+          </li>
           <li>どちらも固定データとブラウザ内の計算だけで動き、回答は保存も送信もしません。</li>
           <li>判定は正式なリスクスコアではなく、未知の回答は「要追加調査」として安全側に倒します。</li>
         </ul>

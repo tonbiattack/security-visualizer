@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { RISK_TOPICS } from '../data/riskTopics';
 import {
   LEVEL_META,
+  MITIGATION_PRINCIPLE,
   STANDARD_MITIGATION_NOTE,
   type Exposure,
   type RiskAnswers,
@@ -17,6 +18,12 @@ const TOPIC_SHORT: Record<RiskTopicId, string> = {
   hsts: 'HSTS',
   csp: 'CSP',
   idor: 'IDOR',
+  'sql-injection': 'SQLi',
+  traversal: 'パス',
+  command: 'コマンド',
+  'error-leak': 'エラー',
+  'session-fixation': '固定',
+  'open-redirect': 'リダイレクト',
 };
 
 const BOOLEAN_OPTIONS = [
@@ -144,7 +151,13 @@ export function RiskPage() {
                 label={question.label}
                 compact
                 value={(answers[question.id] as string) ?? 'unknown'}
-                options={question.kind === 'exposure' ? EXPOSURE_OPTIONS : BOOLEAN_OPTIONS}
+                options={
+                  question.kind === 'choice'
+                    ? (question.options ?? [])
+                    : question.kind === 'exposure'
+                      ? EXPOSURE_OPTIONS
+                      : BOOLEAN_OPTIONS
+                }
                 onChange={(value) => setAnswer(question.id, value)}
               />
               {question.hint ? <p className="field__hint">{question.hint}</p> : null}
@@ -169,6 +182,7 @@ export function RiskPage() {
           </div>
 
           <p className="risk__basis">{assessment.basis}</p>
+          <p className="risk__basis">{MITIGATION_PRINCIPLE}</p>
           <p className="risk__basis">{STANDARD_MITIGATION_NOTE}</p>
         </div>
       </section>

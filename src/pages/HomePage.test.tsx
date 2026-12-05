@@ -18,16 +18,16 @@ function lessonLinks() {
 }
 
 describe('HomePage', () => {
-  it('13 本の教材カードを表示する', () => {
+  it('21 本の教材カードを表示する', () => {
     renderHome();
-    expect(lessonLinks()).toHaveLength(13);
-    expect(screen.getByText('13 件')).toBeInTheDocument();
+    expect(lessonLinks()).toHaveLength(21);
+    expect(screen.getByText('21 件')).toBeInTheDocument();
   });
 
   it('カテゴリで絞り込める', () => {
     renderHome('/?category=auth');
-    expect(lessonLinks()).toHaveLength(3);
-    expect(screen.getByText('3 件')).toBeInTheDocument();
+    expect(lessonLinks()).toHaveLength(4);
+    expect(screen.getByText('4 件')).toBeInTheDocument();
   });
 
   it('検索語で絞り込める', () => {
@@ -72,3 +72,4 @@ describe('HomePage', () => {
     expect(github.getAttribute('rel')).toContain('noopener');
   });
 });
+

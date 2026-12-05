@@ -13,6 +13,14 @@ import ssrf from '../lessons/ssrf'
 import sessionIdor from '../lessons/session-idor'
 import jwt from '../lessons/jwt'
 import oauthPkce from '../lessons/oauth-pkce'
+import defenseInDepth from '../lessons/defense-in-depth'
+import reverseProxyTls from '../lessons/reverse-proxy-tls'
+import dependencyRisk from '../lessons/dependency-risk'
+import directoryTraversal from '../lessons/directory-traversal'
+import commandInjection from '../lessons/command-injection'
+import errorInformationLeak from '../lessons/error-information-leak'
+import sessionFixation from '../lessons/session-fixation'
+import openRedirect from '../lessons/open-redirect'
 
 /**
  * 教材の並び順。ここが一覧・前後ナビの正本になる。
@@ -32,6 +40,14 @@ export const LESSONS: Lesson[] = [
   sessionIdor,
   jwt,
   oauthPkce,
+  defenseInDepth,
+  reverseProxyTls,
+  dependencyRisk,
+  directoryTraversal,
+  commandInjection,
+  errorInformationLeak,
+  sessionFixation,
+  openRedirect,
 ]
 
 const BY_SLUG = new Map(LESSONS.map((lesson) => [lesson.slug, lesson]))

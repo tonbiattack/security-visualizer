@@ -444,4 +444,119 @@ export const FINDINGS: Finding[] = [
       },
     ],
   },
+  {
+    id: 'directory-traversal',
+    title: '入力したパスが基準ディレクトリの外に出る',
+    english: 'Improper Limitation of a Pathname to a Restricted Directory',
+    aliases: ['パストラバーサル', 'ディレクトリトラバーサル', 'Path traversal', 'Directory traversal'],
+    cwes: [{ id: 'CWE-22', name: 'Improper Limitation of a Pathname to a Restricted Directory' }],
+    lessonSlug: 'directory-traversal',
+    summary:
+      'ファイル名に `../` を連結すると、公開ディレクトリの外にある設定ファイルや顧客データを読めます。解決後のパスが許可範囲の内側かを確認します。',
+    keywords: ['パス', 'ファイル読み込み', 'ダウンロード', '../', 'realpath'],
+    references: [
+      {
+        title: 'Path Traversal',
+        url: 'https://owasp.org/www-community/attacks/Path_Traversal',
+        source: 'OWASP',
+      },
+      {
+        title: 'CWE-22: Improper Limitation of a Pathname to a Restricted Directory',
+        url: 'https://cwe.mitre.org/data/definitions/22.html',
+        source: 'その他',
+      },
+    ],
+  },
+  {
+    id: 'command-injection',
+    title: '入力がシェルのコマンドとして実行される',
+    english: 'Improper Neutralization of Special Elements used in an OS Command',
+    aliases: ['OS コマンドインジェクション', 'シェルインジェクション', 'Command injection', 'Shell injection'],
+    cwes: [{ id: 'CWE-78', name: 'Improper Neutralization of Special Elements used in an OS Command' }],
+    lessonSlug: 'command-injection',
+    summary:
+      'ファイル名などをシェルコマンドに連結すると、`;` や `$()` で追加のコマンドを実行されます。引数配列で渡し、入力を許可リストで確認します。',
+    keywords: ['コマンド', 'シェル', 'exec', 'execFile', '引数配列', ';', '$()'],
+    references: [
+      {
+        title: 'OS Command Injection',
+        url: 'https://owasp.org/www-community/attacks/Command_Injection',
+        source: 'OWASP',
+      },
+      {
+        title: 'CWE-78: Improper Neutralization of Special Elements used in an OS Command',
+        url: 'https://cwe.mitre.org/data/definitions/78.html',
+        source: 'その他',
+      },
+    ],
+  },
+  {
+    id: 'session-fixation',
+    title: 'ログインしてもセッション ID が変わらない',
+    english: 'Session Fixation',
+    aliases: ['セッション固定', 'セッション固定攻撃', 'Session fixation', 'Session ID 再生成なし'],
+    cwes: [{ id: 'CWE-384', name: 'Session Fixation' }],
+    lessonSlug: 'session-fixation',
+    summary:
+      'ログイン前後でセッション ID を変えないと、攻撃者が配布した ID のまま認証されます。認証成功時に再生成し、旧 ID を失効させます。',
+    keywords: ['セッション', 'ログイン', '再生成', 'regenerate', 'Cookie', 'なりすまし'],
+    references: [
+      {
+        title: 'Session Fixation',
+        url: 'https://owasp.org/www-community/attacks/Session_fixation',
+        source: 'OWASP',
+      },
+      {
+        title: 'CWE-384: Session Fixation',
+        url: 'https://cwe.mitre.org/data/definitions/384.html',
+        source: 'その他',
+      },
+    ],
+  },
+  {
+    id: 'open-redirect',
+    title: '遷移先の指定で外部サイトへ飛ばされる',
+    english: 'URL Redirection to Untrusted Site',
+    aliases: ['オープンリダイレクト', 'Open redirect', 'Unvalidated redirect', 'リダイレクト先の検証なし'],
+    cwes: [{ id: 'CWE-601', name: 'URL Redirection to Untrusted Site' }],
+    lessonSlug: 'open-redirect',
+    summary:
+      '戻り先をリクエストから受け取ると、`//evil.example` などで外部サイトへ遷移します。固定の許可リストか、URL 解析 + 同一オリジン確認を使います。',
+    keywords: ['リダイレクト', 'next', 'returnUrl', 'Location', '//', 'フィッシング'],
+    references: [
+      {
+        title: 'Unvalidated Redirects and Forwards',
+        url: 'https://owasp.org/www-community/vulnerabilities/Unvalidated_Redirects_and_Forwards',
+        source: 'OWASP',
+      },
+      {
+        title: 'CWE-601: URL Redirection to Untrusted Site',
+        url: 'https://cwe.mitre.org/data/definitions/601.html',
+        source: 'その他',
+      },
+    ],
+  },
+  {
+    id: 'vulnerable-dependency',
+    title: '依存ライブラリの脆弱性が到達可能',
+    english: 'Use of Unmaintained Third Party Components',
+    aliases: ['脆弱な依存', 'CVE 未対応', 'サプライチェーン', 'Vulnerable dependency', 'Outdated component'],
+    cwes: [{ id: 'CWE-1104', name: 'Use of Unmaintained Third Party Components' }],
+    lessonSlug: 'dependency-risk',
+    summary:
+      'CVE があるだけで影響を受けるとは限りません。該当機能の利用と外部入力の到達を確認し、到達する場合は修正版へ更新します。',
+    keywords: ['依存', 'CVE', 'CVSS', 'ライブラリ', 'npm', 'サプライチェーン', '到達可能性'],
+    references: [
+      {
+        title: 'A06:2021 – Vulnerable and Outdated Components',
+        url: 'https://owasp.org/Top10/A06_2021-Vulnerable_and_Outdated_Components/',
+        source: 'OWASP',
+      },
+      {
+        title: 'CWE-1104: Use of Unmaintained Third Party Components',
+        url: 'https://cwe.mitre.org/data/definitions/1104.html',
+        source: 'その他',
+      },
+    ],
+  },
 ];

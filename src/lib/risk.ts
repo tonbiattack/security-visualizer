@@ -1,14 +1,27 @@
 export type RiskAnswer = 'yes' | 'no' | 'unknown';
 export type Exposure = 'internet' | 'intranet' | 'local' | 'unknown';
 export type RiskLevel = 'fix-now' | 'recommended' | 'review' | 'investigate' | 'likely-na';
-export type RiskTopicId = 'cookie-flags' | 'csrf' | 'cors' | 'hsts' | 'csp' | 'idor';
-export type RiskAnswers = Record<string, RiskAnswer | Exposure>;
+export type RiskTopicId =
+  | 'cookie-flags'
+  | 'csrf'
+  | 'cors'
+  | 'hsts'
+  | 'csp'
+  | 'idor'
+  | 'sql-injection'
+  | 'traversal'
+  | 'command'
+  | 'error-leak'
+  | 'session-fixation'
+  | 'open-redirect';
+export type RiskAnswers = Record<string, string>;
 
 export interface RiskQuestion {
   id: string;
   label: string;
   hint?: string;
-  kind: 'yes-no-unknown' | 'exposure';
+  kind: 'yes-no-unknown' | 'exposure' | 'choice';
+  options?: { value: string; label: string }[];
 }
 
 export interface RiskAssessment {
@@ -32,7 +45,7 @@ export const LEVEL_META: Record<RiskLevel, { label: string; tone: 'bad' | 'warn'
 };
 
 /** 未回答は「不明」として扱う（リスクを下げる根拠にしない）。 */
-export function answerOf(answers: RiskAnswers, id: string): RiskAnswer | Exposure {
+export function answerOf(answers: RiskAnswers, id: string): string {
   return answers[id] ?? 'unknown';
 }
 
@@ -75,5 +88,10 @@ export function unknownNote(answers: RiskAnswers, ids: string[], labels: string[
   return [`未確認の項目があります: ${pending.join('、')}。確認できるまで保守的に評価しています。`];
 }
 
+export const MITIGATION_PRINCIPLE =
+  'WAF・監視・レート制限などの補助的な対策は、検知と被害の低減には役立ちますが、根本原因を除去するものではありません。この判定では、原因を直接断つ対策（属性の付与・検証・権限の確認など）が確認できた場合だけ評価を下げます。';
+
 export const STANDARD_MITIGATION_NOTE =
   '修正の要否は組織のリスク受容の基準と承認に従ってください。この画面は判断の材料を示すもので、対応免除を自動的に決めるものではありません。';
+
+

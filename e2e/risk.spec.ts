@@ -36,4 +36,18 @@ test.describe('リスク判定', () => {
     await page.getByRole('button', { name: 'このテーマの回答をリセット' }).click();
     await expect(group.getByRole('radio', { name: '不明' })).toBeChecked();
   });
+
+  test('SQLi は入力の到達とプレースホルダで優先度が変わる', async ({ page }) => {
+    await page.goto('/#/risk');
+    await page.getByRole('tab', { name: 'SQLi' }).click();
+
+    const how = (group: string) => page.getByRole('group', { name: group });
+    await how('外部からの入力が SQL の組み立てに届きますか').getByRole('radio', { name: 'はい' }).check();
+    await how('値の埋め込みにプレースホルダを使っていますか').getByRole('radio', { name: 'いいえ' }).check();
+    await how('アプリが使う DB アカウントの権限').getByRole('radio', { name: '更新・削除も可' }).check();
+    await how('WAF や監視がありますか').getByRole('radio', { name: 'はい' }).check();
+
+    await expect(page.getByText(/優先的に修正 — 入力が SQL の構文として/)).toBeVisible();
+    await expect(page.getByText(/WAF や監視は既知のパターン/)).toBeVisible();
+  });
 });

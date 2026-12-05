@@ -10,7 +10,7 @@ function topic(id: RiskTopicId) {
 
 describe('リスク判定', () => {
   it('全テーマが質問と判定関数を持つ', () => {
-    expect(RISK_TOPICS).toHaveLength(6);
+    expect(RISK_TOPICS).toHaveLength(12);
     for (const item of RISK_TOPICS) {
       expect(item.questions.length).toBeGreaterThanOrEqual(3);
       expect(item.questions.some((question) => question.id === 'exposure')).toBe(true);
@@ -27,18 +27,20 @@ describe('リスク判定', () => {
     expect(topic('idor').decide({}).level).toBe('investigate');
   });
 
-  it('Cookie: HTTP 到達可 + 認証 Cookie + Secure 無しは優先修正', () => {
+  it('Cookie: 平文経路 + 認証 Cookie + Secure 無しは、WAF があっても優先修正', () => {
     const answers: RiskAnswers = {
       exposure: 'internet',
       authCookie: 'yes',
       secureAttr: 'no',
       httpOnly: 'no',
-      sameSite: 'no',
+      sameSite: 'lax',
       httpsOnly: 'no',
       plainHttpReachable: 'yes',
-      otherMitigation: 'no',
+      waf: 'yes',
     };
-    expect(topic('cookie-flags').decide(answers).level).toBe('fix-now');
+    const assessment = topic('cookie-flags').decide(answers);
+    expect(assessment.level).toBe('fix-now');
+    expect(assessment.reasons.join(' ')).toContain('WAF');
   });
 
   it('Cookie: Secure があれば HTTP 到達可でも平文送信にならない', () => {
@@ -47,7 +49,7 @@ describe('リスク判定', () => {
       authCookie: 'yes',
       secureAttr: 'yes',
       httpOnly: 'yes',
-      sameSite: 'yes',
+      sameSite: 'lax',
       httpsOnly: 'no',
       plainHttpReachable: 'yes',
     };
@@ -61,27 +63,67 @@ describe('リスク判定', () => {
       authCookie: 'yes',
       secureAttr: 'no',
       httpOnly: 'yes',
-      sameSite: 'yes',
+      sameSite: 'lax',
       httpsOnly: 'yes',
       plainHttpReachable: 'no',
     };
     expect(topic('cookie-flags').decide(answers).level).toBe('recommended');
   });
 
-  it('Cookie: 緩和策があっても修正を推奨し、非該当にはしない', () => {
+  it('Cookie: HttpOnly が無ければ XSS 経由の窃取を推奨事項に出す', () => {
     const answers: RiskAnswers = {
-      exposure: 'intranet',
       authCookie: 'yes',
-      secureAttr: 'no',
+      secureAttr: 'yes',
       httpOnly: 'no',
-      sameSite: 'no',
-      httpsOnly: 'no',
-      plainHttpReachable: 'yes',
-      otherMitigation: 'yes',
+      sameSite: 'lax',
+      httpsOnly: 'yes',
+      plainHttpReachable: 'no',
     };
     const assessment = topic('cookie-flags').decide(answers);
     expect(assessment.level).toBe('recommended');
-    expect(assessment.level).not.toBe('likely-na');
+    expect(assessment.title).toContain('XSS');
+  });
+
+  it('Cookie: SameSite 未設定は Lax 既定として扱い、修正を推奨する', () => {
+    const answers: RiskAnswers = {
+      authCookie: 'yes',
+      secureAttr: 'yes',
+      httpOnly: 'yes',
+      sameSite: 'unset',
+      httpsOnly: 'yes',
+      plainHttpReachable: 'no',
+    };
+    const assessment = topic('cookie-flags').decide(answers);
+    expect(assessment.level).toBe('recommended');
+    expect(assessment.title).toContain('Lax');
+  });
+
+  it('Cookie: SameSite=None と Secure 無しの矛盾は要追加調査', () => {
+    const answers: RiskAnswers = {
+      authCookie: 'yes',
+      secureAttr: 'no',
+      httpOnly: 'yes',
+      sameSite: 'none',
+      httpsOnly: 'yes',
+      plainHttpReachable: 'no',
+    };
+    const assessment = topic('cookie-flags').decide(answers);
+    expect(assessment.level).toBe('investigate');
+    expect(assessment.title).toContain('矛盾');
+  });
+
+  it('Cookie: HTTPS のみと HTTP 到達可の矛盾は要追加調査', () => {
+    const answers: RiskAnswers = {
+      authCookie: 'yes',
+      secureAttr: 'yes',
+      httpOnly: 'yes',
+      sameSite: 'lax',
+      httpsOnly: 'yes',
+      plainHttpReachable: 'yes',
+    };
+    const assessment = topic('cookie-flags').decide(answers);
+    expect(assessment.level).toBe('investigate');
+    expect(assessment.title).toContain('矛盾');
   });
 
   it('Cookie: 認証用でなければ用途の確認に留める', () => {
@@ -90,7 +132,7 @@ describe('リスク判定', () => {
       authCookie: 'no',
       secureAttr: 'yes',
       httpOnly: 'yes',
-      sameSite: 'yes',
+      sameSite: 'lax',
       httpsOnly: 'yes',
       plainHttpReachable: 'no',
     };
@@ -221,4 +263,5 @@ describe('リスク判定', () => {
     expect(topic('csrf').decide(answers).level).toBe('investigate');
   });
 });
+
 

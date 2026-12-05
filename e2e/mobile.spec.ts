@@ -14,7 +14,7 @@ test.describe('モバイル表示', () => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(1);
-    await expect(page.getByRole('link', { name: /教材を開く/ })).toHaveCount(13);
+    await expect(page.getByRole('link', { name: /教材を開く/ })).toHaveCount(21);
   });
 
   test('カードから教材を開き、本文が読める', async ({ page }) => {
@@ -32,6 +32,16 @@ test.describe('モバイル表示', () => {
     await expect(page.locator('.toc')).toBeHidden();
   });
 
+  test('リスク判定の 12 タブが折り返し、横にはみ出さない', async ({ page }) => {
+    await page.goto('/#/risk');
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(1);
+    await page.getByRole('tab', { name: 'SQLi' }).tap();
+    await expect(page.getByRole('heading', { level: 2 })).toContainText('SQL インジェクション');
+  });
+
   test('タップでデモを操作できる', async ({ page }) => {
     await page.goto('/#/lessons/xss');
     const demo = page.locator('#demo');
@@ -39,3 +49,4 @@ test.describe('モバイル表示', () => {
     await expect(demo.getByText('安全側の出力', { exact: true })).toBeVisible();
   });
 });
+
