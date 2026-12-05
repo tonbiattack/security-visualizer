@@ -131,7 +131,7 @@ const lesson: Lesson = {
   ],
   conditions: [
     'セッション Cookie に Secure も HttpOnly も付けていない。',
-    'SameSite を明示せず、ブラウザ既定（Lax）に任せている。',
+    'SameSite を明示せず、ブラウザ既定（主要ブラウザでは Lax）に任せている。',
     'クロスサイトに埋め込む必要のない Cookie に SameSite=None を付けている。',
     'SameSite=None を Secure 無しで設定し、ブラウザに黙って拒否されている。',
     'セッション ID を localStorage に置き、JavaScript から常に読める状態にしている。',
@@ -192,7 +192,7 @@ localStorage.setItem('session', sessionId)`,
   limits: [
     'SameSite は CSRF 対策の一部です。状態を変更する操作では、CSRF トークンや Origin の検証も併用します。',
     'HttpOnly は Cookie の読み取りを防ぐだけで、XSS による操作の実行は防げません。',
-    'SameSite=Lax はトップレベル GET のリンク遷移では送信されます。GET で状態を変更しない設計が前提です。',
+    'SameSite=Lax はトップレベル GET のリンク遷移では送信されます。GET で状態を変更しない設計が前提です。未設定時の Lax 扱いは主要ブラウザの既定で、古いクライアントや独自実装では保証されません。属性は明示してください。',
     'localhost では Secure の扱いがブラウザによって例外になります。本番の挙動とは異なる場合があります。',
     '第三者 Cookie の制限（CHIPS・partitioned）など、ブラウザごとの差異は継続的に変わります。',
   ],

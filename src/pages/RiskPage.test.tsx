@@ -4,9 +4,9 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { RiskPage } from './RiskPage';
 
-function renderPage() {
+function renderPage(entry = '/risk') {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[entry]}>
       <RiskPage />
     </MemoryRouter>,
   );
@@ -58,6 +58,16 @@ describe('RiskPage', () => {
     expect(screen.getByText(/社内網は安全な場所とみなさず/)).toBeInTheDocument();
   });
 
+  it('URL の topic からテーマを開く', () => {
+    renderPage('/risk?topic=cors');
+    expect(screen.getByRole('tab', { name: 'CORS' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('未知の topic は既定の Cookie に戻す', () => {
+    renderPage('/risk?topic=unknown-topic');
+    expect(screen.getByRole('tab', { name: 'Cookie' })).toHaveAttribute('aria-selected', 'true');
+  });
+
   it('タブは矢印キーで移動できる', async () => {
     const user = userEvent.setup();
     renderPage();
@@ -79,3 +89,4 @@ describe('RiskPage', () => {
     );
   });
 });
+

@@ -87,7 +87,13 @@ export const hsts: RiskTopic = {
     return {
       level: 'review',
       title: 'HSTS は設定されています。適用範囲を確認してください',
-      reasons: ['HSTS ヘッダーがあります。', 'max-age が短い、includeSubDomains が無い場合は保護が限定的です。'],
+      reasons: [
+        'HSTS ヘッダーがあります。',
+        yes(plain)
+          ? 'ただし HTTP で到達できるため、HSTS をまだ知らないブラウザの初回アクセスは平文です。'
+          : 'HTTP で到達できないため、HSTS の適用後の通信は保護されます。',
+        'max-age が短い、includeSubDomains が無い場合は保護が限定的です。',
+      ],
       assumptions: commonAssumptions(answers),
       nextChecks: ['max-age の値と includeSubDomains の有無。', 'preload の要否。'],
       mitigations: ['max-age を延ばし、サブドメインまで対象にする。'],

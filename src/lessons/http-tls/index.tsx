@@ -124,14 +124,14 @@ const lesson: Lesson = {
         from: 'client',
         to: 'server',
         label: 'ClientHello',
-        detail: '対応する TLS バージョン・暗号スイート・鍵交換用の一時公開鍵（ECDHE）を送る。',
+        detail: '対応する TLS バージョン・暗号スイート・鍵交換用の一時公開鍵（ECDHE）を送る。接続先のホスト名（SNI）はここで平文で送られる。',
         tone: 'info',
       },
       {
         from: 'server',
         to: 'client',
         label: 'ServerHello + 証明書',
-        detail: 'サーバーも一時公開鍵を返し、証明書チェーンを提示する。証明書にはドメイン名と公開鍵が結び付いている。',
+        detail: 'サーバーも一時公開鍵を返す。続く EncryptedExtensions と Certificate で証明書チェーンを送る（TLS 1.3 ではハンドシェイク鍵で暗号化）。',
         tone: 'info',
       },
       {
@@ -217,12 +217,13 @@ export function fetchUser(id, { timeout = 5000 } = {}) {
     req.on('error', reject)
   })
 }`,
-    note: '加えて、サーバー側で HSTS（Strict-Transport-Security）を返し、HTTP アクセスを 301 で HTTPS に寄せ、Secure Cookie を使います。',
+    note: '加えて、サーバー側で HSTS（Strict-Transport-Security、max-age と includeSubDomains）を返し、HTTP アクセスを 301 で HTTPS に寄せ、Secure Cookie を使います。初回接続まで守るには preload 登録が要ります。',
   },
   limits: [
     'HTTPS は通信路を守るだけで、XSS・SQL インジェクション・認可の不備などアプリ側の脆弱性は防げません。',
+    'HSTS は、一度でも HTTPS で正しく応答した後の接続にしか効きません。最初のアクセスでは保護されず、preload の解除も容易ではありません。',
     '証明書の検証を無効化すると、暗号化されていても中間者攻撃が成立します。「暗号化＝安全」ではありません。',
-    'TLS 1.3 でも、IP アドレス・通信量・タイミングは観測できます。メタデータまで隠せるわけではありません。',
+    'TLS 1.3 でも、IP アドレス・通信量・タイミングは観測できます。接続先ホスト名（SNI）も平文で、秘匿できるのは ECH など未普及の拡張を使う場合に限られます。',
     'クライアント証明書や社内 CA など、検証の構成は環境ごとに異なります。無効化ではなく、信頼の追加で解決するのが原則です。',
   ],
   references: [

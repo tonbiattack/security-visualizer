@@ -1,4 +1,5 @@
 import type { Reference } from '../types';
+import type { RiskTopicId } from './risk';
 
 export interface FindingCwe {
   id: string;
@@ -17,6 +18,8 @@ export interface Finding {
   cwes: FindingCwe[];
   /** 遷移先の教材 slug */
   lessonSlug: string;
+  /** 対応するリスク判定のテーマ（無い場合は未指定） */
+  riskTopic?: RiskTopicId;
   summary: string;
   /** 検索用の関連語（日本語・英語・略語） */
   keywords: string[];

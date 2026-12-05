@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CATEGORIES, CATEGORY_MAP } from '../data/categories';
 import { LESSONS } from '../data/lessons';
@@ -27,6 +27,16 @@ export function HomePage() {
   const query = params.get('q') ?? '';
   const category = (params.get('category') ?? 'all') as CategoryId | 'all';
   const searchRef = useRef<HTMLInputElement>(null);
+  // 入力は即座にローカルへ反映し、URL への同期は少し遅らせる。
+  // URL クエリだけを入力値にすると、高速入力時にルーターの更新が追いつかず文字が落ちる。
+  const [draft, setDraft] = useState(query);
+  const syncedQuery = useRef(query);
+
+  useEffect(() => {
+    if (query === syncedQuery.current) return;
+    syncedQuery.current = query;
+    setDraft(query);
+  }, [query]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -69,6 +79,17 @@ export function HomePage() {
     }
     setParams(merged, { replace: true });
   }
+
+  useEffect(() => {
+    if (draft === syncedQuery.current) return;
+    const timer = window.setTimeout(() => {
+      syncedQuery.current = draft;
+      update({ q: draft });
+    }, 150);
+    return () => window.clearTimeout(timer);
+    // update は params に依存するが、draft の変化時だけ同期すれば十分。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draft]);
 
   return (
     <div className="home">
@@ -161,13 +182,21 @@ export function HomePage() {
               id="lesson-search"
               ref={searchRef}
               type="search"
-              value={query}
+              value={draft}
               placeholder="例: CSRF、TLS、SameSite、JWT（/ キーで移動）"
-              onChange={(event) => update({ q: event.target.value })}
+              onChange={(event) => setDraft(event.target.value)}
               autoComplete="off"
             />
-            {query ? (
-              <button type="button" className="search__clear" onClick={() => update({ q: '' })}>
+            {draft ? (
+              <button
+                type="button"
+                className="search__clear"
+                onClick={() => {
+                  syncedQuery.current = '';
+                  setDraft('');
+                  update({ q: '' });
+                }}
+              >
                 クリア
               </button>
             ) : null}
@@ -203,7 +232,11 @@ export function HomePage() {
             <button
               type="button"
               className="btn"
-              onClick={() => setParams(new URLSearchParams(), { replace: true })}
+              onClick={() => {
+                syncedQuery.current = '';
+                setDraft('');
+                setParams(new URLSearchParams(), { replace: true });
+              }}
             >
               条件をリセット
             </button>

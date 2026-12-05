@@ -129,6 +129,11 @@ export function FindingsPage() {
                   <Link className="finding__go" to={`/lessons/${finding.lessonSlug}`}>
                     原因と対策を確認する <span aria-hidden="true">→</span>
                   </Link>
+                  {finding.riskTopic ? (
+                    <Link className="finding__go finding__go--risk" to={`/risk?topic=${finding.riskTopic}`}>
+                      リスク判定で確認する <span aria-hidden="true">→</span>
+                    </Link>
+                  ) : null}
                 </div>
 
                 <ul className="finding__refs" aria-label="対応する公式資料">

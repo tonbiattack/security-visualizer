@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { RISK_TOPICS } from '../data/riskTopics';
 import {
   LEVEL_META,
@@ -40,8 +40,29 @@ const EXPOSURE_OPTIONS: { value: Exposure; label: string }[] = [
 ];
 
 export function RiskPage() {
-  const [topicId, setTopicId] = useState<RiskTopicId>('cookie-flags');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedTopic = searchParams.get('topic');
+  const [topicId, setTopicId] = useState<RiskTopicId>(() =>
+    RISK_TOPICS.some((item) => item.id === requestedTopic) ? (requestedTopic as RiskTopicId) : 'cookie-flags',
+  );
   const [answersByTopic, setAnswersByTopic] = useState<Partial<Record<RiskTopicId, RiskAnswers>>>({});
+
+  useEffect(() => {
+    if (
+      requestedTopic &&
+      requestedTopic !== topicId &&
+      RISK_TOPICS.some((item) => item.id === requestedTopic)
+    ) {
+      setTopicId(requestedTopic as RiskTopicId);
+    }
+  }, [requestedTopic, topicId]);
+
+  function selectTopic(id: RiskTopicId) {
+    setTopicId(id);
+    const next = new URLSearchParams(searchParams);
+    next.set('topic', id);
+    setSearchParams(next, { replace: true });
+  }
 
   const topic = useMemo(() => RISK_TOPICS.find((item) => item.id === topicId) ?? RISK_TOPICS[0], [topicId]);
   const answers = answersByTopic[topicId] ?? {};
@@ -63,7 +84,7 @@ export function RiskPage() {
   function moveTopicFocus(from: RiskTopicId, delta: number) {
     const index = RISK_TOPICS.findIndex((item) => item.id === from);
     const next = RISK_TOPICS[(index + delta + RISK_TOPICS.length) % RISK_TOPICS.length];
-    setTopicId(next.id);
+    selectTopic(next.id);
     document.getElementById(`risk-tab-${next.id}`)?.focus();
   }
 
@@ -94,7 +115,7 @@ export function RiskPage() {
               aria-controls={`risk-panel-${item.id}`}
               tabIndex={selected ? 0 : -1}
               className={`chip${selected ? ' is-active' : ''}`}
-              onClick={() => setTopicId(item.id)}
+              onClick={() => selectTopic(item.id)}
               onKeyDown={(event) => {
                 if (event.key === 'ArrowRight') {
                   event.preventDefault();
@@ -189,4 +210,5 @@ export function RiskPage() {
     </div>
   );
 }
+
 

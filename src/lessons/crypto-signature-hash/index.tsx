@@ -57,7 +57,7 @@ function SignatureHashDemo() {
         sha256Hex(password),
         sha256Hex(`${SALT_A}:${password}`),
         sha256Hex(`${SALT_B}:${password}`),
-        pbkdf2Hex(password, SALT_A, 120000),
+        pbkdf2Hex(password, SALT_A, 600000),
       ])
       const elapsed = Math.round(performance.now() - started)
       setHashRows([
@@ -65,9 +65,9 @@ function SignatureHashDemo() {
         { label: `SHA-256（ソルト A）`, value: saltA, hint: 'ソルト A を前置してハッシュ化' },
         { label: `SHA-256（ソルト B）`, value: saltB, hint: '同じパスワードでも、ソルトが違えば別の値になる' },
         {
-          label: `PBKDF2（ソルト A / 120,000 回）`,
+          label: `PBKDF2（ソルト A / 600,000 回）`,
           value: slow,
-          hint: `計算に約 ${elapsed} ms。反復回数が総当たりのコストを上げる`,
+          hint: `計算に約 ${elapsed} ms。OWASP の現行推奨（PBKDF2-HMAC-SHA256 で 600,000 回）に合わせ、反復回数で総当たりのコストを上げる`,
         },
       ])
     } finally {
@@ -276,7 +276,7 @@ export function verifyPassword(password, stored) {
 export function hashPassword(password) {
   // 1. ユーザーごとにランダムなソルトを生成して保存する
   const salt = crypto.randomBytes(16)
-  const derived = crypto.scryptSync(password, salt, 32, { N: 2 ** 15, r: 8, p: 1 })
+  const derived = crypto.scryptSync(password, salt, 32, { N: 2 ** 15, r: 8, p: 3 })
   return \`scrypt$\${salt.toString('base64')}$\${derived.toString('base64')}\`
 }
 
@@ -285,7 +285,7 @@ export function verifyPassword(password, stored) {
   if (scheme !== 'scrypt') return false
   const salt = Buffer.from(saltB64, 'base64')
   const expected = Buffer.from(hashB64, 'base64')
-  const actual = crypto.scryptSync(password, salt, 32, { N: 2 ** 15, r: 8, p: 1 })
+  const actual = crypto.scryptSync(password, salt, 32, { N: 2 ** 15, r: 8, p: 3 })
   // 2. 定数時間比較で、一致する文字数から情報が漏れないようにする
   return crypto.timingSafeEqual(actual, expected)
 }`,
@@ -301,7 +301,7 @@ export function verifyPassword(password, stored) {
     { title: 'SubtleCrypto.sign()', url: 'https://developer.mozilla.org/ja/docs/Web/API/SubtleCrypto/sign', source: 'MDN' },
     { title: 'SubtleCrypto.digest()', url: 'https://developer.mozilla.org/ja/docs/Web/API/SubtleCrypto/digest', source: 'MDN' },
     { title: 'Password Storage Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html', source: 'OWASP' },
-    { title: 'RFC 8017: PKCS #1 v2.2 (RSA 署名)', url: 'https://www.rfc-editor.org/rfc/rfc8017', source: 'RFC' },
+    { title: 'RFC 5480: ECC Subject Public Key Information', url: 'https://www.rfc-editor.org/rfc/rfc5480', source: 'RFC' },
   ],
   related: ['crypto-encryption', 'http-tls'],
   issue: 2,
@@ -309,3 +309,4 @@ export function verifyPassword(password, stored) {
 }
 
 export default lesson
+

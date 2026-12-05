@@ -32,7 +32,7 @@ export const cookieFlags: RiskTopic = {
     {
       id: 'sameSite',
       label: 'SameSite の設定',
-      hint: '未設定はブラウザ既定の Lax として扱われます。None は Secure が必須です。',
+      hint: '主要ブラウザでは未設定は Lax として扱われます。None は Secure が必須です。',
       kind: 'choice',
       options: [
         { value: 'strict', label: 'Strict' },
@@ -208,12 +208,12 @@ export const cookieFlags: RiskTopic = {
         level: 'recommended',
         title:
           sameSite === 'unset'
-            ? 'SameSite 未設定（Lax 既定）で、トップレベル遷移の GET は送信されます'
+            ? 'SameSite 未設定（主要ブラウザでは Lax）で、トップレベル遷移の GET は送信されます'
             : 'SameSite=None により、クロスサイトのリクエストでも送信されます',
         reasons: [
           'Secure と HttpOnly は設定されています。',
           sameSite === 'unset'
-            ? 'SameSite 未設定はブラウザ既定の Lax として扱われ、トップレベルの GET 遷移では Cookie が送られます。'
+            ? 'SameSite 未設定は主要ブラウザで Lax として扱われ、トップレベルの GET 遷移では Cookie が送られます。既定の扱いは古いクライアントで保証されません。'
             : 'SameSite=None はクロスサイト送信を明示的に許可します（iframe 埋め込みや別サイトからの POST など）。',
           sameSite === 'unset'
             ? '状態変更を GET で行っている場合、リンクや画像から操作が成立し得ます。'
@@ -309,4 +309,6 @@ export const cookieFlags: RiskTopic = {
     };
   },
 };
+
+
 

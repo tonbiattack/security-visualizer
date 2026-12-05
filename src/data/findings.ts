@@ -12,6 +12,7 @@ export const FINDINGS: Finding[] = [
     aliases: ['Secure 未設定', 'Cookie に Secure がない', 'Secure flag missing', 'Cookie without Secure'],
     cwes: [{ id: 'CWE-614', name: "Sensitive Cookie in HTTPS Session Without 'Secure' Attribute" }],
     lessonSlug: 'cookie-attributes',
+    riskTopic: 'cookie-flags',
     summary:
       'HTTPS で発行した Cookie に Secure が無いと、同じホストへ HTTP で到達できる経路から平文で送信され得ます。',
     keywords: ['Cookie', 'Secure', 'セキュアクッキー', '平文送信', '盗聴'],
@@ -40,6 +41,7 @@ export const FINDINGS: Finding[] = [
     aliases: ['HttpOnly 未設定', 'Cookie に HttpOnly がない', 'HttpOnly flag missing'],
     cwes: [{ id: 'CWE-1004', name: "Sensitive Cookie Without 'HttpOnly' Flag" }],
     lessonSlug: 'cookie-attributes',
+    riskTopic: 'cookie-flags',
     summary:
       'HttpOnly が無い Cookie は JavaScript から読めるため、XSS が成立した時点でセッション値が持ち出されます。',
     keywords: ['Cookie', 'HttpOnly', 'XSS', 'document.cookie', 'セッション窃取'],
@@ -63,6 +65,7 @@ export const FINDINGS: Finding[] = [
     aliases: ['SameSite 未設定', 'SameSite=None で Secure なし', 'Cookie の SameSite がない'],
     cwes: [{ id: 'CWE-1275', name: 'Sensitive Cookie with Improper SameSite Attribute' }],
     lessonSlug: 'cookie-attributes',
+    riskTopic: 'cookie-flags',
     summary:
       'SameSite が未設定だとブラウザの既定（Lax）で扱われ、トップレベル遷移の GET などではクロスサイト送信されます。SameSite=None は Secure が必須で、満たさない Cookie はブラウザに拒否されます。',
     keywords: ['Cookie', 'SameSite', 'クロスサイト', 'CSRF', 'Lax', 'Strict', 'None'],
@@ -86,6 +89,7 @@ export const FINDINGS: Finding[] = [
     aliases: ['HSTS 未設定', 'Strict-Transport-Security ヘッダーなし', 'HSTS header missing'],
     cwes: [{ id: 'CWE-319', name: 'Cleartext Transmission of Sensitive Information' }],
     lessonSlug: 'http-tls',
+    riskTopic: 'hsts',
     summary:
       'HSTS が無いと、最初のアクセスやリンク遷移が HTTP になり、リダイレクト前の平文通信を許します。',
     keywords: ['HSTS', 'HTTP', 'HTTPS', 'リダイレクト', 'SSL ストリッピング', '平文'],
@@ -160,6 +164,7 @@ export const FINDINGS: Finding[] = [
     aliases: ['CSP 未設定', 'Content-Security-Policy なし', 'CSP header missing'],
     cwes: [{ id: 'CWE-693', name: 'Protection Mechanism Failure' }],
     lessonSlug: 'csp-clickjacking',
+    riskTopic: 'csp',
     summary:
       'CSP が無いと、XSS が成立したときのスクリプト実行を緩和する層がありません。CSP 単体では XSS を防げません。',
     keywords: ['CSP', 'Content-Security-Policy', 'XSS', 'インラインスクリプト', 'nonce'],
@@ -188,6 +193,7 @@ export const FINDINGS: Finding[] = [
     aliases: ['X-Frame-Options 未設定', 'frame-ancestors 未設定', 'Clickjacking'],
     cwes: [{ id: 'CWE-1021', name: 'Improper Restriction of Rendered UI Layers or Frames' }],
     lessonSlug: 'csp-clickjacking',
+    riskTopic: 'csp',
     summary:
       'ページを iframe で埋め込める状態だと、透明なオーバーレイで利用者のクリックを別操作へ誘導できます。',
     keywords: ['クリックジャッキング', 'iframe', 'X-Frame-Options', 'frame-ancestors', 'CSP'],
@@ -211,6 +217,7 @@ export const FINDINGS: Finding[] = [
     aliases: ['Access-Control-Allow-Origin: *', 'CORS ワイルドカード', 'CORS 設定ミス', 'CORS misconfiguration'],
     cwes: [{ id: 'CWE-942', name: 'Permissive Cross-domain Policy with Untrusted Domains' }],
     lessonSlug: 'same-origin-cors',
+    riskTopic: 'cors',
     summary:
       '許可リストに照らさず任意の Origin を反射し、認証情報も許可すると、他サイトのスクリプトが認証済みの応答を読めます。ワイルドカード * と認証情報の併用は、ブラウザが応答を遮断します。',
     keywords: ['CORS', 'Access-Control-Allow-Origin', 'クロスオリジン', 'Same-Origin Policy', 'Credentials'],
@@ -262,6 +269,7 @@ export const FINDINGS: Finding[] = [
     aliases: ['CSRF', 'XSRF', 'ワンクリック攻撃', 'リクエスト強要'],
     cwes: [{ id: 'CWE-352', name: 'Cross-Site Request Forgery (CSRF)' }],
     lessonSlug: 'csrf',
+    riskTopic: 'csrf',
     summary:
       'Cookie 認証のまま、他サイトから状態を変えるリクエストを送られ、利用者の意図しない操作が成立します。',
     keywords: ['CSRF', 'トークン', 'SameSite', 'Origin ヘッダー', '状態変更'],
@@ -285,6 +293,7 @@ export const FINDINGS: Finding[] = [
     aliases: ['SQLi', 'SQL インジェクション', 'SQL Injection'],
     cwes: [{ id: 'CWE-89', name: "Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')" }],
     lessonSlug: 'sql-injection',
+    riskTopic: 'sql-injection',
     summary:
       '入力を SQL 文へ文字列連結すると、条件の改変や他テーブルの読み出しが成立します。プレースホルダで構文を分離します。',
     keywords: ['SQL', 'プレースホルダ', 'プリペアドステートメント', 'UNION', '認証回避'],
@@ -331,6 +340,7 @@ export const FINDINGS: Finding[] = [
     aliases: ['IDOR', 'BOLA', '他人のデータが見える', '水平権限昇格', 'Insecure Direct Object Reference'],
     cwes: [{ id: 'CWE-639', name: 'Authorization Bypass Through User-Controlled Key' }],
     lessonSlug: 'session-idor',
+    riskTopic: 'idor',
     summary:
       'URL や API の資源 ID を差し替えるだけで、所有者確認なしに他人のデータを取得できてしまいます。',
     keywords: ['IDOR', '認可', '所有者確認', 'BOLA', 'API', '権限'],
@@ -405,6 +415,7 @@ export const FINDINGS: Finding[] = [
     aliases: ['エラー詳細の露出', 'スタックトレース表示', 'SQL エラーの表示', 'Verbose error'],
     cwes: [{ id: 'CWE-209', name: 'Generation of Error Message Containing Sensitive Information' }],
     lessonSlug: 'sql-injection',
+    riskTopic: 'error-leak',
     summary:
       'DB エラーやスタックトレースをそのまま返すと、テーブル名・SQL 構文・内部パスが攻撃者の手がかりになります。',
     keywords: ['エラー', 'スタックトレース', '情報漏洩', 'SQL エラー', 'ログ'],
@@ -451,6 +462,7 @@ export const FINDINGS: Finding[] = [
     aliases: ['パストラバーサル', 'ディレクトリトラバーサル', 'Path traversal', 'Directory traversal'],
     cwes: [{ id: 'CWE-22', name: 'Improper Limitation of a Pathname to a Restricted Directory' }],
     lessonSlug: 'directory-traversal',
+    riskTopic: 'traversal',
     summary:
       'ファイル名に `../` を連結すると、公開ディレクトリの外にある設定ファイルや顧客データを読めます。解決後のパスが許可範囲の内側かを確認します。',
     keywords: ['パス', 'ファイル読み込み', 'ダウンロード', '../', 'realpath'],
@@ -474,6 +486,7 @@ export const FINDINGS: Finding[] = [
     aliases: ['OS コマンドインジェクション', 'シェルインジェクション', 'Command injection', 'Shell injection'],
     cwes: [{ id: 'CWE-78', name: 'Improper Neutralization of Special Elements used in an OS Command' }],
     lessonSlug: 'command-injection',
+    riskTopic: 'command',
     summary:
       'ファイル名などをシェルコマンドに連結すると、`;` や `$()` で追加のコマンドを実行されます。引数配列で渡し、入力を許可リストで確認します。',
     keywords: ['コマンド', 'シェル', 'exec', 'execFile', '引数配列', ';', '$()'],
@@ -497,6 +510,7 @@ export const FINDINGS: Finding[] = [
     aliases: ['セッション固定', 'セッション固定攻撃', 'Session fixation', 'Session ID 再生成なし'],
     cwes: [{ id: 'CWE-384', name: 'Session Fixation' }],
     lessonSlug: 'session-fixation',
+    riskTopic: 'session-fixation',
     summary:
       'ログイン前後でセッション ID を変えないと、攻撃者が配布した ID のまま認証されます。認証成功時に再生成し、旧 ID を失効させます。',
     keywords: ['セッション', 'ログイン', '再生成', 'regenerate', 'Cookie', 'なりすまし'],
@@ -520,6 +534,7 @@ export const FINDINGS: Finding[] = [
     aliases: ['オープンリダイレクト', 'Open redirect', 'Unvalidated redirect', 'リダイレクト先の検証なし'],
     cwes: [{ id: 'CWE-601', name: 'URL Redirection to Untrusted Site' }],
     lessonSlug: 'open-redirect',
+    riskTopic: 'open-redirect',
     summary:
       '戻り先をリクエストから受け取ると、`//evil.example` などで外部サイトへ遷移します。固定の許可リストか、URL 解析 + 同一オリジン確認を使います。',
     keywords: ['リダイレクト', 'next', 'returnUrl', 'Location', '//', 'フィッシング'],
@@ -560,3 +575,4 @@ export const FINDINGS: Finding[] = [
     ],
   },
 ];
+

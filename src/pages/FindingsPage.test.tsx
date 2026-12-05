@@ -52,6 +52,14 @@ describe('FindingsPage', () => {
     );
   });
 
+  it('リスク判定への導線を表示する', () => {
+    renderPage('/findings?q=CWE-614');
+    expect(screen.getByRole('link', { name: /リスク判定で確認する/ })).toHaveAttribute(
+      'href',
+      '/risk?topic=cookie-flags',
+    );
+  });
+
   it('該当が無ければ空の状態と導線を出す', async () => {
     const user = userEvent.setup();
     renderPage();
@@ -60,3 +68,4 @@ describe('FindingsPage', () => {
     expect(screen.getByRole('link', { name: '教材一覧へ' })).toHaveAttribute('href', '/');
   });
 });
+

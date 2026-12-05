@@ -70,7 +70,7 @@ export function evaluateTransport({ https, verifyCert }: TransportInput): Transp
     encrypted: true,
     certificateChecked: true,
     attackerSees: {
-      host: '暗号化される（TLS1.3 では SNI も秘匿できるが、IP アドレスと通信量は見える）',
+      host: '暗号化される。ただし TLS1.3 でも SNI（接続先ホスト名）は平文で、IP アドレスと通信量も見える',
       path: '暗号化される',
       body: '暗号化される。改ざんは AEAD により検知される',
       tamper: '検知される（復号に失敗する）',

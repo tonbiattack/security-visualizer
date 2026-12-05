@@ -2436,6 +2436,16 @@ kbd {
   color: var(--accent);
 }
 
+.finding__go--risk {
+  color: var(--ink-2);
+  font-weight: 500;
+  text-decoration-style: dotted;
+}
+
+.finding__go--risk:hover {
+  color: var(--accent);
+}
+
 .finding__refs {
   list-style: none;
   display: flex;

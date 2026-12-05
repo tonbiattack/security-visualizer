@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
@@ -47,7 +47,9 @@ describe('HomePage', () => {
     renderHome();
     const search = screen.getByRole('searchbox', { name: /キーワード検索/ });
     await user.type(search, 'SSRF');
-    expect(lessonLinks()).toHaveLength(1);
+    // 入力は即時、URL への同期はデバウンスされる（高速入力での文字落ち対策）。
+    await waitFor(() => expect(lessonLinks()).toHaveLength(1));
+    expect(search).toHaveValue('SSRF');
   });
 
   it('カテゴリのチップで絞り込める', async () => {
@@ -72,4 +74,5 @@ describe('HomePage', () => {
     expect(github.getAttribute('rel')).toContain('noopener');
   });
 });
+
 

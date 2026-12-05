@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { FINDINGS } from './findings';
 import { LESSONS } from './lessons';
+import { RISK_TOPICS } from './riskTopics';
+
+const RISK_TOPIC_IDS = new Set(RISK_TOPICS.map((topic) => topic.id));
 
 const LESSON_SLUGS = new Set(LESSONS.map((lesson) => lesson.slug));
 
@@ -13,6 +16,14 @@ describe('FINDINGS', () => {
   it('すべての指摘が実在する教材を指す', () => {
     for (const finding of FINDINGS) {
       expect(LESSON_SLUGS.has(finding.lessonSlug), finding.id).toBe(true);
+    }
+  });
+
+  it('リスク判定の導線は実在するテーマを指す', () => {
+    const linked = FINDINGS.filter((finding) => finding.riskTopic);
+    expect(linked.length).toBeGreaterThan(10);
+    for (const finding of linked) {
+      expect(RISK_TOPIC_IDS.has(finding.riskTopic!), finding.id).toBe(true);
     }
   });
 
@@ -45,3 +56,4 @@ describe('FINDINGS', () => {
     }
   });
 });
+

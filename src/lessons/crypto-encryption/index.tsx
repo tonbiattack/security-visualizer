@@ -112,9 +112,11 @@ function CryptoDemo() {
           rows={2}
           value={message}
           onChange={(event) => setMessage(event.target.value)}
-          maxLength={120}
+          maxLength={60}
         />
-        <p className="field__hint">{message.length} / 120 文字</p>
+        <p className="field__hint">
+          {message.length} / 60 文字。RSA-OAEP（2048 ビット）で暗号化できるのは約 190 バイトまでで、日本語は 1 文字 3 バイトです。
+        </p>
       </div>
 
       <div className="demo-row">
@@ -184,7 +186,7 @@ const lesson: Lesson = {
     '復号鍵が漏れると、保存したデータがまとめて読まれる。',
     '同じ鍵の使い回しにより、1 か所の漏洩が他のシステムにも波及する。',
     '認証付き暗号でない場合、暗号文を書き換えられても気づかない（改ざん・ビット反転攻撃）。',
-    'IV の再利用により、暗号文の比較から平文の同一性が分かる。',
+    'IV / nonce の再利用により、鍵ストリームが重複して平文の XOR が漏れ、GCM では認証鍵まで回復されて改ざん検知が破られる（同一性の比較にとどまらない）。',
   ],
   mechanism: {
     caption: '共通鍵暗号で通信する流れ。暗号化自体は強くても、鍵を渡す経路が弱点になる。',
@@ -207,8 +209,8 @@ const lesson: Lesson = {
     lang: 'javascript',
     code: `import crypto from 'node:crypto'
 
-// 1. パスワードをそのまま鍵にしている（鍵長も足りない）
-const key = Buffer.from('secret-password', 'utf8')
+// 1. パスワードをそのまま鍵にしている（エントロピー不足・ソルト無し）
+const key = Buffer.from('secret-password', 'utf8') // 16 バイトだが、推測可能な低エントロピー
 
 export function encrypt(plaintext) {
   // 2. ECB は同じ平文ブロックが同じ暗号文になり、IV も持たない
@@ -217,7 +219,7 @@ export function encrypt(plaintext) {
 }
 
 // 3. 認証タグが無いため、暗号文の改ざんを検知できない`,
-    note: 'ECB はパターンが漏れ、パスワードそのままの鍵は総当たりに弱く、認証タグが無いため改ざんも検知できません。',
+    note: '鍵長は足りていても、推測しやすいパスワード由来の鍵は総当たりに弱い。ECB はパターンが漏れ、認証タグが無いため改ざんも検知できません。',
   },
   goodCode: {
     title: '鍵導出 + AES-256-GCM + ランダム IV',
@@ -228,7 +230,7 @@ const ALGO = 'aes-256-gcm'
 
 // 1. パスワードからは scrypt で鍵を導出する（ソルトは保存し、パスワードと分けて管理）
 export function deriveKey(password, salt) {
-  return crypto.scryptSync(password, salt, 32, { N: 2 ** 15, r: 8, p: 1 })
+  return crypto.scryptSync(password, salt, 32, { N: 2 ** 15, r: 8, p: 3 })
 }
 
 export function encrypt(plaintext, key) {
@@ -273,3 +275,4 @@ export function decrypt(payload, key) {
 }
 
 export default lesson
+
