@@ -1,0 +1,6574 @@
+[
+  {
+    "topic": "cookie-flags",
+    "case": "all-unknown",
+    "answers": {
+      "exposure": "unknown",
+      "authCookie": "unknown",
+      "secureAttr": "unknown",
+      "httpOnly": "unknown",
+      "sameSite": "unknown",
+      "httpsOnly": "unknown",
+      "plainHttpReachable": "unknown",
+      "waf": "unknown"
+    },
+    "level": "investigate",
+    "title": "Cookie の送信経路と用途を確認する必要があります",
+    "reasons": [
+      "未確認の項目があります: 認証 Cookie か、Secure、HttpOnly、SameSite、HTTPS のみか、HTTP 到達可否。確認できるまで保守的に評価しています。",
+      "認証 Cookie かどうかと、HTTP の経路の有無で結論が大きく変わります。"
+    ],
+    "assumptions": [
+      "公開範囲が不明なため、インターネット公開を想定した保守的な評価にしています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "Set-Cookie の実物（Secure / HttpOnly / SameSite / Domain / Path）。",
+      "HTTP で到達できる入り口が残っていないか。",
+      "Cookie が認証以外に使われていないか。"
+    ],
+    "mitigations": [
+      "確認後、認証 Cookie には Secure・HttpOnly・SameSite を基本として付ける。"
+    ],
+    "residualRisk": "未確認の間は、露出し得る前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cookie-flags",
+    "case": "all-yes",
+    "answers": {
+      "exposure": "internet",
+      "authCookie": "yes",
+      "secureAttr": "yes",
+      "httpOnly": "yes",
+      "sameSite": "strict",
+      "httpsOnly": "yes",
+      "plainHttpReachable": "yes",
+      "waf": "yes"
+    },
+    "level": "investigate",
+    "title": "HTTPS のみと HTTP 到達可の回答が矛盾しています",
+    "reasons": [
+      "「HTTPS でのみ配信」と「同じホストへ HTTP で到達できる」が同時に「はい」になっています。",
+      "どちらかが誤っている可能性が高く、このままでは平文経路の有無を判断できません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "同じホスト名で HTTP の待受が残っていないか（リダイレクトだけでなく接続自体）。",
+      "HSTS の max-age と includeSubDomains の設定。",
+      "CDN やロードバランサー側で HTTP を許可していないか。"
+    ],
+    "mitigations": [
+      "HTTP の待受を閉じ、HSTS を設定したうえで回答を修正する。"
+    ],
+    "residualRisk": "回答が矛盾している間は、リスクを正しく評価できません。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cookie-flags",
+    "case": "all-no",
+    "answers": {
+      "exposure": "intranet",
+      "authCookie": "no",
+      "secureAttr": "no",
+      "httpOnly": "no",
+      "sameSite": "strict",
+      "httpsOnly": "no",
+      "plainHttpReachable": "no",
+      "waf": "no"
+    },
+    "level": "investigate",
+    "title": "回答の組み合わせを確認してください",
+    "reasons": [
+      "回答の組み合わせが、どの既知のパターンにも当てはまりませんでした。"
+    ],
+    "assumptions": [
+      "社内網は安全な場所とみなさず、端末侵害・内部不正・持ち込み端末からの到達を想定しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "Set-Cookie の実物と、HTTP の経路を確認する。"
+    ],
+    "mitigations": [
+      "認証 Cookie には Secure・HttpOnly・SameSite を付ける。"
+    ],
+    "residualRisk": "判断できない間は、安全側（露出し得る）で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cookie-flags",
+    "case": "no-authCookie",
+    "answers": {
+      "exposure": "internet",
+      "authCookie": "no",
+      "secureAttr": "yes",
+      "httpOnly": "yes",
+      "sameSite": "strict",
+      "httpsOnly": "yes",
+      "plainHttpReachable": "yes",
+      "waf": "yes"
+    },
+    "level": "investigate",
+    "title": "HTTPS のみと HTTP 到達可の回答が矛盾しています",
+    "reasons": [
+      "「HTTPS でのみ配信」と「同じホストへ HTTP で到達できる」が同時に「はい」になっています。",
+      "どちらかが誤っている可能性が高く、このままでは平文経路の有無を判断できません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "同じホスト名で HTTP の待受が残っていないか（リダイレクトだけでなく接続自体）。",
+      "HSTS の max-age と includeSubDomains の設定。",
+      "CDN やロードバランサー側で HTTP を許可していないか。"
+    ],
+    "mitigations": [
+      "HTTP の待受を閉じ、HSTS を設定したうえで回答を修正する。"
+    ],
+    "residualRisk": "回答が矛盾している間は、リスクを正しく評価できません。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cookie-flags",
+    "case": "unknown-authCookie",
+    "answers": {
+      "exposure": "internet",
+      "authCookie": "unknown",
+      "secureAttr": "yes",
+      "httpOnly": "yes",
+      "sameSite": "strict",
+      "httpsOnly": "yes",
+      "plainHttpReachable": "yes",
+      "waf": "yes"
+    },
+    "level": "investigate",
+    "title": "HTTPS のみと HTTP 到達可の回答が矛盾しています",
+    "reasons": [
+      "「HTTPS でのみ配信」と「同じホストへ HTTP で到達できる」が同時に「はい」になっています。",
+      "どちらかが誤っている可能性が高く、このままでは平文経路の有無を判断できません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "同じホスト名で HTTP の待受が残っていないか（リダイレクトだけでなく接続自体）。",
+      "HSTS の max-age と includeSubDomains の設定。",
+      "CDN やロードバランサー側で HTTP を許可していないか。"
+    ],
+    "mitigations": [
+      "HTTP の待受を閉じ、HSTS を設定したうえで回答を修正する。"
+    ],
+    "residualRisk": "回答が矛盾している間は、リスクを正しく評価できません。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cookie-flags",
+    "case": "no-secureAttr",
+    "answers": {
+      "exposure": "internet",
+      "authCookie": "yes",
+      "secureAttr": "no",
+      "httpOnly": "yes",
+      "sameSite": "strict",
+      "httpsOnly": "yes",
+      "plainHttpReachable": "yes",
+      "waf": "yes"
+    },
+    "level": "investigate",
+    "title": "HTTPS のみと HTTP 到達可の回答が矛盾しています",
+    "reasons": [
+      "「HTTPS でのみ配信」と「同じホストへ HTTP で到達できる」が同時に「はい」になっています。",
+      "どちらかが誤っている可能性が高く、このままでは平文経路の有無を判断できません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "同じホスト名で HTTP の待受が残っていないか（リダイレクトだけでなく接続自体）。",
+      "HSTS の max-age と includeSubDomains の設定。",
+      "CDN やロードバランサー側で HTTP を許可していないか。"
+    ],
+    "mitigations": [
+      "HTTP の待受を閉じ、HSTS を設定したうえで回答を修正する。"
+    ],
+    "residualRisk": "回答が矛盾している間は、リスクを正しく評価できません。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cookie-flags",
+    "case": "unknown-secureAttr",
+    "answers": {
+      "exposure": "internet",
+      "authCookie": "yes",
+      "secureAttr": "unknown",
+      "httpOnly": "yes",
+      "sameSite": "strict",
+      "httpsOnly": "yes",
+      "plainHttpReachable": "yes",
+      "waf": "yes"
+    },
+    "level": "investigate",
+    "title": "HTTPS のみと HTTP 到達可の回答が矛盾しています",
+    "reasons": [
+      "「HTTPS でのみ配信」と「同じホストへ HTTP で到達できる」が同時に「はい」になっています。",
+      "どちらかが誤っている可能性が高く、このままでは平文経路の有無を判断できません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "同じホスト名で HTTP の待受が残っていないか（リダイレクトだけでなく接続自体）。",
+      "HSTS の max-age と includeSubDomains の設定。",
+      "CDN やロードバランサー側で HTTP を許可していないか。"
+    ],
+    "mitigations": [
+      "HTTP の待受を閉じ、HSTS を設定したうえで回答を修正する。"
+    ],
+    "residualRisk": "回答が矛盾している間は、リスクを正しく評価できません。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cookie-flags",
+    "case": "no-httpOnly",
+    "answers": {
+      "exposure": "internet",
+      "authCookie": "yes",
+      "secureAttr": "yes",
+      "httpOnly": "no",
+      "sameSite": "strict",
+      "httpsOnly": "yes",
+      "plainHttpReachable": "yes",
+      "waf": "yes"
+    },
+    "level": "investigate",
+    "title": "HTTPS のみと HTTP 到達可の回答が矛盾しています",
+    "reasons": [
+      "「HTTPS でのみ配信」と「同じホストへ HTTP で到達できる」が同時に「はい」になっています。",
+      "どちらかが誤っている可能性が高く、このままでは平文経路の有無を判断できません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "同じホスト名で HTTP の待受が残っていないか（リダイレクトだけでなく接続自体）。",
+      "HSTS の max-age と includeSubDomains の設定。",
+      "CDN やロードバランサー側で HTTP を許可していないか。"
+    ],
+    "mitigations": [
+      "HTTP の待受を閉じ、HSTS を設定したうえで回答を修正する。"
+    ],
+    "residualRisk": "回答が矛盾している間は、リスクを正しく評価できません。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cookie-flags",
+    "case": "unknown-httpOnly",
+    "answers": {
+      "exposure": "internet",
+      "authCookie": "yes",
+      "secureAttr": "yes",
+      "httpOnly": "unknown",
+      "sameSite": "strict",
+      "httpsOnly": "yes",
+      "plainHttpReachable": "yes",
+      "waf": "yes"
+    },
+    "level": "investigate",
+    "title": "HTTPS のみと HTTP 到達可の回答が矛盾しています",
+    "reasons": [
+      "「HTTPS でのみ配信」と「同じホストへ HTTP で到達できる」が同時に「はい」になっています。",
+      "どちらかが誤っている可能性が高く、このままでは平文経路の有無を判断できません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "同じホスト名で HTTP の待受が残っていないか（リダイレクトだけでなく接続自体）。",
+      "HSTS の max-age と includeSubDomains の設定。",
+      "CDN やロードバランサー側で HTTP を許可していないか。"
+    ],
+    "mitigations": [
+      "HTTP の待受を閉じ、HSTS を設定したうえで回答を修正する。"
+    ],
+    "residualRisk": "回答が矛盾している間は、リスクを正しく評価できません。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cookie-flags",
+    "case": "no-httpsOnly",
+    "answers": {
+      "exposure": "internet",
+      "authCookie": "yes",
+      "secureAttr": "yes",
+      "httpOnly": "yes",
+      "sameSite": "strict",
+      "httpsOnly": "no",
+      "plainHttpReachable": "yes",
+      "waf": "yes"
+    },
+    "level": "review",
+    "title": "主要な属性は揃っています。適用範囲を確認してください",
+    "reasons": [
+      "Secure・HttpOnly・SameSite の主要な属性が設定されています。",
+      "Strict は別サイトからの遷移時に Cookie が送られず、ログイン状態が切れて見えることがあります。",
+      "属性は Cookie の守備範囲を定めるもので、XSS や CSRF を単独で防ぐものではありません。",
+      "WAF や監視は検知・被害低減には役立ちますが、Cookie の送信経路は変えません。優先度は上げたままにしています。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "Cookie の Domain が親ドメイン全体に広がっていないか。",
+      "サブドメインや別ポートに、HTTP で到達できる経路が残っていないか。",
+      "XSS と CSRF の対策が別途あるか。"
+    ],
+    "mitigations": [
+      "現状の属性を維持し、Cookie の Domain と送信経路を定期的に確認する。"
+    ],
+    "residualRisk": "XSS が成立すれば、HttpOnly でもリクエスト送信自体は可能です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cookie-flags",
+    "case": "unknown-httpsOnly",
+    "answers": {
+      "exposure": "internet",
+      "authCookie": "yes",
+      "secureAttr": "yes",
+      "httpOnly": "yes",
+      "sameSite": "strict",
+      "httpsOnly": "unknown",
+      "plainHttpReachable": "yes",
+      "waf": "yes"
+    },
+    "level": "review",
+    "title": "主要な属性は揃っています。適用範囲を確認してください",
+    "reasons": [
+      "Secure・HttpOnly・SameSite の主要な属性が設定されています。",
+      "Strict は別サイトからの遷移時に Cookie が送られず、ログイン状態が切れて見えることがあります。",
+      "属性は Cookie の守備範囲を定めるもので、XSS や CSRF を単独で防ぐものではありません。",
+      "WAF や監視は検知・被害低減には役立ちますが、Cookie の送信経路は変えません。優先度は上げたままにしています。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "Cookie の Domain が親ドメイン全体に広がっていないか。",
+      "サブドメインや別ポートに、HTTP で到達できる経路が残っていないか。",
+      "XSS と CSRF の対策が別途あるか。"
+    ],
+    "mitigations": [
+      "現状の属性を維持し、Cookie の Domain と送信経路を定期的に確認する。"
+    ],
+    "residualRisk": "XSS が成立すれば、HttpOnly でもリクエスト送信自体は可能です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cookie-flags",
+    "case": "no-plainHttpReachable",
+    "answers": {
+      "exposure": "internet",
+      "authCookie": "yes",
+      "secureAttr": "yes",
+      "httpOnly": "yes",
+      "sameSite": "strict",
+      "httpsOnly": "yes",
+      "plainHttpReachable": "no",
+      "waf": "yes"
+    },
+    "level": "review",
+    "title": "主要な属性は揃っています。適用範囲を確認してください",
+    "reasons": [
+      "Secure・HttpOnly・SameSite の主要な属性が設定されています。",
+      "Strict は別サイトからの遷移時に Cookie が送られず、ログイン状態が切れて見えることがあります。",
+      "属性は Cookie の守備範囲を定めるもので、XSS や CSRF を単独で防ぐものではありません。",
+      "WAF や監視は検知・被害低減には役立ちますが、Cookie の送信経路は変えません。優先度は上げたままにしています。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "Cookie の Domain が親ドメイン全体に広がっていないか。",
+      "サブドメインや別ポートに、HTTP で到達できる経路が残っていないか。",
+      "XSS と CSRF の対策が別途あるか。"
+    ],
+    "mitigations": [
+      "現状の属性を維持し、Cookie の Domain と送信経路を定期的に確認する。"
+    ],
+    "residualRisk": "XSS が成立すれば、HttpOnly でもリクエスト送信自体は可能です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cookie-flags",
+    "case": "unknown-plainHttpReachable",
+    "answers": {
+      "exposure": "internet",
+      "authCookie": "yes",
+      "secureAttr": "yes",
+      "httpOnly": "yes",
+      "sameSite": "strict",
+      "httpsOnly": "yes",
+      "plainHttpReachable": "unknown",
+      "waf": "yes"
+    },
+    "level": "review",
+    "title": "主要な属性は揃っています。適用範囲を確認してください",
+    "reasons": [
+      "Secure・HttpOnly・SameSite の主要な属性が設定されています。",
+      "Strict は別サイトからの遷移時に Cookie が送られず、ログイン状態が切れて見えることがあります。",
+      "属性は Cookie の守備範囲を定めるもので、XSS や CSRF を単独で防ぐものではありません。",
+      "WAF や監視は検知・被害低減には役立ちますが、Cookie の送信経路は変えません。優先度は上げたままにしています。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "Cookie の Domain が親ドメイン全体に広がっていないか。",
+      "サブドメインや別ポートに、HTTP で到達できる経路が残っていないか。",
+      "XSS と CSRF の対策が別途あるか。"
+    ],
+    "mitigations": [
+      "現状の属性を維持し、Cookie の Domain と送信経路を定期的に確認する。"
+    ],
+    "residualRisk": "XSS が成立すれば、HttpOnly でもリクエスト送信自体は可能です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cookie-flags",
+    "case": "no-waf",
+    "answers": {
+      "exposure": "internet",
+      "authCookie": "yes",
+      "secureAttr": "yes",
+      "httpOnly": "yes",
+      "sameSite": "strict",
+      "httpsOnly": "yes",
+      "plainHttpReachable": "yes",
+      "waf": "no"
+    },
+    "level": "investigate",
+    "title": "HTTPS のみと HTTP 到達可の回答が矛盾しています",
+    "reasons": [
+      "「HTTPS でのみ配信」と「同じホストへ HTTP で到達できる」が同時に「はい」になっています。",
+      "どちらかが誤っている可能性が高く、このままでは平文経路の有無を判断できません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "同じホスト名で HTTP の待受が残っていないか（リダイレクトだけでなく接続自体）。",
+      "HSTS の max-age と includeSubDomains の設定。",
+      "CDN やロードバランサー側で HTTP を許可していないか。"
+    ],
+    "mitigations": [
+      "HTTP の待受を閉じ、HSTS を設定したうえで回答を修正する。"
+    ],
+    "residualRisk": "回答が矛盾している間は、リスクを正しく評価できません。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cookie-flags",
+    "case": "unknown-waf",
+    "answers": {
+      "exposure": "internet",
+      "authCookie": "yes",
+      "secureAttr": "yes",
+      "httpOnly": "yes",
+      "sameSite": "strict",
+      "httpsOnly": "yes",
+      "plainHttpReachable": "yes",
+      "waf": "unknown"
+    },
+    "level": "investigate",
+    "title": "HTTPS のみと HTTP 到達可の回答が矛盾しています",
+    "reasons": [
+      "「HTTPS でのみ配信」と「同じホストへ HTTP で到達できる」が同時に「はい」になっています。",
+      "どちらかが誤っている可能性が高く、このままでは平文経路の有無を判断できません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "同じホスト名で HTTP の待受が残っていないか（リダイレクトだけでなく接続自体）。",
+      "HSTS の max-age と includeSubDomains の設定。",
+      "CDN やロードバランサー側で HTTP を許可していないか。"
+    ],
+    "mitigations": [
+      "HTTP の待受を閉じ、HSTS を設定したうえで回答を修正する。"
+    ],
+    "residualRisk": "回答が矛盾している間は、リスクを正しく評価できません。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cookie-flags",
+    "case": "exposure-internet",
+    "answers": {
+      "exposure": "internet",
+      "authCookie": "yes",
+      "secureAttr": "yes",
+      "httpOnly": "yes",
+      "sameSite": "strict",
+      "httpsOnly": "yes",
+      "plainHttpReachable": "yes",
+      "waf": "yes"
+    },
+    "level": "investigate",
+    "title": "HTTPS のみと HTTP 到達可の回答が矛盾しています",
+    "reasons": [
+      "「HTTPS でのみ配信」と「同じホストへ HTTP で到達できる」が同時に「はい」になっています。",
+      "どちらかが誤っている可能性が高く、このままでは平文経路の有無を判断できません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "同じホスト名で HTTP の待受が残っていないか（リダイレクトだけでなく接続自体）。",
+      "HSTS の max-age と includeSubDomains の設定。",
+      "CDN やロードバランサー側で HTTP を許可していないか。"
+    ],
+    "mitigations": [
+      "HTTP の待受を閉じ、HSTS を設定したうえで回答を修正する。"
+    ],
+    "residualRisk": "回答が矛盾している間は、リスクを正しく評価できません。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cookie-flags",
+    "case": "exposure-intranet",
+    "answers": {
+      "exposure": "intranet",
+      "authCookie": "yes",
+      "secureAttr": "yes",
+      "httpOnly": "yes",
+      "sameSite": "strict",
+      "httpsOnly": "yes",
+      "plainHttpReachable": "yes",
+      "waf": "yes"
+    },
+    "level": "investigate",
+    "title": "HTTPS のみと HTTP 到達可の回答が矛盾しています",
+    "reasons": [
+      "「HTTPS でのみ配信」と「同じホストへ HTTP で到達できる」が同時に「はい」になっています。",
+      "どちらかが誤っている可能性が高く、このままでは平文経路の有無を判断できません。"
+    ],
+    "assumptions": [
+      "社内網は安全な場所とみなさず、端末侵害・内部不正・持ち込み端末からの到達を想定しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "同じホスト名で HTTP の待受が残っていないか（リダイレクトだけでなく接続自体）。",
+      "HSTS の max-age と includeSubDomains の設定。",
+      "CDN やロードバランサー側で HTTP を許可していないか。"
+    ],
+    "mitigations": [
+      "HTTP の待受を閉じ、HSTS を設定したうえで回答を修正する。"
+    ],
+    "residualRisk": "回答が矛盾している間は、リスクを正しく評価できません。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cookie-flags",
+    "case": "exposure-local",
+    "answers": {
+      "exposure": "local",
+      "authCookie": "yes",
+      "secureAttr": "yes",
+      "httpOnly": "yes",
+      "sameSite": "strict",
+      "httpsOnly": "yes",
+      "plainHttpReachable": "yes",
+      "waf": "yes"
+    },
+    "level": "investigate",
+    "title": "HTTPS のみと HTTP 到達可の回答が矛盾しています",
+    "reasons": [
+      "「HTTPS でのみ配信」と「同じホストへ HTTP で到達できる」が同時に「はい」になっています。",
+      "どちらかが誤っている可能性が高く、このままでは平文経路の有無を判断できません。"
+    ],
+    "assumptions": [
+      "ローカル環境でも、同一端末の他プロセスや開発用ツールから到達し得る前提で評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "同じホスト名で HTTP の待受が残っていないか（リダイレクトだけでなく接続自体）。",
+      "HSTS の max-age と includeSubDomains の設定。",
+      "CDN やロードバランサー側で HTTP を許可していないか。"
+    ],
+    "mitigations": [
+      "HTTP の待受を閉じ、HSTS を設定したうえで回答を修正する。"
+    ],
+    "residualRisk": "回答が矛盾している間は、リスクを正しく評価できません。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cookie-flags",
+    "case": "exposure-unknown",
+    "answers": {
+      "exposure": "unknown",
+      "authCookie": "yes",
+      "secureAttr": "yes",
+      "httpOnly": "yes",
+      "sameSite": "strict",
+      "httpsOnly": "yes",
+      "plainHttpReachable": "yes",
+      "waf": "yes"
+    },
+    "level": "investigate",
+    "title": "HTTPS のみと HTTP 到達可の回答が矛盾しています",
+    "reasons": [
+      "「HTTPS でのみ配信」と「同じホストへ HTTP で到達できる」が同時に「はい」になっています。",
+      "どちらかが誤っている可能性が高く、このままでは平文経路の有無を判断できません。"
+    ],
+    "assumptions": [
+      "公開範囲が不明なため、インターネット公開を想定した保守的な評価にしています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "同じホスト名で HTTP の待受が残っていないか（リダイレクトだけでなく接続自体）。",
+      "HSTS の max-age と includeSubDomains の設定。",
+      "CDN やロードバランサー側で HTTP を許可していないか。"
+    ],
+    "mitigations": [
+      "HTTP の待受を閉じ、HSTS を設定したうえで回答を修正する。"
+    ],
+    "residualRisk": "回答が矛盾している間は、リスクを正しく評価できません。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cookie-flags",
+    "case": "sameSite-strict",
+    "answers": {
+      "exposure": "internet",
+      "authCookie": "yes",
+      "secureAttr": "yes",
+      "httpOnly": "yes",
+      "sameSite": "strict",
+      "httpsOnly": "yes",
+      "plainHttpReachable": "yes",
+      "waf": "yes"
+    },
+    "level": "investigate",
+    "title": "HTTPS のみと HTTP 到達可の回答が矛盾しています",
+    "reasons": [
+      "「HTTPS でのみ配信」と「同じホストへ HTTP で到達できる」が同時に「はい」になっています。",
+      "どちらかが誤っている可能性が高く、このままでは平文経路の有無を判断できません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "同じホスト名で HTTP の待受が残っていないか（リダイレクトだけでなく接続自体）。",
+      "HSTS の max-age と includeSubDomains の設定。",
+      "CDN やロードバランサー側で HTTP を許可していないか。"
+    ],
+    "mitigations": [
+      "HTTP の待受を閉じ、HSTS を設定したうえで回答を修正する。"
+    ],
+    "residualRisk": "回答が矛盾している間は、リスクを正しく評価できません。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cookie-flags",
+    "case": "sameSite-lax",
+    "answers": {
+      "exposure": "internet",
+      "authCookie": "yes",
+      "secureAttr": "yes",
+      "httpOnly": "yes",
+      "sameSite": "lax",
+      "httpsOnly": "yes",
+      "plainHttpReachable": "yes",
+      "waf": "yes"
+    },
+    "level": "investigate",
+    "title": "HTTPS のみと HTTP 到達可の回答が矛盾しています",
+    "reasons": [
+      "「HTTPS でのみ配信」と「同じホストへ HTTP で到達できる」が同時に「はい」になっています。",
+      "どちらかが誤っている可能性が高く、このままでは平文経路の有無を判断できません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "同じホスト名で HTTP の待受が残っていないか（リダイレクトだけでなく接続自体）。",
+      "HSTS の max-age と includeSubDomains の設定。",
+      "CDN やロードバランサー側で HTTP を許可していないか。"
+    ],
+    "mitigations": [
+      "HTTP の待受を閉じ、HSTS を設定したうえで回答を修正する。"
+    ],
+    "residualRisk": "回答が矛盾している間は、リスクを正しく評価できません。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cookie-flags",
+    "case": "sameSite-none",
+    "answers": {
+      "exposure": "internet",
+      "authCookie": "yes",
+      "secureAttr": "yes",
+      "httpOnly": "yes",
+      "sameSite": "none",
+      "httpsOnly": "yes",
+      "plainHttpReachable": "yes",
+      "waf": "yes"
+    },
+    "level": "investigate",
+    "title": "HTTPS のみと HTTP 到達可の回答が矛盾しています",
+    "reasons": [
+      "「HTTPS でのみ配信」と「同じホストへ HTTP で到達できる」が同時に「はい」になっています。",
+      "どちらかが誤っている可能性が高く、このままでは平文経路の有無を判断できません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "同じホスト名で HTTP の待受が残っていないか（リダイレクトだけでなく接続自体）。",
+      "HSTS の max-age と includeSubDomains の設定。",
+      "CDN やロードバランサー側で HTTP を許可していないか。"
+    ],
+    "mitigations": [
+      "HTTP の待受を閉じ、HSTS を設定したうえで回答を修正する。"
+    ],
+    "residualRisk": "回答が矛盾している間は、リスクを正しく評価できません。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cookie-flags",
+    "case": "sameSite-unset",
+    "answers": {
+      "exposure": "internet",
+      "authCookie": "yes",
+      "secureAttr": "yes",
+      "httpOnly": "yes",
+      "sameSite": "unset",
+      "httpsOnly": "yes",
+      "plainHttpReachable": "yes",
+      "waf": "yes"
+    },
+    "level": "investigate",
+    "title": "HTTPS のみと HTTP 到達可の回答が矛盾しています",
+    "reasons": [
+      "「HTTPS でのみ配信」と「同じホストへ HTTP で到達できる」が同時に「はい」になっています。",
+      "どちらかが誤っている可能性が高く、このままでは平文経路の有無を判断できません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "同じホスト名で HTTP の待受が残っていないか（リダイレクトだけでなく接続自体）。",
+      "HSTS の max-age と includeSubDomains の設定。",
+      "CDN やロードバランサー側で HTTP を許可していないか。"
+    ],
+    "mitigations": [
+      "HTTP の待受を閉じ、HSTS を設定したうえで回答を修正する。"
+    ],
+    "residualRisk": "回答が矛盾している間は、リスクを正しく評価できません。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cookie-flags",
+    "case": "sameSite-unknown",
+    "answers": {
+      "exposure": "internet",
+      "authCookie": "yes",
+      "secureAttr": "yes",
+      "httpOnly": "yes",
+      "sameSite": "unknown",
+      "httpsOnly": "yes",
+      "plainHttpReachable": "yes",
+      "waf": "yes"
+    },
+    "level": "investigate",
+    "title": "HTTPS のみと HTTP 到達可の回答が矛盾しています",
+    "reasons": [
+      "「HTTPS でのみ配信」と「同じホストへ HTTP で到達できる」が同時に「はい」になっています。",
+      "どちらかが誤っている可能性が高く、このままでは平文経路の有無を判断できません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "同じホスト名で HTTP の待受が残っていないか（リダイレクトだけでなく接続自体）。",
+      "HSTS の max-age と includeSubDomains の設定。",
+      "CDN やロードバランサー側で HTTP を許可していないか。"
+    ],
+    "mitigations": [
+      "HTTP の待受を閉じ、HSTS を設定したうえで回答を修正する。"
+    ],
+    "residualRisk": "回答が矛盾している間は、リスクを正しく評価できません。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "csrf",
+    "case": "all-unknown",
+    "answers": {
+      "exposure": "unknown",
+      "stateChanging": "unknown",
+      "cookieAuth": "unknown",
+      "tokenCheck": "unknown",
+      "samesiteOrOrigin": "unknown"
+    },
+    "level": "investigate",
+    "title": "CSRF の成立条件を確認する必要があります",
+    "reasons": [
+      "未確認の項目があります: 状態変更の有無、Cookie 認証か、トークン検証、SameSite / Origin。確認できるまで保守的に評価しています。",
+      "状態変更・Cookie 認証・対策の組み合わせで結論が変わります。"
+    ],
+    "assumptions": [
+      "公開範囲が不明なため、インターネット公開を想定した保守的な評価にしています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "状態変更 API の認証方式（Cookie か、ヘッダーか）を確認する。",
+      "CSRF トークンの発行・照合箇所を確認する。"
+    ],
+    "mitigations": [
+      "確認後、トークン + SameSite の併用を基本にする。"
+    ],
+    "residualRisk": "未確認の間は、成立し得る前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "csrf",
+    "case": "all-yes",
+    "answers": {
+      "exposure": "internet",
+      "stateChanging": "yes",
+      "cookieAuth": "yes",
+      "tokenCheck": "yes",
+      "samesiteOrOrigin": "yes"
+    },
+    "level": "review",
+    "title": "主要な対策はありますが、適用範囲を確認してください",
+    "reasons": [
+      "CSRF トークンの照合があります。",
+      "SameSite または Origin 検証があります。",
+      "どちらか一方だけでは、実装の抜けや XSS 併存時に破られ得ます。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "トークンがセッション単位で発行され、全の状態変更で照合されているか。",
+      "SameSite=None が必要な機能がないか。"
+    ],
+    "mitigations": [
+      "トークンと SameSite を併用し、状態変更は POST に限定する。"
+    ],
+    "residualRisk": "XSS が成立するとトークンを読まれるため、XSS 対策と併用が必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "csrf",
+    "case": "all-no",
+    "answers": {
+      "exposure": "intranet",
+      "stateChanging": "no",
+      "cookieAuth": "no",
+      "tokenCheck": "no",
+      "samesiteOrOrigin": "no"
+    },
+    "level": "likely-na",
+    "title": "状態を変える操作がないため、CSRF の成立条件がありません",
+    "reasons": [
+      "参照のみの機能では、CSRF で成立する操作がありません。"
+    ],
+    "assumptions": [
+      "社内網は安全な場所とみなさず、端末侵害・内部不正・持ち込み端末からの到達を想定しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "今後、状態変更の API を追加する予定がないか。"
+    ],
+    "mitigations": [
+      "状態変更を追加する時点で、トークンと SameSite を設計に入れる。"
+    ],
+    "residualRisk": "機能追加時に条件が変わります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "csrf",
+    "case": "no-stateChanging",
+    "answers": {
+      "exposure": "internet",
+      "stateChanging": "no",
+      "cookieAuth": "yes",
+      "tokenCheck": "yes",
+      "samesiteOrOrigin": "yes"
+    },
+    "level": "likely-na",
+    "title": "状態を変える操作がないため、CSRF の成立条件がありません",
+    "reasons": [
+      "参照のみの機能では、CSRF で成立する操作がありません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "今後、状態変更の API を追加する予定がないか。"
+    ],
+    "mitigations": [
+      "状態変更を追加する時点で、トークンと SameSite を設計に入れる。"
+    ],
+    "residualRisk": "機能追加時に条件が変わります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "csrf",
+    "case": "unknown-stateChanging",
+    "answers": {
+      "exposure": "internet",
+      "stateChanging": "unknown",
+      "cookieAuth": "yes",
+      "tokenCheck": "yes",
+      "samesiteOrOrigin": "yes"
+    },
+    "level": "investigate",
+    "title": "CSRF の成立条件を確認する必要があります",
+    "reasons": [
+      "未確認の項目があります: 状態変更の有無。確認できるまで保守的に評価しています。",
+      "状態変更・Cookie 認証・対策の組み合わせで結論が変わります。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "状態変更 API の認証方式（Cookie か、ヘッダーか）を確認する。",
+      "CSRF トークンの発行・照合箇所を確認する。"
+    ],
+    "mitigations": [
+      "確認後、トークン + SameSite の併用を基本にする。"
+    ],
+    "residualRisk": "未確認の間は、成立し得る前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "csrf",
+    "case": "no-cookieAuth",
+    "answers": {
+      "exposure": "internet",
+      "stateChanging": "yes",
+      "cookieAuth": "no",
+      "tokenCheck": "yes",
+      "samesiteOrOrigin": "yes"
+    },
+    "level": "review",
+    "title": "主要な対策はありますが、適用範囲を確認してください",
+    "reasons": [
+      "CSRF トークンの照合があります。",
+      "SameSite または Origin 検証があります。",
+      "どちらか一方だけでは、実装の抜けや XSS 併存時に破られ得ます。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "トークンがセッション単位で発行され、全の状態変更で照合されているか。",
+      "SameSite=None が必要な機能がないか。"
+    ],
+    "mitigations": [
+      "トークンと SameSite を併用し、状態変更は POST に限定する。"
+    ],
+    "residualRisk": "XSS が成立するとトークンを読まれるため、XSS 対策と併用が必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "csrf",
+    "case": "unknown-cookieAuth",
+    "answers": {
+      "exposure": "internet",
+      "stateChanging": "yes",
+      "cookieAuth": "unknown",
+      "tokenCheck": "yes",
+      "samesiteOrOrigin": "yes"
+    },
+    "level": "investigate",
+    "title": "CSRF の成立条件を確認する必要があります",
+    "reasons": [
+      "未確認の項目があります: Cookie 認証か。確認できるまで保守的に評価しています。",
+      "状態変更・Cookie 認証・対策の組み合わせで結論が変わります。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "状態変更 API の認証方式（Cookie か、ヘッダーか）を確認する。",
+      "CSRF トークンの発行・照合箇所を確認する。"
+    ],
+    "mitigations": [
+      "確認後、トークン + SameSite の併用を基本にする。"
+    ],
+    "residualRisk": "未確認の間は、成立し得る前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "csrf",
+    "case": "no-tokenCheck",
+    "answers": {
+      "exposure": "internet",
+      "stateChanging": "yes",
+      "cookieAuth": "yes",
+      "tokenCheck": "no",
+      "samesiteOrOrigin": "yes"
+    },
+    "level": "recommended",
+    "title": "CSRF 対策を追加することを推奨します",
+    "reasons": [
+      "CSRF トークンの照合がありません。",
+      "SameSite または Origin 検証があります。",
+      "どちらか一方だけでは、実装の抜けや XSS 併存時に破られ得ます。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "トークンがセッション単位で発行され、全の状態変更で照合されているか。",
+      "SameSite=None が必要な機能がないか。"
+    ],
+    "mitigations": [
+      "トークンと SameSite を併用し、状態変更は POST に限定する。"
+    ],
+    "residualRisk": "XSS が成立するとトークンを読まれるため、XSS 対策と併用が必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "csrf",
+    "case": "unknown-tokenCheck",
+    "answers": {
+      "exposure": "internet",
+      "stateChanging": "yes",
+      "cookieAuth": "yes",
+      "tokenCheck": "unknown",
+      "samesiteOrOrigin": "yes"
+    },
+    "level": "investigate",
+    "title": "CSRF の成立条件を確認する必要があります",
+    "reasons": [
+      "未確認の項目があります: トークン検証。確認できるまで保守的に評価しています。",
+      "状態変更・Cookie 認証・対策の組み合わせで結論が変わります。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "状態変更 API の認証方式（Cookie か、ヘッダーか）を確認する。",
+      "CSRF トークンの発行・照合箇所を確認する。"
+    ],
+    "mitigations": [
+      "確認後、トークン + SameSite の併用を基本にする。"
+    ],
+    "residualRisk": "未確認の間は、成立し得る前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "csrf",
+    "case": "no-samesiteOrOrigin",
+    "answers": {
+      "exposure": "internet",
+      "stateChanging": "yes",
+      "cookieAuth": "yes",
+      "tokenCheck": "yes",
+      "samesiteOrOrigin": "no"
+    },
+    "level": "recommended",
+    "title": "CSRF 対策を追加することを推奨します",
+    "reasons": [
+      "CSRF トークンの照合があります。",
+      "SameSite / Origin の防御がありません。",
+      "どちらか一方だけでは、実装の抜けや XSS 併存時に破られ得ます。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "トークンがセッション単位で発行され、全の状態変更で照合されているか。",
+      "SameSite=None が必要な機能がないか。"
+    ],
+    "mitigations": [
+      "トークンと SameSite を併用し、状態変更は POST に限定する。"
+    ],
+    "residualRisk": "XSS が成立するとトークンを読まれるため、XSS 対策と併用が必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "csrf",
+    "case": "unknown-samesiteOrOrigin",
+    "answers": {
+      "exposure": "internet",
+      "stateChanging": "yes",
+      "cookieAuth": "yes",
+      "tokenCheck": "yes",
+      "samesiteOrOrigin": "unknown"
+    },
+    "level": "investigate",
+    "title": "CSRF の成立条件を確認する必要があります",
+    "reasons": [
+      "未確認の項目があります: SameSite / Origin。確認できるまで保守的に評価しています。",
+      "状態変更・Cookie 認証・対策の組み合わせで結論が変わります。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "状態変更 API の認証方式（Cookie か、ヘッダーか）を確認する。",
+      "CSRF トークンの発行・照合箇所を確認する。"
+    ],
+    "mitigations": [
+      "確認後、トークン + SameSite の併用を基本にする。"
+    ],
+    "residualRisk": "未確認の間は、成立し得る前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "csrf",
+    "case": "exposure-internet",
+    "answers": {
+      "exposure": "internet",
+      "stateChanging": "yes",
+      "cookieAuth": "yes",
+      "tokenCheck": "yes",
+      "samesiteOrOrigin": "yes"
+    },
+    "level": "review",
+    "title": "主要な対策はありますが、適用範囲を確認してください",
+    "reasons": [
+      "CSRF トークンの照合があります。",
+      "SameSite または Origin 検証があります。",
+      "どちらか一方だけでは、実装の抜けや XSS 併存時に破られ得ます。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "トークンがセッション単位で発行され、全の状態変更で照合されているか。",
+      "SameSite=None が必要な機能がないか。"
+    ],
+    "mitigations": [
+      "トークンと SameSite を併用し、状態変更は POST に限定する。"
+    ],
+    "residualRisk": "XSS が成立するとトークンを読まれるため、XSS 対策と併用が必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "csrf",
+    "case": "exposure-intranet",
+    "answers": {
+      "exposure": "intranet",
+      "stateChanging": "yes",
+      "cookieAuth": "yes",
+      "tokenCheck": "yes",
+      "samesiteOrOrigin": "yes"
+    },
+    "level": "review",
+    "title": "主要な対策はありますが、適用範囲を確認してください",
+    "reasons": [
+      "CSRF トークンの照合があります。",
+      "SameSite または Origin 検証があります。",
+      "どちらか一方だけでは、実装の抜けや XSS 併存時に破られ得ます。"
+    ],
+    "assumptions": [
+      "社内網は安全な場所とみなさず、端末侵害・内部不正・持ち込み端末からの到達を想定しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "トークンがセッション単位で発行され、全の状態変更で照合されているか。",
+      "SameSite=None が必要な機能がないか。"
+    ],
+    "mitigations": [
+      "トークンと SameSite を併用し、状態変更は POST に限定する。"
+    ],
+    "residualRisk": "XSS が成立するとトークンを読まれるため、XSS 対策と併用が必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "csrf",
+    "case": "exposure-local",
+    "answers": {
+      "exposure": "local",
+      "stateChanging": "yes",
+      "cookieAuth": "yes",
+      "tokenCheck": "yes",
+      "samesiteOrOrigin": "yes"
+    },
+    "level": "review",
+    "title": "主要な対策はありますが、適用範囲を確認してください",
+    "reasons": [
+      "CSRF トークンの照合があります。",
+      "SameSite または Origin 検証があります。",
+      "どちらか一方だけでは、実装の抜けや XSS 併存時に破られ得ます。"
+    ],
+    "assumptions": [
+      "ローカル環境でも、同一端末の他プロセスや開発用ツールから到達し得る前提で評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "トークンがセッション単位で発行され、全の状態変更で照合されているか。",
+      "SameSite=None が必要な機能がないか。"
+    ],
+    "mitigations": [
+      "トークンと SameSite を併用し、状態変更は POST に限定する。"
+    ],
+    "residualRisk": "XSS が成立するとトークンを読まれるため、XSS 対策と併用が必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "csrf",
+    "case": "exposure-unknown",
+    "answers": {
+      "exposure": "unknown",
+      "stateChanging": "yes",
+      "cookieAuth": "yes",
+      "tokenCheck": "yes",
+      "samesiteOrOrigin": "yes"
+    },
+    "level": "review",
+    "title": "主要な対策はありますが、適用範囲を確認してください",
+    "reasons": [
+      "CSRF トークンの照合があります。",
+      "SameSite または Origin 検証があります。",
+      "どちらか一方だけでは、実装の抜けや XSS 併存時に破られ得ます。"
+    ],
+    "assumptions": [
+      "公開範囲が不明なため、インターネット公開を想定した保守的な評価にしています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "トークンがセッション単位で発行され、全の状態変更で照合されているか。",
+      "SameSite=None が必要な機能がないか。"
+    ],
+    "mitigations": [
+      "トークンと SameSite を併用し、状態変更は POST に限定する。"
+    ],
+    "residualRisk": "XSS が成立するとトークンを読まれるため、XSS 対策と併用が必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cors",
+    "case": "all-unknown",
+    "answers": {
+      "exposure": "unknown",
+      "allowAnyOrigin": "unknown",
+      "reflectOrigin": "unknown",
+      "credentials": "unknown",
+      "allowlistTight": "unknown"
+    },
+    "level": "investigate",
+    "title": "CORS の許可設定を確認する必要があります",
+    "reasons": [
+      "未確認の項目があります: 任意オリジン許可、Origin の反射、認証情報の許可、許可リストの限定。確認できるまで保守的に評価しています。",
+      "任意オリジンと認証情報の組み合わせで、影響が大きく変わります。"
+    ],
+    "assumptions": [
+      "公開範囲が不明なため、インターネット公開を想定した保守的な評価にしています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "実際の応答ヘッダー（Allow-Origin / Allow-Credentials / Vary）を確認する。"
+    ],
+    "mitigations": [
+      "確認後、必要なオリジンだけを完全一致で許可する。"
+    ],
+    "residualRisk": "未確認の間は、任意サイトから読める前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cors",
+    "case": "all-yes",
+    "answers": {
+      "exposure": "internet",
+      "allowAnyOrigin": "yes",
+      "reflectOrigin": "yes",
+      "credentials": "yes",
+      "allowlistTight": "yes"
+    },
+    "level": "fix-now",
+    "title": "任意のサイトが認証済みの応答を読める構成です",
+    "reasons": [
+      "リクエストの Origin をそのまま許可しているため、どのサイトからでも認証済みの応答を読めます。",
+      "利用者の Cookie を伴うリクエストに対して、攻撃者のサイトが応答本文を取得できます。",
+      "ブラウザは「送信」ではなく「読み取り」を制限する仕組みなので、読み取りを許すと機密データが渡ります。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "Access-Control-Allow-Origin がリクエストごとに動的に変わっていないか。",
+      "Vary: Origin が付いているか（キャッシュ汚染の確認）。"
+    ],
+    "mitigations": [
+      "許可オリジンを完全一致の一覧にし、その値だけを返す。",
+      "認証情報が必要な場合はワイルドカードや反射を使わない。",
+      "認可はサーバー側で別途行う（CORS は認可の代替ではない）。"
+    ],
+    "residualRisk": "許可リストの運用漏れやサブドメインの乗っ取りで再発し得ます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cors",
+    "case": "all-no",
+    "answers": {
+      "exposure": "intranet",
+      "allowAnyOrigin": "no",
+      "reflectOrigin": "no",
+      "credentials": "no",
+      "allowlistTight": "no"
+    },
+    "level": "review",
+    "title": "許可オリジンは限定されていますが、認可の確認を推奨します",
+    "reasons": [
+      "任意オリジンの許可はありません。",
+      "許可リストの範囲は追加確認が必要です。",
+      "CORS はブラウザの読み取り制御であり、サーバー側の認可を置き換えません。"
+    ],
+    "assumptions": [
+      "社内網は安全な場所とみなさず、端末侵害・内部不正・持ち込み端末からの到達を想定しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "許可リストの各オリジンを実際に管理しているか。",
+      "認可が資源単位で行われているか。"
+    ],
+    "mitigations": [
+      "許可リストを定期的に見直し、認可をサーバー側で強制する。"
+    ],
+    "residualRisk": "許可したオリジンが侵害されると、その権限で読まれます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cors",
+    "case": "no-allowAnyOrigin",
+    "answers": {
+      "exposure": "internet",
+      "allowAnyOrigin": "no",
+      "reflectOrigin": "yes",
+      "credentials": "yes",
+      "allowlistTight": "yes"
+    },
+    "level": "fix-now",
+    "title": "任意のサイトが認証済みの応答を読める構成です",
+    "reasons": [
+      "リクエストの Origin をそのまま許可しているため、どのサイトからでも認証済みの応答を読めます。",
+      "利用者の Cookie を伴うリクエストに対して、攻撃者のサイトが応答本文を取得できます。",
+      "ブラウザは「送信」ではなく「読み取り」を制限する仕組みなので、読み取りを許すと機密データが渡ります。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "Access-Control-Allow-Origin がリクエストごとに動的に変わっていないか。",
+      "Vary: Origin が付いているか（キャッシュ汚染の確認）。"
+    ],
+    "mitigations": [
+      "許可オリジンを完全一致の一覧にし、その値だけを返す。",
+      "認証情報が必要な場合はワイルドカードや反射を使わない。",
+      "認可はサーバー側で別途行う（CORS は認可の代替ではない）。"
+    ],
+    "residualRisk": "許可リストの運用漏れやサブドメインの乗っ取りで再発し得ます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cors",
+    "case": "unknown-allowAnyOrigin",
+    "answers": {
+      "exposure": "internet",
+      "allowAnyOrigin": "unknown",
+      "reflectOrigin": "yes",
+      "credentials": "yes",
+      "allowlistTight": "yes"
+    },
+    "level": "fix-now",
+    "title": "任意のサイトが認証済みの応答を読める構成です",
+    "reasons": [
+      "リクエストの Origin をそのまま許可しているため、どのサイトからでも認証済みの応答を読めます。",
+      "利用者の Cookie を伴うリクエストに対して、攻撃者のサイトが応答本文を取得できます。",
+      "ブラウザは「送信」ではなく「読み取り」を制限する仕組みなので、読み取りを許すと機密データが渡ります。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "Access-Control-Allow-Origin がリクエストごとに動的に変わっていないか。",
+      "Vary: Origin が付いているか（キャッシュ汚染の確認）。"
+    ],
+    "mitigations": [
+      "許可オリジンを完全一致の一覧にし、その値だけを返す。",
+      "認証情報が必要な場合はワイルドカードや反射を使わない。",
+      "認可はサーバー側で別途行う（CORS は認可の代替ではない）。"
+    ],
+    "residualRisk": "許可リストの運用漏れやサブドメインの乗っ取りで再発し得ます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cors",
+    "case": "no-reflectOrigin",
+    "answers": {
+      "exposure": "internet",
+      "allowAnyOrigin": "yes",
+      "reflectOrigin": "no",
+      "credentials": "yes",
+      "allowlistTight": "yes"
+    },
+    "level": "recommended",
+    "title": "ワイルドカードと認証情報の併用は、ブラウザが応答を遮断します",
+    "reasons": [
+      "Access-Control-Allow-Origin: * と認証情報を併用しています。",
+      "仕様上この組み合わせは認められず、ブラウザは応答を JavaScript に渡しません。",
+      "ただし設定不備であり、単純リクエストは送信されサーバー側で処理され得ます。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "認証情報が必要な応答で * を返していないか。",
+      "同一オリジンからの利用だけで足りないか（CORS 自体が不要な可能性）。"
+    ],
+    "mitigations": [
+      "認証情報を扱う場合は、完全一致の許可オリジンを返す。",
+      "公開データのみ * を許可し、認証付きの経路と分ける。"
+    ],
+    "residualRisk": "単純リクエストの副作用は、応答が読めなくても実行されます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cors",
+    "case": "unknown-reflectOrigin",
+    "answers": {
+      "exposure": "internet",
+      "allowAnyOrigin": "yes",
+      "reflectOrigin": "unknown",
+      "credentials": "yes",
+      "allowlistTight": "yes"
+    },
+    "level": "investigate",
+    "title": "CORS の許可設定を確認する必要があります",
+    "reasons": [
+      "未確認の項目があります: Origin の反射。確認できるまで保守的に評価しています。",
+      "任意オリジンと認証情報の組み合わせで、影響が大きく変わります。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "実際の応答ヘッダー（Allow-Origin / Allow-Credentials / Vary）を確認する。"
+    ],
+    "mitigations": [
+      "確認後、必要なオリジンだけを完全一致で許可する。"
+    ],
+    "residualRisk": "未確認の間は、任意サイトから読める前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cors",
+    "case": "no-credentials",
+    "answers": {
+      "exposure": "internet",
+      "allowAnyOrigin": "yes",
+      "reflectOrigin": "yes",
+      "credentials": "no",
+      "allowlistTight": "yes"
+    },
+    "level": "recommended",
+    "title": "Origin の反射は、意図しないサイトにも許可を与えます",
+    "reasons": [
+      "リクエストの Origin をそのまま返しています。",
+      "認証情報を許可していなくても、想定外のオリジンに読み取りを許す可能性があります。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "反射した Origin を検証する処理があるか。",
+      "許可リストと完全一致で比較しているか。"
+    ],
+    "mitigations": [
+      "許可リストとの完全一致に変更し、一致した値だけを返す。"
+    ],
+    "residualRisk": "許可リストの照合が部分一致だと、攻撃者のドメインが通ります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cors",
+    "case": "unknown-credentials",
+    "answers": {
+      "exposure": "internet",
+      "allowAnyOrigin": "yes",
+      "reflectOrigin": "yes",
+      "credentials": "unknown",
+      "allowlistTight": "yes"
+    },
+    "level": "recommended",
+    "title": "Origin の反射は、意図しないサイトにも許可を与えます",
+    "reasons": [
+      "リクエストの Origin をそのまま返しています。",
+      "認証情報を許可していなくても、想定外のオリジンに読み取りを許す可能性があります。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "反射した Origin を検証する処理があるか。",
+      "許可リストと完全一致で比較しているか。"
+    ],
+    "mitigations": [
+      "許可リストとの完全一致に変更し、一致した値だけを返す。"
+    ],
+    "residualRisk": "許可リストの照合が部分一致だと、攻撃者のドメインが通ります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cors",
+    "case": "no-allowlistTight",
+    "answers": {
+      "exposure": "internet",
+      "allowAnyOrigin": "yes",
+      "reflectOrigin": "yes",
+      "credentials": "yes",
+      "allowlistTight": "no"
+    },
+    "level": "fix-now",
+    "title": "任意のサイトが認証済みの応答を読める構成です",
+    "reasons": [
+      "リクエストの Origin をそのまま許可しているため、どのサイトからでも認証済みの応答を読めます。",
+      "利用者の Cookie を伴うリクエストに対して、攻撃者のサイトが応答本文を取得できます。",
+      "ブラウザは「送信」ではなく「読み取り」を制限する仕組みなので、読み取りを許すと機密データが渡ります。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "Access-Control-Allow-Origin がリクエストごとに動的に変わっていないか。",
+      "Vary: Origin が付いているか（キャッシュ汚染の確認）。"
+    ],
+    "mitigations": [
+      "許可オリジンを完全一致の一覧にし、その値だけを返す。",
+      "認証情報が必要な場合はワイルドカードや反射を使わない。",
+      "認可はサーバー側で別途行う（CORS は認可の代替ではない）。"
+    ],
+    "residualRisk": "許可リストの運用漏れやサブドメインの乗っ取りで再発し得ます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cors",
+    "case": "unknown-allowlistTight",
+    "answers": {
+      "exposure": "internet",
+      "allowAnyOrigin": "yes",
+      "reflectOrigin": "yes",
+      "credentials": "yes",
+      "allowlistTight": "unknown"
+    },
+    "level": "fix-now",
+    "title": "任意のサイトが認証済みの応答を読める構成です",
+    "reasons": [
+      "リクエストの Origin をそのまま許可しているため、どのサイトからでも認証済みの応答を読めます。",
+      "利用者の Cookie を伴うリクエストに対して、攻撃者のサイトが応答本文を取得できます。",
+      "ブラウザは「送信」ではなく「読み取り」を制限する仕組みなので、読み取りを許すと機密データが渡ります。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "Access-Control-Allow-Origin がリクエストごとに動的に変わっていないか。",
+      "Vary: Origin が付いているか（キャッシュ汚染の確認）。"
+    ],
+    "mitigations": [
+      "許可オリジンを完全一致の一覧にし、その値だけを返す。",
+      "認証情報が必要な場合はワイルドカードや反射を使わない。",
+      "認可はサーバー側で別途行う（CORS は認可の代替ではない）。"
+    ],
+    "residualRisk": "許可リストの運用漏れやサブドメインの乗っ取りで再発し得ます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cors",
+    "case": "exposure-internet",
+    "answers": {
+      "exposure": "internet",
+      "allowAnyOrigin": "yes",
+      "reflectOrigin": "yes",
+      "credentials": "yes",
+      "allowlistTight": "yes"
+    },
+    "level": "fix-now",
+    "title": "任意のサイトが認証済みの応答を読める構成です",
+    "reasons": [
+      "リクエストの Origin をそのまま許可しているため、どのサイトからでも認証済みの応答を読めます。",
+      "利用者の Cookie を伴うリクエストに対して、攻撃者のサイトが応答本文を取得できます。",
+      "ブラウザは「送信」ではなく「読み取り」を制限する仕組みなので、読み取りを許すと機密データが渡ります。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "Access-Control-Allow-Origin がリクエストごとに動的に変わっていないか。",
+      "Vary: Origin が付いているか（キャッシュ汚染の確認）。"
+    ],
+    "mitigations": [
+      "許可オリジンを完全一致の一覧にし、その値だけを返す。",
+      "認証情報が必要な場合はワイルドカードや反射を使わない。",
+      "認可はサーバー側で別途行う（CORS は認可の代替ではない）。"
+    ],
+    "residualRisk": "許可リストの運用漏れやサブドメインの乗っ取りで再発し得ます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cors",
+    "case": "exposure-intranet",
+    "answers": {
+      "exposure": "intranet",
+      "allowAnyOrigin": "yes",
+      "reflectOrigin": "yes",
+      "credentials": "yes",
+      "allowlistTight": "yes"
+    },
+    "level": "fix-now",
+    "title": "任意のサイトが認証済みの応答を読める構成です",
+    "reasons": [
+      "リクエストの Origin をそのまま許可しているため、どのサイトからでも認証済みの応答を読めます。",
+      "利用者の Cookie を伴うリクエストに対して、攻撃者のサイトが応答本文を取得できます。",
+      "ブラウザは「送信」ではなく「読み取り」を制限する仕組みなので、読み取りを許すと機密データが渡ります。"
+    ],
+    "assumptions": [
+      "社内網は安全な場所とみなさず、端末侵害・内部不正・持ち込み端末からの到達を想定しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "Access-Control-Allow-Origin がリクエストごとに動的に変わっていないか。",
+      "Vary: Origin が付いているか（キャッシュ汚染の確認）。"
+    ],
+    "mitigations": [
+      "許可オリジンを完全一致の一覧にし、その値だけを返す。",
+      "認証情報が必要な場合はワイルドカードや反射を使わない。",
+      "認可はサーバー側で別途行う（CORS は認可の代替ではない）。"
+    ],
+    "residualRisk": "許可リストの運用漏れやサブドメインの乗っ取りで再発し得ます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cors",
+    "case": "exposure-local",
+    "answers": {
+      "exposure": "local",
+      "allowAnyOrigin": "yes",
+      "reflectOrigin": "yes",
+      "credentials": "yes",
+      "allowlistTight": "yes"
+    },
+    "level": "fix-now",
+    "title": "任意のサイトが認証済みの応答を読める構成です",
+    "reasons": [
+      "リクエストの Origin をそのまま許可しているため、どのサイトからでも認証済みの応答を読めます。",
+      "利用者の Cookie を伴うリクエストに対して、攻撃者のサイトが応答本文を取得できます。",
+      "ブラウザは「送信」ではなく「読み取り」を制限する仕組みなので、読み取りを許すと機密データが渡ります。"
+    ],
+    "assumptions": [
+      "ローカル環境でも、同一端末の他プロセスや開発用ツールから到達し得る前提で評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "Access-Control-Allow-Origin がリクエストごとに動的に変わっていないか。",
+      "Vary: Origin が付いているか（キャッシュ汚染の確認）。"
+    ],
+    "mitigations": [
+      "許可オリジンを完全一致の一覧にし、その値だけを返す。",
+      "認証情報が必要な場合はワイルドカードや反射を使わない。",
+      "認可はサーバー側で別途行う（CORS は認可の代替ではない）。"
+    ],
+    "residualRisk": "許可リストの運用漏れやサブドメインの乗っ取りで再発し得ます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "cors",
+    "case": "exposure-unknown",
+    "answers": {
+      "exposure": "unknown",
+      "allowAnyOrigin": "yes",
+      "reflectOrigin": "yes",
+      "credentials": "yes",
+      "allowlistTight": "yes"
+    },
+    "level": "fix-now",
+    "title": "任意のサイトが認証済みの応答を読める構成です",
+    "reasons": [
+      "リクエストの Origin をそのまま許可しているため、どのサイトからでも認証済みの応答を読めます。",
+      "利用者の Cookie を伴うリクエストに対して、攻撃者のサイトが応答本文を取得できます。",
+      "ブラウザは「送信」ではなく「読み取り」を制限する仕組みなので、読み取りを許すと機密データが渡ります。"
+    ],
+    "assumptions": [
+      "公開範囲が不明なため、インターネット公開を想定した保守的な評価にしています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "Access-Control-Allow-Origin がリクエストごとに動的に変わっていないか。",
+      "Vary: Origin が付いているか（キャッシュ汚染の確認）。"
+    ],
+    "mitigations": [
+      "許可オリジンを完全一致の一覧にし、その値だけを返す。",
+      "認証情報が必要な場合はワイルドカードや反射を使わない。",
+      "認可はサーバー側で別途行う（CORS は認可の代替ではない）。"
+    ],
+    "residualRisk": "許可リストの運用漏れやサブドメインの乗っ取りで再発し得ます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "hsts",
+    "case": "all-unknown",
+    "answers": {
+      "exposure": "unknown",
+      "plainHttpReachable": "unknown",
+      "hsts": "unknown",
+      "redirectOnly": "unknown"
+    },
+    "level": "investigate",
+    "title": "HTTP の到達可否と HSTS の有無を確認してください",
+    "reasons": [
+      "未確認の項目があります: HTTP 到達可否、HSTS の有無。確認できるまで保守的に評価しています。",
+      "どちらか一方の回答で結論が変わります。"
+    ],
+    "assumptions": [
+      "公開範囲が不明なため、インターネット公開を想定した保守的な評価にしています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "HTTP の応答有無を確認する。",
+      "HTTPS 応答の HSTS ヘッダーを確認する。"
+    ],
+    "mitigations": [
+      "確認後、HTTP を閉じるか HSTS を設定する。"
+    ],
+    "residualRisk": "未確認の間は、平文経路が残る前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "hsts",
+    "case": "all-yes",
+    "answers": {
+      "exposure": "internet",
+      "plainHttpReachable": "yes",
+      "hsts": "yes",
+      "redirectOnly": "yes"
+    },
+    "level": "review",
+    "title": "HSTS は設定されています。適用範囲を確認してください",
+    "reasons": [
+      "HSTS ヘッダーがあります。",
+      "max-age が短い、includeSubDomains が無い場合は保護が限定的です。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "max-age の値と includeSubDomains の有無。",
+      "preload の要否。"
+    ],
+    "mitigations": [
+      "max-age を延ばし、サブドメインまで対象にする。"
+    ],
+    "residualRisk": "初回訪問や preload 未登録の環境では、依然として平文の余地があります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "hsts",
+    "case": "all-no",
+    "answers": {
+      "exposure": "intranet",
+      "plainHttpReachable": "no",
+      "hsts": "no",
+      "redirectOnly": "no"
+    },
+    "level": "likely-na",
+    "title": "HTTP で到達できないため、HSTS の欠如による影響は限定的です",
+    "reasons": [
+      "HTTP の待受が無い、または到達できない構成です。",
+      "平文の経路が無いため、HSTS が無くても最初のリクエストは暗号化されます。"
+    ],
+    "assumptions": [
+      "社内網は安全な場所とみなさず、端末侵害・内部不正・持ち込み端末からの到達を想定しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "別ポートや別ホスト名で HTTP が待ち受けていないか。",
+      "将来 HTTP を有効化する予定がないか。"
+    ],
+    "mitigations": [
+      "構成変更に備えて HSTS を設定しておく。"
+    ],
+    "residualRisk": "HTTP を有効化した時点で条件が変わります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "hsts",
+    "case": "no-plainHttpReachable",
+    "answers": {
+      "exposure": "internet",
+      "plainHttpReachable": "no",
+      "hsts": "yes",
+      "redirectOnly": "yes"
+    },
+    "level": "review",
+    "title": "HSTS は設定されています。適用範囲を確認してください",
+    "reasons": [
+      "HSTS ヘッダーがあります。",
+      "max-age が短い、includeSubDomains が無い場合は保護が限定的です。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "max-age の値と includeSubDomains の有無。",
+      "preload の要否。"
+    ],
+    "mitigations": [
+      "max-age を延ばし、サブドメインまで対象にする。"
+    ],
+    "residualRisk": "初回訪問や preload 未登録の環境では、依然として平文の余地があります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "hsts",
+    "case": "unknown-plainHttpReachable",
+    "answers": {
+      "exposure": "internet",
+      "plainHttpReachable": "unknown",
+      "hsts": "yes",
+      "redirectOnly": "yes"
+    },
+    "level": "investigate",
+    "title": "HTTP の到達可否と HSTS の有無を確認してください",
+    "reasons": [
+      "未確認の項目があります: HTTP 到達可否。確認できるまで保守的に評価しています。",
+      "どちらか一方の回答で結論が変わります。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "HTTP の応答有無を確認する。",
+      "HTTPS 応答の HSTS ヘッダーを確認する。"
+    ],
+    "mitigations": [
+      "確認後、HTTP を閉じるか HSTS を設定する。"
+    ],
+    "residualRisk": "未確認の間は、平文経路が残る前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "hsts",
+    "case": "no-hsts",
+    "answers": {
+      "exposure": "internet",
+      "plainHttpReachable": "yes",
+      "hsts": "no",
+      "redirectOnly": "yes"
+    },
+    "level": "recommended",
+    "title": "最初の HTTP リクエストが平文のまま届きます",
+    "reasons": [
+      "HTTP で同じホストへ到達できます。",
+      "HSTS が無いため、ブラウザは最初のアクセスを HTTP で送ります。",
+      "リダイレクトで HTTPS へ送っていても、リダイレクト前のリクエストは平文で観測・改ざんできます。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "HTTPS 応答に Strict-Transport-Security が付いているか。",
+      "max-age と includeSubDomains の設定値。"
+    ],
+    "mitigations": [
+      "HTTPS 応答で HSTS を返す（max-age を十分長く、必要なら includeSubDomains）。",
+      "HTTP は 301 で HTTPS へリダイレクトし続ける。"
+    ],
+    "residualRisk": "HSTS の初回適用前や、preload 未登録の初回訪問では平文リクエストが残ります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "hsts",
+    "case": "unknown-hsts",
+    "answers": {
+      "exposure": "internet",
+      "plainHttpReachable": "yes",
+      "hsts": "unknown",
+      "redirectOnly": "yes"
+    },
+    "level": "investigate",
+    "title": "HTTP の到達可否と HSTS の有無を確認してください",
+    "reasons": [
+      "未確認の項目があります: HSTS の有無。確認できるまで保守的に評価しています。",
+      "どちらか一方の回答で結論が変わります。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "HTTP の応答有無を確認する。",
+      "HTTPS 応答の HSTS ヘッダーを確認する。"
+    ],
+    "mitigations": [
+      "確認後、HTTP を閉じるか HSTS を設定する。"
+    ],
+    "residualRisk": "未確認の間は、平文経路が残る前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "hsts",
+    "case": "no-redirectOnly",
+    "answers": {
+      "exposure": "internet",
+      "plainHttpReachable": "yes",
+      "hsts": "yes",
+      "redirectOnly": "no"
+    },
+    "level": "review",
+    "title": "HSTS は設定されています。適用範囲を確認してください",
+    "reasons": [
+      "HSTS ヘッダーがあります。",
+      "max-age が短い、includeSubDomains が無い場合は保護が限定的です。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "max-age の値と includeSubDomains の有無。",
+      "preload の要否。"
+    ],
+    "mitigations": [
+      "max-age を延ばし、サブドメインまで対象にする。"
+    ],
+    "residualRisk": "初回訪問や preload 未登録の環境では、依然として平文の余地があります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "hsts",
+    "case": "unknown-redirectOnly",
+    "answers": {
+      "exposure": "internet",
+      "plainHttpReachable": "yes",
+      "hsts": "yes",
+      "redirectOnly": "unknown"
+    },
+    "level": "review",
+    "title": "HSTS は設定されています。適用範囲を確認してください",
+    "reasons": [
+      "HSTS ヘッダーがあります。",
+      "max-age が短い、includeSubDomains が無い場合は保護が限定的です。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "max-age の値と includeSubDomains の有無。",
+      "preload の要否。"
+    ],
+    "mitigations": [
+      "max-age を延ばし、サブドメインまで対象にする。"
+    ],
+    "residualRisk": "初回訪問や preload 未登録の環境では、依然として平文の余地があります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "hsts",
+    "case": "exposure-internet",
+    "answers": {
+      "exposure": "internet",
+      "plainHttpReachable": "yes",
+      "hsts": "yes",
+      "redirectOnly": "yes"
+    },
+    "level": "review",
+    "title": "HSTS は設定されています。適用範囲を確認してください",
+    "reasons": [
+      "HSTS ヘッダーがあります。",
+      "max-age が短い、includeSubDomains が無い場合は保護が限定的です。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "max-age の値と includeSubDomains の有無。",
+      "preload の要否。"
+    ],
+    "mitigations": [
+      "max-age を延ばし、サブドメインまで対象にする。"
+    ],
+    "residualRisk": "初回訪問や preload 未登録の環境では、依然として平文の余地があります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "hsts",
+    "case": "exposure-intranet",
+    "answers": {
+      "exposure": "intranet",
+      "plainHttpReachable": "yes",
+      "hsts": "yes",
+      "redirectOnly": "yes"
+    },
+    "level": "review",
+    "title": "HSTS は設定されています。適用範囲を確認してください",
+    "reasons": [
+      "HSTS ヘッダーがあります。",
+      "max-age が短い、includeSubDomains が無い場合は保護が限定的です。"
+    ],
+    "assumptions": [
+      "社内網は安全な場所とみなさず、端末侵害・内部不正・持ち込み端末からの到達を想定しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "max-age の値と includeSubDomains の有無。",
+      "preload の要否。"
+    ],
+    "mitigations": [
+      "max-age を延ばし、サブドメインまで対象にする。"
+    ],
+    "residualRisk": "初回訪問や preload 未登録の環境では、依然として平文の余地があります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "hsts",
+    "case": "exposure-local",
+    "answers": {
+      "exposure": "local",
+      "plainHttpReachable": "yes",
+      "hsts": "yes",
+      "redirectOnly": "yes"
+    },
+    "level": "review",
+    "title": "HSTS は設定されています。適用範囲を確認してください",
+    "reasons": [
+      "HSTS ヘッダーがあります。",
+      "max-age が短い、includeSubDomains が無い場合は保護が限定的です。"
+    ],
+    "assumptions": [
+      "ローカル環境でも、同一端末の他プロセスや開発用ツールから到達し得る前提で評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "max-age の値と includeSubDomains の有無。",
+      "preload の要否。"
+    ],
+    "mitigations": [
+      "max-age を延ばし、サブドメインまで対象にする。"
+    ],
+    "residualRisk": "初回訪問や preload 未登録の環境では、依然として平文の余地があります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "hsts",
+    "case": "exposure-unknown",
+    "answers": {
+      "exposure": "unknown",
+      "plainHttpReachable": "yes",
+      "hsts": "yes",
+      "redirectOnly": "yes"
+    },
+    "level": "review",
+    "title": "HSTS は設定されています。適用範囲を確認してください",
+    "reasons": [
+      "HSTS ヘッダーがあります。",
+      "max-age が短い、includeSubDomains が無い場合は保護が限定的です。"
+    ],
+    "assumptions": [
+      "公開範囲が不明なため、インターネット公開を想定した保守的な評価にしています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "max-age の値と includeSubDomains の有無。",
+      "preload の要否。"
+    ],
+    "mitigations": [
+      "max-age を延ばし、サブドメインまで対象にする。"
+    ],
+    "residualRisk": "初回訪問や preload 未登録の環境では、依然として平文の余地があります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "csp",
+    "case": "all-unknown",
+    "answers": {
+      "exposure": "unknown",
+      "userInputRendered": "unknown",
+      "inlineScripts": "unknown",
+      "cspPresent": "unknown",
+      "nonceOrHash": "unknown"
+    },
+    "level": "investigate",
+    "title": "CSP と入力の扱いを確認する必要があります",
+    "reasons": [
+      "未確認の項目があります: 入力の表示、インラインスクリプト、CSP の有無、nonce / hash。確認できるまで保守的に評価しています。",
+      "CSP の有無だけでなく、入力の反映とインラインの有無で評価が変わります。"
+    ],
+    "assumptions": [
+      "公開範囲が不明なため、インターネット公開を想定した保守的な評価にしています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "応答ヘッダーの CSP を確認する。",
+      "入力の反映箇所とインラインスクリプトを棚卸しする。"
+    ],
+    "mitigations": [
+      "確認後、nonce / hash ベースの CSP を設計する。"
+    ],
+    "residualRisk": "未確認の間は、XSS が成立し得る前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "csp",
+    "case": "all-yes",
+    "answers": {
+      "exposure": "internet",
+      "userInputRendered": "yes",
+      "inlineScripts": "yes",
+      "cspPresent": "yes",
+      "nonceOrHash": "yes"
+    },
+    "level": "review",
+    "title": "CSP の適用範囲を確認してください",
+    "reasons": [
+      "CSP ヘッダーがあり、大きな抜けは見当たりません。",
+      "frame-ancestors や object-src など、目的に合ったディレクティブか確認が必要です。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "frame-ancestors の設定（クリックジャッキング対策）。",
+      "Report-Only での違反観測。"
+    ],
+    "mitigations": [
+      "frame-ancestors を none か self にし、違反レポートを監視する。"
+    ],
+    "residualRisk": "CSP は多層防御の一層であり、単体で XSS を防ぐものではありません。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "csp",
+    "case": "all-no",
+    "answers": {
+      "exposure": "intranet",
+      "userInputRendered": "no",
+      "inlineScripts": "no",
+      "cspPresent": "no",
+      "nonceOrHash": "no"
+    },
+    "level": "recommended",
+    "title": "CSP が無く、XSS 時の緩和層がありません",
+    "reasons": [
+      "CSP ヘッダーが返っていません。",
+      "現時点で入力の反映が無くても、将来の変更や第三者スクリプトの侵害に備えられます。"
+    ],
+    "assumptions": [
+      "社内網は安全な場所とみなさず、端末侵害・内部不正・持ち込み端末からの到達を想定しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "既存のインラインスクリプトと外部スクリプトの一覧。",
+      "Report-Only で違反を観測できるか。"
+    ],
+    "mitigations": [
+      "Report-Only から始め、nonce / hash ベースの CSP へ移行する。"
+    ],
+    "residualRisk": "CSP が無い間は、XSS 成立時の被害が大きくなります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "csp",
+    "case": "no-userInputRendered",
+    "answers": {
+      "exposure": "internet",
+      "userInputRendered": "no",
+      "inlineScripts": "yes",
+      "cspPresent": "yes",
+      "nonceOrHash": "yes"
+    },
+    "level": "review",
+    "title": "CSP の適用範囲を確認してください",
+    "reasons": [
+      "CSP ヘッダーがあり、大きな抜けは見当たりません。",
+      "frame-ancestors や object-src など、目的に合ったディレクティブか確認が必要です。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "frame-ancestors の設定（クリックジャッキング対策）。",
+      "Report-Only での違反観測。"
+    ],
+    "mitigations": [
+      "frame-ancestors を none か self にし、違反レポートを監視する。"
+    ],
+    "residualRisk": "CSP は多層防御の一層であり、単体で XSS を防ぐものではありません。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "csp",
+    "case": "unknown-userInputRendered",
+    "answers": {
+      "exposure": "internet",
+      "userInputRendered": "unknown",
+      "inlineScripts": "yes",
+      "cspPresent": "yes",
+      "nonceOrHash": "yes"
+    },
+    "level": "investigate",
+    "title": "CSP と入力の扱いを確認する必要があります",
+    "reasons": [
+      "未確認の項目があります: 入力の表示。確認できるまで保守的に評価しています。",
+      "CSP の有無だけでなく、入力の反映とインラインの有無で評価が変わります。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "応答ヘッダーの CSP を確認する。",
+      "入力の反映箇所とインラインスクリプトを棚卸しする。"
+    ],
+    "mitigations": [
+      "確認後、nonce / hash ベースの CSP を設計する。"
+    ],
+    "residualRisk": "未確認の間は、XSS が成立し得る前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "csp",
+    "case": "no-inlineScripts",
+    "answers": {
+      "exposure": "internet",
+      "userInputRendered": "yes",
+      "inlineScripts": "no",
+      "cspPresent": "yes",
+      "nonceOrHash": "yes"
+    },
+    "level": "review",
+    "title": "CSP の適用範囲を確認してください",
+    "reasons": [
+      "CSP ヘッダーがあり、大きな抜けは見当たりません。",
+      "frame-ancestors や object-src など、目的に合ったディレクティブか確認が必要です。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "frame-ancestors の設定（クリックジャッキング対策）。",
+      "Report-Only での違反観測。"
+    ],
+    "mitigations": [
+      "frame-ancestors を none か self にし、違反レポートを監視する。"
+    ],
+    "residualRisk": "CSP は多層防御の一層であり、単体で XSS を防ぐものではありません。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "csp",
+    "case": "unknown-inlineScripts",
+    "answers": {
+      "exposure": "internet",
+      "userInputRendered": "yes",
+      "inlineScripts": "unknown",
+      "cspPresent": "yes",
+      "nonceOrHash": "yes"
+    },
+    "level": "investigate",
+    "title": "CSP と入力の扱いを確認する必要があります",
+    "reasons": [
+      "未確認の項目があります: インラインスクリプト。確認できるまで保守的に評価しています。",
+      "CSP の有無だけでなく、入力の反映とインラインの有無で評価が変わります。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "応答ヘッダーの CSP を確認する。",
+      "入力の反映箇所とインラインスクリプトを棚卸しする。"
+    ],
+    "mitigations": [
+      "確認後、nonce / hash ベースの CSP を設計する。"
+    ],
+    "residualRisk": "未確認の間は、XSS が成立し得る前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "csp",
+    "case": "no-cspPresent",
+    "answers": {
+      "exposure": "internet",
+      "userInputRendered": "yes",
+      "inlineScripts": "yes",
+      "cspPresent": "no",
+      "nonceOrHash": "yes"
+    },
+    "level": "recommended",
+    "title": "XSS が成立したときに実行を止める層がありません",
+    "reasons": [
+      "利用者の入力が画面に反映されています。",
+      "インラインスクリプトを許す実装があり、CSP による制限もありません。",
+      "エスケープ漏れが 1 箇所でもあれば、そのままスクリプトが実行されます。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "出力箇所ごとのエスケープ（HTML・属性・JS・URL）を確認する。",
+      "CSP を導入する場合の既存スクリプトの棚卸し。"
+    ],
+    "mitigations": [
+      "出力時の文脈別エスケープを最優先で修正する。",
+      "CSP を nonce / hash ベースで導入し、unsafe-inline を外す。"
+    ],
+    "residualRisk": "CSP は XSS の緩和であり、エスケープ漏れ自体は別途修正が必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "csp",
+    "case": "unknown-cspPresent",
+    "answers": {
+      "exposure": "internet",
+      "userInputRendered": "yes",
+      "inlineScripts": "yes",
+      "cspPresent": "unknown",
+      "nonceOrHash": "yes"
+    },
+    "level": "investigate",
+    "title": "CSP と入力の扱いを確認する必要があります",
+    "reasons": [
+      "未確認の項目があります: CSP の有無。確認できるまで保守的に評価しています。",
+      "CSP の有無だけでなく、入力の反映とインラインの有無で評価が変わります。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "応答ヘッダーの CSP を確認する。",
+      "入力の反映箇所とインラインスクリプトを棚卸しする。"
+    ],
+    "mitigations": [
+      "確認後、nonce / hash ベースの CSP を設計する。"
+    ],
+    "residualRisk": "未確認の間は、XSS が成立し得る前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "csp",
+    "case": "no-nonceOrHash",
+    "answers": {
+      "exposure": "internet",
+      "userInputRendered": "yes",
+      "inlineScripts": "yes",
+      "cspPresent": "yes",
+      "nonceOrHash": "no"
+    },
+    "level": "recommended",
+    "title": "CSP はありますが、インライン許可が残っています",
+    "reasons": [
+      "CSP ヘッダーがあります。",
+      "インラインスクリプトを許す指定があり、XSS 時の緩和効果が弱まっています。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "unsafe-inline が残っているディレクティブ。",
+      "nonce / hash へ移行できるか。"
+    ],
+    "mitigations": [
+      "unsafe-inline を外し、nonce か hash で許可する。"
+    ],
+    "residualRisk": "インライン許可が残る限り、CSP の防御効果は限定的です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "csp",
+    "case": "unknown-nonceOrHash",
+    "answers": {
+      "exposure": "internet",
+      "userInputRendered": "yes",
+      "inlineScripts": "yes",
+      "cspPresent": "yes",
+      "nonceOrHash": "unknown"
+    },
+    "level": "investigate",
+    "title": "CSP と入力の扱いを確認する必要があります",
+    "reasons": [
+      "未確認の項目があります: nonce / hash。確認できるまで保守的に評価しています。",
+      "CSP の有無だけでなく、入力の反映とインラインの有無で評価が変わります。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "応答ヘッダーの CSP を確認する。",
+      "入力の反映箇所とインラインスクリプトを棚卸しする。"
+    ],
+    "mitigations": [
+      "確認後、nonce / hash ベースの CSP を設計する。"
+    ],
+    "residualRisk": "未確認の間は、XSS が成立し得る前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "csp",
+    "case": "exposure-internet",
+    "answers": {
+      "exposure": "internet",
+      "userInputRendered": "yes",
+      "inlineScripts": "yes",
+      "cspPresent": "yes",
+      "nonceOrHash": "yes"
+    },
+    "level": "review",
+    "title": "CSP の適用範囲を確認してください",
+    "reasons": [
+      "CSP ヘッダーがあり、大きな抜けは見当たりません。",
+      "frame-ancestors や object-src など、目的に合ったディレクティブか確認が必要です。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "frame-ancestors の設定（クリックジャッキング対策）。",
+      "Report-Only での違反観測。"
+    ],
+    "mitigations": [
+      "frame-ancestors を none か self にし、違反レポートを監視する。"
+    ],
+    "residualRisk": "CSP は多層防御の一層であり、単体で XSS を防ぐものではありません。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "csp",
+    "case": "exposure-intranet",
+    "answers": {
+      "exposure": "intranet",
+      "userInputRendered": "yes",
+      "inlineScripts": "yes",
+      "cspPresent": "yes",
+      "nonceOrHash": "yes"
+    },
+    "level": "review",
+    "title": "CSP の適用範囲を確認してください",
+    "reasons": [
+      "CSP ヘッダーがあり、大きな抜けは見当たりません。",
+      "frame-ancestors や object-src など、目的に合ったディレクティブか確認が必要です。"
+    ],
+    "assumptions": [
+      "社内網は安全な場所とみなさず、端末侵害・内部不正・持ち込み端末からの到達を想定しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "frame-ancestors の設定（クリックジャッキング対策）。",
+      "Report-Only での違反観測。"
+    ],
+    "mitigations": [
+      "frame-ancestors を none か self にし、違反レポートを監視する。"
+    ],
+    "residualRisk": "CSP は多層防御の一層であり、単体で XSS を防ぐものではありません。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "csp",
+    "case": "exposure-local",
+    "answers": {
+      "exposure": "local",
+      "userInputRendered": "yes",
+      "inlineScripts": "yes",
+      "cspPresent": "yes",
+      "nonceOrHash": "yes"
+    },
+    "level": "review",
+    "title": "CSP の適用範囲を確認してください",
+    "reasons": [
+      "CSP ヘッダーがあり、大きな抜けは見当たりません。",
+      "frame-ancestors や object-src など、目的に合ったディレクティブか確認が必要です。"
+    ],
+    "assumptions": [
+      "ローカル環境でも、同一端末の他プロセスや開発用ツールから到達し得る前提で評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "frame-ancestors の設定（クリックジャッキング対策）。",
+      "Report-Only での違反観測。"
+    ],
+    "mitigations": [
+      "frame-ancestors を none か self にし、違反レポートを監視する。"
+    ],
+    "residualRisk": "CSP は多層防御の一層であり、単体で XSS を防ぐものではありません。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "csp",
+    "case": "exposure-unknown",
+    "answers": {
+      "exposure": "unknown",
+      "userInputRendered": "yes",
+      "inlineScripts": "yes",
+      "cspPresent": "yes",
+      "nonceOrHash": "yes"
+    },
+    "level": "review",
+    "title": "CSP の適用範囲を確認してください",
+    "reasons": [
+      "CSP ヘッダーがあり、大きな抜けは見当たりません。",
+      "frame-ancestors や object-src など、目的に合ったディレクティブか確認が必要です。"
+    ],
+    "assumptions": [
+      "公開範囲が不明なため、インターネット公開を想定した保守的な評価にしています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "frame-ancestors の設定（クリックジャッキング対策）。",
+      "Report-Only での違反観測。"
+    ],
+    "mitigations": [
+      "frame-ancestors を none か self にし、違反レポートを監視する。"
+    ],
+    "residualRisk": "CSP は多層防御の一層であり、単体で XSS を防ぐものではありません。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "idor",
+    "case": "all-unknown",
+    "answers": {
+      "exposure": "unknown",
+      "objectIdsInUrl": "unknown",
+      "authzCheck": "unknown",
+      "sensitiveData": "unknown"
+    },
+    "level": "investigate",
+    "title": "資源 ID と認可の実装を確認してください",
+    "reasons": [
+      "未確認の項目があります: 資源 ID の露出、所有者確認、機密データ。確認できるまで保守的に評価しています。",
+      "所有者確認の有無で結論が大きく変わります。"
+    ],
+    "assumptions": [
+      "公開範囲が不明なため、インターネット公開を想定した保守的な評価にしています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "資源取得 API の認可実装を確認する。",
+      "ID の形式（連番・UUID）を確認する。"
+    ],
+    "mitigations": [
+      "確認後、資源単位の認可を強制する。"
+    ],
+    "residualRisk": "未確認の間は、他人のデータを読める前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "idor",
+    "case": "all-yes",
+    "answers": {
+      "exposure": "internet",
+      "objectIdsInUrl": "yes",
+      "authzCheck": "yes",
+      "sensitiveData": "yes"
+    },
+    "level": "review",
+    "title": "所有者確認はありますが、適用範囲を確認してください",
+    "reasons": [
+      "資源ごとの所有者確認があります。",
+      "一覧・検索・エクスポートなど、別経路の認可漏れがないか確認が必要です。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "一覧 API が他人の資源を混ぜていないか。",
+      "管理職・共有などの例外経路の認可。"
+    ],
+    "mitigations": [
+      "認可を共通部品化し、全エンドポイントで強制する。"
+    ],
+    "residualRisk": "新しいエンドポイントで認可を付け忘れると再発します。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "idor",
+    "case": "all-no",
+    "answers": {
+      "exposure": "intranet",
+      "objectIdsInUrl": "no",
+      "authzCheck": "no",
+      "sensitiveData": "no"
+    },
+    "level": "likely-na",
+    "title": "資源 ID を外部から指定できないため、IDOR の成立条件がありません",
+    "reasons": [
+      "URL や API に資源 ID が出ていません。",
+      "利用者が ID を差し替える経路が無い構成です。"
+    ],
+    "assumptions": [
+      "社内網は安全な場所とみなさず、端末侵害・内部不正・持ち込み端末からの到達を想定しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "間接的に ID を指定できる API（検索・エクスポート）がないか。"
+    ],
+    "mitigations": [
+      "将来 ID を公開する場合は、所有者確認をセットで設計する。"
+    ],
+    "residualRisk": "API 追加時に条件が変わります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "idor",
+    "case": "no-objectIdsInUrl",
+    "answers": {
+      "exposure": "internet",
+      "objectIdsInUrl": "no",
+      "authzCheck": "yes",
+      "sensitiveData": "yes"
+    },
+    "level": "likely-na",
+    "title": "資源 ID を外部から指定できないため、IDOR の成立条件がありません",
+    "reasons": [
+      "URL や API に資源 ID が出ていません。",
+      "利用者が ID を差し替える経路が無い構成です。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "間接的に ID を指定できる API（検索・エクスポート）がないか。"
+    ],
+    "mitigations": [
+      "将来 ID を公開する場合は、所有者確認をセットで設計する。"
+    ],
+    "residualRisk": "API 追加時に条件が変わります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "idor",
+    "case": "unknown-objectIdsInUrl",
+    "answers": {
+      "exposure": "internet",
+      "objectIdsInUrl": "unknown",
+      "authzCheck": "yes",
+      "sensitiveData": "yes"
+    },
+    "level": "investigate",
+    "title": "資源 ID と認可の実装を確認してください",
+    "reasons": [
+      "未確認の項目があります: 資源 ID の露出。確認できるまで保守的に評価しています。",
+      "所有者確認の有無で結論が大きく変わります。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "資源取得 API の認可実装を確認する。",
+      "ID の形式（連番・UUID）を確認する。"
+    ],
+    "mitigations": [
+      "確認後、資源単位の認可を強制する。"
+    ],
+    "residualRisk": "未確認の間は、他人のデータを読める前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "idor",
+    "case": "no-authzCheck",
+    "answers": {
+      "exposure": "internet",
+      "objectIdsInUrl": "yes",
+      "authzCheck": "no",
+      "sensitiveData": "yes"
+    },
+    "level": "fix-now",
+    "title": "ID を差し替えるだけで他人のデータを取得できます",
+    "reasons": [
+      "URL / API に資源 ID が出ており、利用者が値を変えられます。",
+      "資源ごとの所有者・権限確認がありません。",
+      "機密データを扱っているため、他人の資源を読まれる影響が大きい状態です。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。",
+      "利用者が正規のアカウントでログインしている前提です（認証は突破されなくても成立します）。"
+    ],
+    "nextChecks": [
+      "全の資源取得 API で、所有者確認が実装されているか。",
+      "ID が連番・推測可能か。",
+      "404 と 403 の使い分けで存在を漏らしていないか。"
+    ],
+    "mitigations": [
+      "資源取得時に「その利用者が所有・参照可能か」をサーバー側で必ず確認する。",
+      "他人の資源は 404 を返して存在を秘匿する。",
+      "可能なら推測困難な ID を使う（ただし認可の代替にはしない）。"
+    ],
+    "residualRisk": "認可の実装漏れが 1 箇所でも残ると、そこから破られます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "idor",
+    "case": "unknown-authzCheck",
+    "answers": {
+      "exposure": "internet",
+      "objectIdsInUrl": "yes",
+      "authzCheck": "unknown",
+      "sensitiveData": "yes"
+    },
+    "level": "investigate",
+    "title": "資源 ID と認可の実装を確認してください",
+    "reasons": [
+      "未確認の項目があります: 所有者確認。確認できるまで保守的に評価しています。",
+      "所有者確認の有無で結論が大きく変わります。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "資源取得 API の認可実装を確認する。",
+      "ID の形式（連番・UUID）を確認する。"
+    ],
+    "mitigations": [
+      "確認後、資源単位の認可を強制する。"
+    ],
+    "residualRisk": "未確認の間は、他人のデータを読める前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "idor",
+    "case": "no-sensitiveData",
+    "answers": {
+      "exposure": "internet",
+      "objectIdsInUrl": "yes",
+      "authzCheck": "yes",
+      "sensitiveData": "no"
+    },
+    "level": "review",
+    "title": "所有者確認はありますが、適用範囲を確認してください",
+    "reasons": [
+      "資源ごとの所有者確認があります。",
+      "一覧・検索・エクスポートなど、別経路の認可漏れがないか確認が必要です。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "一覧 API が他人の資源を混ぜていないか。",
+      "管理職・共有などの例外経路の認可。"
+    ],
+    "mitigations": [
+      "認可を共通部品化し、全エンドポイントで強制する。"
+    ],
+    "residualRisk": "新しいエンドポイントで認可を付け忘れると再発します。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "idor",
+    "case": "unknown-sensitiveData",
+    "answers": {
+      "exposure": "internet",
+      "objectIdsInUrl": "yes",
+      "authzCheck": "yes",
+      "sensitiveData": "unknown"
+    },
+    "level": "investigate",
+    "title": "資源 ID と認可の実装を確認してください",
+    "reasons": [
+      "未確認の項目があります: 機密データ。確認できるまで保守的に評価しています。",
+      "所有者確認の有無で結論が大きく変わります。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "資源取得 API の認可実装を確認する。",
+      "ID の形式（連番・UUID）を確認する。"
+    ],
+    "mitigations": [
+      "確認後、資源単位の認可を強制する。"
+    ],
+    "residualRisk": "未確認の間は、他人のデータを読める前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "idor",
+    "case": "exposure-internet",
+    "answers": {
+      "exposure": "internet",
+      "objectIdsInUrl": "yes",
+      "authzCheck": "yes",
+      "sensitiveData": "yes"
+    },
+    "level": "review",
+    "title": "所有者確認はありますが、適用範囲を確認してください",
+    "reasons": [
+      "資源ごとの所有者確認があります。",
+      "一覧・検索・エクスポートなど、別経路の認可漏れがないか確認が必要です。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "一覧 API が他人の資源を混ぜていないか。",
+      "管理職・共有などの例外経路の認可。"
+    ],
+    "mitigations": [
+      "認可を共通部品化し、全エンドポイントで強制する。"
+    ],
+    "residualRisk": "新しいエンドポイントで認可を付け忘れると再発します。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "idor",
+    "case": "exposure-intranet",
+    "answers": {
+      "exposure": "intranet",
+      "objectIdsInUrl": "yes",
+      "authzCheck": "yes",
+      "sensitiveData": "yes"
+    },
+    "level": "review",
+    "title": "所有者確認はありますが、適用範囲を確認してください",
+    "reasons": [
+      "資源ごとの所有者確認があります。",
+      "一覧・検索・エクスポートなど、別経路の認可漏れがないか確認が必要です。"
+    ],
+    "assumptions": [
+      "社内網は安全な場所とみなさず、端末侵害・内部不正・持ち込み端末からの到達を想定しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "一覧 API が他人の資源を混ぜていないか。",
+      "管理職・共有などの例外経路の認可。"
+    ],
+    "mitigations": [
+      "認可を共通部品化し、全エンドポイントで強制する。"
+    ],
+    "residualRisk": "新しいエンドポイントで認可を付け忘れると再発します。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "idor",
+    "case": "exposure-local",
+    "answers": {
+      "exposure": "local",
+      "objectIdsInUrl": "yes",
+      "authzCheck": "yes",
+      "sensitiveData": "yes"
+    },
+    "level": "review",
+    "title": "所有者確認はありますが、適用範囲を確認してください",
+    "reasons": [
+      "資源ごとの所有者確認があります。",
+      "一覧・検索・エクスポートなど、別経路の認可漏れがないか確認が必要です。"
+    ],
+    "assumptions": [
+      "ローカル環境でも、同一端末の他プロセスや開発用ツールから到達し得る前提で評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "一覧 API が他人の資源を混ぜていないか。",
+      "管理職・共有などの例外経路の認可。"
+    ],
+    "mitigations": [
+      "認可を共通部品化し、全エンドポイントで強制する。"
+    ],
+    "residualRisk": "新しいエンドポイントで認可を付け忘れると再発します。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "idor",
+    "case": "exposure-unknown",
+    "answers": {
+      "exposure": "unknown",
+      "objectIdsInUrl": "yes",
+      "authzCheck": "yes",
+      "sensitiveData": "yes"
+    },
+    "level": "review",
+    "title": "所有者確認はありますが、適用範囲を確認してください",
+    "reasons": [
+      "資源ごとの所有者確認があります。",
+      "一覧・検索・エクスポートなど、別経路の認可漏れがないか確認が必要です。"
+    ],
+    "assumptions": [
+      "公開範囲が不明なため、インターネット公開を想定した保守的な評価にしています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "一覧 API が他人の資源を混ぜていないか。",
+      "管理職・共有などの例外経路の認可。"
+    ],
+    "mitigations": [
+      "認可を共通部品化し、全エンドポイントで強制する。"
+    ],
+    "residualRisk": "新しいエンドポイントで認可を付け忘れると再発します。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "sql-injection",
+    "case": "all-unknown",
+    "answers": {
+      "exposure": "unknown",
+      "inputReaches": "unknown",
+      "parameterized": "unknown",
+      "identifierInput": "unknown",
+      "dbPrivilege": "unknown",
+      "sensitiveData": "unknown",
+      "waf": "unknown"
+    },
+    "level": "investigate",
+    "title": "SQL の組み立て方と到達経路を確認してください",
+    "reasons": [
+      "未確認の項目があります: 入力の到達、プレースホルダ、識別子の組み立て、DB 権限、機密データ。確認できるまで保守的に評価しています。",
+      "プレースホルダの有無で結論が大きく変わります。"
+    ],
+    "assumptions": [
+      "公開範囲が不明なため、インターネット公開を想定した保守的な評価にしています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "クエリの組み立て箇所と、入力の出所を突き合わせる。",
+      "DB アカウントの権限を確認する。"
+    ],
+    "mitigations": [
+      "確認後、値はプレースホルダ・識別子は許可リストを基本とする。"
+    ],
+    "residualRisk": "未確認の間は、成立し得る前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "sql-injection",
+    "case": "all-yes",
+    "answers": {
+      "exposure": "internet",
+      "inputReaches": "yes",
+      "parameterized": "yes",
+      "identifierInput": "yes",
+      "dbPrivilege": "read",
+      "sensitiveData": "yes",
+      "waf": "yes"
+    },
+    "level": "recommended",
+    "title": "識別子の組み立てに、入力が残っています",
+    "reasons": [
+      "値はプレースホルダで安全に渡しています。",
+      "テーブル名・列名・並び順はプレースホルダで扱えないため、入力が構文の一部になっています。",
+      "許可リストに無い値を拒否しないと、構文の差し込みが成立します。",
+      "WAF や監視は既知のパターンの検知に役立ちますが、構文のばらつきやエンコードで通過し得ます。優先度は下げません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "識別子を受け取る画面・API を列挙する。",
+      "許可リストの値が固定されているか。"
+    ],
+    "mitigations": [
+      "識別子は固定の許可リストと完全一致で照合する。"
+    ],
+    "residualRisk": "許可リストの追加時に、外部入力を受け入れないようレビューが必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "sql-injection",
+    "case": "all-no",
+    "answers": {
+      "exposure": "intranet",
+      "inputReaches": "no",
+      "parameterized": "no",
+      "identifierInput": "no",
+      "dbPrivilege": "read",
+      "sensitiveData": "no",
+      "waf": "no"
+    },
+    "level": "likely-na",
+    "title": "SQL の組み立てに外部入力が届いていません",
+    "reasons": [
+      "画面や API からの入力が、SQL の文字列に到達しない構成です。",
+      "内部のバッチや別システムからの入力は、この回答に含まれていない可能性があります。"
+    ],
+    "assumptions": [
+      "社内網は安全な場所とみなさず、端末侵害・内部不正・持ち込み端末からの到達を想定しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "バッチ・管理ツール・別サービス経由の入力が無いか。",
+      "将来、検索条件を追加する予定がないか。"
+    ],
+    "mitigations": [
+      "入力を受け取る時点で、値と構文を分ける設計を維持する。"
+    ],
+    "residualRisk": "入力の経路が増えた時点で条件が変わります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "sql-injection",
+    "case": "no-inputReaches",
+    "answers": {
+      "exposure": "internet",
+      "inputReaches": "no",
+      "parameterized": "yes",
+      "identifierInput": "yes",
+      "dbPrivilege": "read",
+      "sensitiveData": "yes",
+      "waf": "yes"
+    },
+    "level": "likely-na",
+    "title": "SQL の組み立てに外部入力が届いていません",
+    "reasons": [
+      "画面や API からの入力が、SQL の文字列に到達しない構成です。",
+      "内部のバッチや別システムからの入力は、この回答に含まれていない可能性があります。",
+      "WAF や監視は既知のパターンの検知に役立ちますが、構文のばらつきやエンコードで通過し得ます。優先度は下げません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "バッチ・管理ツール・別サービス経由の入力が無いか。",
+      "将来、検索条件を追加する予定がないか。"
+    ],
+    "mitigations": [
+      "入力を受け取る時点で、値と構文を分ける設計を維持する。"
+    ],
+    "residualRisk": "入力の経路が増えた時点で条件が変わります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "sql-injection",
+    "case": "unknown-inputReaches",
+    "answers": {
+      "exposure": "internet",
+      "inputReaches": "unknown",
+      "parameterized": "yes",
+      "identifierInput": "yes",
+      "dbPrivilege": "read",
+      "sensitiveData": "yes",
+      "waf": "yes"
+    },
+    "level": "investigate",
+    "title": "SQL の組み立て方と到達経路を確認してください",
+    "reasons": [
+      "未確認の項目があります: 入力の到達。確認できるまで保守的に評価しています。",
+      "プレースホルダの有無で結論が大きく変わります。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "クエリの組み立て箇所と、入力の出所を突き合わせる。",
+      "DB アカウントの権限を確認する。"
+    ],
+    "mitigations": [
+      "確認後、値はプレースホルダ・識別子は許可リストを基本とする。"
+    ],
+    "residualRisk": "未確認の間は、成立し得る前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "sql-injection",
+    "case": "no-parameterized",
+    "answers": {
+      "exposure": "internet",
+      "inputReaches": "yes",
+      "parameterized": "no",
+      "identifierInput": "yes",
+      "dbPrivilege": "read",
+      "sensitiveData": "yes",
+      "waf": "yes"
+    },
+    "level": "fix-now",
+    "title": "入力が SQL の構文として解釈され、読み取り・書き換えが成立し得ます",
+    "reasons": [
+      "外部入力が、SQL の文字列にそのまま埋め込まれています。",
+      "テーブル名・列名・並び順も入力から組み立てており、引用符の外側に構文を差し込めます。",
+      "参照のみの権限でも、機密データの読み取りは成立します。",
+      "WAF や監視は既知のパターンの検知に役立ちますが、構文のばらつきやエンコードで通過し得ます。優先度は下げません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。",
+      "攻撃者がパラメータを直接組み立てて送信できる状況を想定しています。"
+    ],
+    "nextChecks": [
+      "SQL を組み立てている箇所をすべて列挙する（ORM の生クエリを含む）。",
+      "DB アカウントの権限を最小化できるか。",
+      "エラー表示から DB の構造が漏れていないか。"
+    ],
+    "mitigations": [
+      "値はプレースホルダ（バインド変数）で渡す。",
+      "識別子は許可リストと照合する。",
+      "DB アカウントの権限を参照・必要最小限に絞る。"
+    ],
+    "residualRisk": "プレースホルダ以外の箇所（識別子・並び順）に、同様の組み立てが残っていないか確認が必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "sql-injection",
+    "case": "unknown-parameterized",
+    "answers": {
+      "exposure": "internet",
+      "inputReaches": "yes",
+      "parameterized": "unknown",
+      "identifierInput": "yes",
+      "dbPrivilege": "read",
+      "sensitiveData": "yes",
+      "waf": "yes"
+    },
+    "level": "investigate",
+    "title": "SQL の組み立て方と到達経路を確認してください",
+    "reasons": [
+      "未確認の項目があります: プレースホルダ。確認できるまで保守的に評価しています。",
+      "プレースホルダの有無で結論が大きく変わります。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "クエリの組み立て箇所と、入力の出所を突き合わせる。",
+      "DB アカウントの権限を確認する。"
+    ],
+    "mitigations": [
+      "確認後、値はプレースホルダ・識別子は許可リストを基本とする。"
+    ],
+    "residualRisk": "未確認の間は、成立し得る前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "sql-injection",
+    "case": "no-identifierInput",
+    "answers": {
+      "exposure": "internet",
+      "inputReaches": "yes",
+      "parameterized": "yes",
+      "identifierInput": "no",
+      "dbPrivilege": "read",
+      "sensitiveData": "yes",
+      "waf": "yes"
+    },
+    "level": "review",
+    "title": "値は安全に渡しています。権限と別経路を確認してください",
+    "reasons": [
+      "値の埋め込みにプレースホルダを使っています。",
+      "識別子の組み立ては無いとの回答です。",
+      "DB 権限が広い、またはエラー表示が詳細な場合は、別の経路で影響が広がります。",
+      "WAF や監視は既知のパターンの検知に役立ちますが、構文のばらつきやエンコードで通過し得ます。優先度は下げません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "ORM の生クエリ・管理画面・バッチに、文字列連結が残っていないか。",
+      "DB 権限が最小化されているか。"
+    ],
+    "mitigations": [
+      "現状の実装を維持し、新規のクエリ追加時にレビューする。"
+    ],
+    "residualRisk": "新しく追加されたクエリで、プレースホルダが漏れる可能性があります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "sql-injection",
+    "case": "unknown-identifierInput",
+    "answers": {
+      "exposure": "internet",
+      "inputReaches": "yes",
+      "parameterized": "yes",
+      "identifierInput": "unknown",
+      "dbPrivilege": "read",
+      "sensitiveData": "yes",
+      "waf": "yes"
+    },
+    "level": "review",
+    "title": "値は安全に渡しています。権限と別経路を確認してください",
+    "reasons": [
+      "値の埋め込みにプレースホルダを使っています。",
+      "識別子の組み立ては無いとの回答です。",
+      "DB 権限が広い、またはエラー表示が詳細な場合は、別の経路で影響が広がります。",
+      "WAF や監視は既知のパターンの検知に役立ちますが、構文のばらつきやエンコードで通過し得ます。優先度は下げません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "ORM の生クエリ・管理画面・バッチに、文字列連結が残っていないか。",
+      "DB 権限が最小化されているか。"
+    ],
+    "mitigations": [
+      "現状の実装を維持し、新規のクエリ追加時にレビューする。"
+    ],
+    "residualRisk": "新しく追加されたクエリで、プレースホルダが漏れる可能性があります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "sql-injection",
+    "case": "no-sensitiveData",
+    "answers": {
+      "exposure": "internet",
+      "inputReaches": "yes",
+      "parameterized": "yes",
+      "identifierInput": "yes",
+      "dbPrivilege": "read",
+      "sensitiveData": "no",
+      "waf": "yes"
+    },
+    "level": "recommended",
+    "title": "識別子の組み立てに、入力が残っています",
+    "reasons": [
+      "値はプレースホルダで安全に渡しています。",
+      "テーブル名・列名・並び順はプレースホルダで扱えないため、入力が構文の一部になっています。",
+      "許可リストに無い値を拒否しないと、構文の差し込みが成立します。",
+      "WAF や監視は既知のパターンの検知に役立ちますが、構文のばらつきやエンコードで通過し得ます。優先度は下げません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "識別子を受け取る画面・API を列挙する。",
+      "許可リストの値が固定されているか。"
+    ],
+    "mitigations": [
+      "識別子は固定の許可リストと完全一致で照合する。"
+    ],
+    "residualRisk": "許可リストの追加時に、外部入力を受け入れないようレビューが必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "sql-injection",
+    "case": "unknown-sensitiveData",
+    "answers": {
+      "exposure": "internet",
+      "inputReaches": "yes",
+      "parameterized": "yes",
+      "identifierInput": "yes",
+      "dbPrivilege": "read",
+      "sensitiveData": "unknown",
+      "waf": "yes"
+    },
+    "level": "recommended",
+    "title": "識別子の組み立てに、入力が残っています",
+    "reasons": [
+      "値はプレースホルダで安全に渡しています。",
+      "テーブル名・列名・並び順はプレースホルダで扱えないため、入力が構文の一部になっています。",
+      "許可リストに無い値を拒否しないと、構文の差し込みが成立します。",
+      "WAF や監視は既知のパターンの検知に役立ちますが、構文のばらつきやエンコードで通過し得ます。優先度は下げません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "識別子を受け取る画面・API を列挙する。",
+      "許可リストの値が固定されているか。"
+    ],
+    "mitigations": [
+      "識別子は固定の許可リストと完全一致で照合する。"
+    ],
+    "residualRisk": "許可リストの追加時に、外部入力を受け入れないようレビューが必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "sql-injection",
+    "case": "no-waf",
+    "answers": {
+      "exposure": "internet",
+      "inputReaches": "yes",
+      "parameterized": "yes",
+      "identifierInput": "yes",
+      "dbPrivilege": "read",
+      "sensitiveData": "yes",
+      "waf": "no"
+    },
+    "level": "recommended",
+    "title": "識別子の組み立てに、入力が残っています",
+    "reasons": [
+      "値はプレースホルダで安全に渡しています。",
+      "テーブル名・列名・並び順はプレースホルダで扱えないため、入力が構文の一部になっています。",
+      "許可リストに無い値を拒否しないと、構文の差し込みが成立します。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "識別子を受け取る画面・API を列挙する。",
+      "許可リストの値が固定されているか。"
+    ],
+    "mitigations": [
+      "識別子は固定の許可リストと完全一致で照合する。"
+    ],
+    "residualRisk": "許可リストの追加時に、外部入力を受け入れないようレビューが必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "sql-injection",
+    "case": "unknown-waf",
+    "answers": {
+      "exposure": "internet",
+      "inputReaches": "yes",
+      "parameterized": "yes",
+      "identifierInput": "yes",
+      "dbPrivilege": "read",
+      "sensitiveData": "yes",
+      "waf": "unknown"
+    },
+    "level": "recommended",
+    "title": "識別子の組み立てに、入力が残っています",
+    "reasons": [
+      "値はプレースホルダで安全に渡しています。",
+      "テーブル名・列名・並び順はプレースホルダで扱えないため、入力が構文の一部になっています。",
+      "許可リストに無い値を拒否しないと、構文の差し込みが成立します。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "識別子を受け取る画面・API を列挙する。",
+      "許可リストの値が固定されているか。"
+    ],
+    "mitigations": [
+      "識別子は固定の許可リストと完全一致で照合する。"
+    ],
+    "residualRisk": "許可リストの追加時に、外部入力を受け入れないようレビューが必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "sql-injection",
+    "case": "exposure-internet",
+    "answers": {
+      "exposure": "internet",
+      "inputReaches": "yes",
+      "parameterized": "yes",
+      "identifierInput": "yes",
+      "dbPrivilege": "read",
+      "sensitiveData": "yes",
+      "waf": "yes"
+    },
+    "level": "recommended",
+    "title": "識別子の組み立てに、入力が残っています",
+    "reasons": [
+      "値はプレースホルダで安全に渡しています。",
+      "テーブル名・列名・並び順はプレースホルダで扱えないため、入力が構文の一部になっています。",
+      "許可リストに無い値を拒否しないと、構文の差し込みが成立します。",
+      "WAF や監視は既知のパターンの検知に役立ちますが、構文のばらつきやエンコードで通過し得ます。優先度は下げません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "識別子を受け取る画面・API を列挙する。",
+      "許可リストの値が固定されているか。"
+    ],
+    "mitigations": [
+      "識別子は固定の許可リストと完全一致で照合する。"
+    ],
+    "residualRisk": "許可リストの追加時に、外部入力を受け入れないようレビューが必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "sql-injection",
+    "case": "exposure-intranet",
+    "answers": {
+      "exposure": "intranet",
+      "inputReaches": "yes",
+      "parameterized": "yes",
+      "identifierInput": "yes",
+      "dbPrivilege": "read",
+      "sensitiveData": "yes",
+      "waf": "yes"
+    },
+    "level": "recommended",
+    "title": "識別子の組み立てに、入力が残っています",
+    "reasons": [
+      "値はプレースホルダで安全に渡しています。",
+      "テーブル名・列名・並び順はプレースホルダで扱えないため、入力が構文の一部になっています。",
+      "許可リストに無い値を拒否しないと、構文の差し込みが成立します。",
+      "WAF や監視は既知のパターンの検知に役立ちますが、構文のばらつきやエンコードで通過し得ます。優先度は下げません。"
+    ],
+    "assumptions": [
+      "社内網は安全な場所とみなさず、端末侵害・内部不正・持ち込み端末からの到達を想定しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "識別子を受け取る画面・API を列挙する。",
+      "許可リストの値が固定されているか。"
+    ],
+    "mitigations": [
+      "識別子は固定の許可リストと完全一致で照合する。"
+    ],
+    "residualRisk": "許可リストの追加時に、外部入力を受け入れないようレビューが必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "sql-injection",
+    "case": "exposure-local",
+    "answers": {
+      "exposure": "local",
+      "inputReaches": "yes",
+      "parameterized": "yes",
+      "identifierInput": "yes",
+      "dbPrivilege": "read",
+      "sensitiveData": "yes",
+      "waf": "yes"
+    },
+    "level": "recommended",
+    "title": "識別子の組み立てに、入力が残っています",
+    "reasons": [
+      "値はプレースホルダで安全に渡しています。",
+      "テーブル名・列名・並び順はプレースホルダで扱えないため、入力が構文の一部になっています。",
+      "許可リストに無い値を拒否しないと、構文の差し込みが成立します。",
+      "WAF や監視は既知のパターンの検知に役立ちますが、構文のばらつきやエンコードで通過し得ます。優先度は下げません。"
+    ],
+    "assumptions": [
+      "ローカル環境でも、同一端末の他プロセスや開発用ツールから到達し得る前提で評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "識別子を受け取る画面・API を列挙する。",
+      "許可リストの値が固定されているか。"
+    ],
+    "mitigations": [
+      "識別子は固定の許可リストと完全一致で照合する。"
+    ],
+    "residualRisk": "許可リストの追加時に、外部入力を受け入れないようレビューが必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "sql-injection",
+    "case": "exposure-unknown",
+    "answers": {
+      "exposure": "unknown",
+      "inputReaches": "yes",
+      "parameterized": "yes",
+      "identifierInput": "yes",
+      "dbPrivilege": "read",
+      "sensitiveData": "yes",
+      "waf": "yes"
+    },
+    "level": "recommended",
+    "title": "識別子の組み立てに、入力が残っています",
+    "reasons": [
+      "値はプレースホルダで安全に渡しています。",
+      "テーブル名・列名・並び順はプレースホルダで扱えないため、入力が構文の一部になっています。",
+      "許可リストに無い値を拒否しないと、構文の差し込みが成立します。",
+      "WAF や監視は既知のパターンの検知に役立ちますが、構文のばらつきやエンコードで通過し得ます。優先度は下げません。"
+    ],
+    "assumptions": [
+      "公開範囲が不明なため、インターネット公開を想定した保守的な評価にしています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "識別子を受け取る画面・API を列挙する。",
+      "許可リストの値が固定されているか。"
+    ],
+    "mitigations": [
+      "識別子は固定の許可リストと完全一致で照合する。"
+    ],
+    "residualRisk": "許可リストの追加時に、外部入力を受け入れないようレビューが必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "sql-injection",
+    "case": "dbPrivilege-read",
+    "answers": {
+      "exposure": "internet",
+      "inputReaches": "yes",
+      "parameterized": "yes",
+      "identifierInput": "yes",
+      "dbPrivilege": "read",
+      "sensitiveData": "yes",
+      "waf": "yes"
+    },
+    "level": "recommended",
+    "title": "識別子の組み立てに、入力が残っています",
+    "reasons": [
+      "値はプレースホルダで安全に渡しています。",
+      "テーブル名・列名・並び順はプレースホルダで扱えないため、入力が構文の一部になっています。",
+      "許可リストに無い値を拒否しないと、構文の差し込みが成立します。",
+      "WAF や監視は既知のパターンの検知に役立ちますが、構文のばらつきやエンコードで通過し得ます。優先度は下げません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "識別子を受け取る画面・API を列挙する。",
+      "許可リストの値が固定されているか。"
+    ],
+    "mitigations": [
+      "識別子は固定の許可リストと完全一致で照合する。"
+    ],
+    "residualRisk": "許可リストの追加時に、外部入力を受け入れないようレビューが必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "sql-injection",
+    "case": "dbPrivilege-write",
+    "answers": {
+      "exposure": "internet",
+      "inputReaches": "yes",
+      "parameterized": "yes",
+      "identifierInput": "yes",
+      "dbPrivilege": "write",
+      "sensitiveData": "yes",
+      "waf": "yes"
+    },
+    "level": "recommended",
+    "title": "識別子の組み立てに、入力が残っています",
+    "reasons": [
+      "値はプレースホルダで安全に渡しています。",
+      "テーブル名・列名・並び順はプレースホルダで扱えないため、入力が構文の一部になっています。",
+      "許可リストに無い値を拒否しないと、構文の差し込みが成立します。",
+      "WAF や監視は既知のパターンの検知に役立ちますが、構文のばらつきやエンコードで通過し得ます。優先度は下げません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "識別子を受け取る画面・API を列挙する。",
+      "許可リストの値が固定されているか。"
+    ],
+    "mitigations": [
+      "識別子は固定の許可リストと完全一致で照合する。"
+    ],
+    "residualRisk": "許可リストの追加時に、外部入力を受け入れないようレビューが必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "sql-injection",
+    "case": "dbPrivilege-admin",
+    "answers": {
+      "exposure": "internet",
+      "inputReaches": "yes",
+      "parameterized": "yes",
+      "identifierInput": "yes",
+      "dbPrivilege": "admin",
+      "sensitiveData": "yes",
+      "waf": "yes"
+    },
+    "level": "recommended",
+    "title": "識別子の組み立てに、入力が残っています",
+    "reasons": [
+      "値はプレースホルダで安全に渡しています。",
+      "テーブル名・列名・並び順はプレースホルダで扱えないため、入力が構文の一部になっています。",
+      "許可リストに無い値を拒否しないと、構文の差し込みが成立します。",
+      "WAF や監視は既知のパターンの検知に役立ちますが、構文のばらつきやエンコードで通過し得ます。優先度は下げません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "識別子を受け取る画面・API を列挙する。",
+      "許可リストの値が固定されているか。"
+    ],
+    "mitigations": [
+      "識別子は固定の許可リストと完全一致で照合する。"
+    ],
+    "residualRisk": "許可リストの追加時に、外部入力を受け入れないようレビューが必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "sql-injection",
+    "case": "dbPrivilege-unknown",
+    "answers": {
+      "exposure": "internet",
+      "inputReaches": "yes",
+      "parameterized": "yes",
+      "identifierInput": "yes",
+      "dbPrivilege": "unknown",
+      "sensitiveData": "yes",
+      "waf": "yes"
+    },
+    "level": "recommended",
+    "title": "識別子の組み立てに、入力が残っています",
+    "reasons": [
+      "値はプレースホルダで安全に渡しています。",
+      "テーブル名・列名・並び順はプレースホルダで扱えないため、入力が構文の一部になっています。",
+      "許可リストに無い値を拒否しないと、構文の差し込みが成立します。",
+      "WAF や監視は既知のパターンの検知に役立ちますが、構文のばらつきやエンコードで通過し得ます。優先度は下げません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "識別子を受け取る画面・API を列挙する。",
+      "許可リストの値が固定されているか。"
+    ],
+    "mitigations": [
+      "識別子は固定の許可リストと完全一致で照合する。"
+    ],
+    "residualRisk": "許可リストの追加時に、外部入力を受け入れないようレビューが必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "traversal",
+    "case": "all-unknown",
+    "answers": {
+      "exposure": "unknown",
+      "inputToPath": "unknown",
+      "normalized": "unknown",
+      "allowlist": "unknown",
+      "leastPrivilege": "unknown",
+      "sensitiveFiles": "unknown",
+      "waf": "unknown"
+    },
+    "level": "investigate",
+    "title": "パスの解決方法と読み込み範囲を確認してください",
+    "reasons": [
+      "未確認の項目があります: 入力の利用、正規化と範囲確認、許可リスト、最小権限、機密ファイル。確認できるまで保守的に評価しています。",
+      "正規化と許可リストの有無で結論が変わります。"
+    ],
+    "assumptions": [
+      "公開範囲が不明なため、インターネット公開を想定した保守的な評価にしています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "パスを組み立てるコードを確認する。",
+      "読み込みプロセスの権限を確認する。"
+    ],
+    "mitigations": [
+      "確認後、範囲確認と許可リストを併用する。"
+    ],
+    "residualRisk": "未確認の間は、外を読める前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "traversal",
+    "case": "all-yes",
+    "answers": {
+      "exposure": "internet",
+      "inputToPath": "yes",
+      "normalized": "yes",
+      "allowlist": "yes",
+      "leastPrivilege": "yes",
+      "sensitiveFiles": "yes",
+      "waf": "yes"
+    },
+    "level": "review",
+    "title": "範囲確認と許可リストが揃っています。運用を確認してください",
+    "reasons": [
+      "解決後の範囲確認と、ファイル名の許可リストがあります。",
+      "許可リストの追加・変更時に、外部入力を受け入れない運用が必要です。",
+      "WAF の `../` 検知は、エンコードや重複した区切り文字で回避され得ます。根本対策の代わりにはなりません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "許可リストの更新手順とレビュー体制。",
+      "シンボリックリンクの扱い。"
+    ],
+    "mitigations": [
+      "現状の実装を維持し、追加時のレビューを徹底する。"
+    ],
+    "residualRisk": "許可リストの管理ミスや、別経路のパス組み立てで再発し得ます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "traversal",
+    "case": "all-no",
+    "answers": {
+      "exposure": "intranet",
+      "inputToPath": "no",
+      "normalized": "no",
+      "allowlist": "no",
+      "leastPrivilege": "no",
+      "sensitiveFiles": "no",
+      "waf": "no"
+    },
+    "level": "likely-na",
+    "title": "利用者の入力がファイルパスに使われていません",
+    "reasons": [
+      "ダウンロードや読み込みの対象が、固定のファイル名・ID から決まっています。"
+    ],
+    "assumptions": [
+      "社内網は安全な場所とみなさず、端末侵害・内部不正・持ち込み端末からの到達を想定しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "将来、ファイル名を入力から受け取る予定がないか。"
+    ],
+    "mitigations": [
+      "入力をパスに使う場合は、解決後の範囲確認を設計に入れる。"
+    ],
+    "residualRisk": "機能追加時に条件が変わります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "traversal",
+    "case": "no-inputToPath",
+    "answers": {
+      "exposure": "internet",
+      "inputToPath": "no",
+      "normalized": "yes",
+      "allowlist": "yes",
+      "leastPrivilege": "yes",
+      "sensitiveFiles": "yes",
+      "waf": "yes"
+    },
+    "level": "likely-na",
+    "title": "利用者の入力がファイルパスに使われていません",
+    "reasons": [
+      "ダウンロードや読み込みの対象が、固定のファイル名・ID から決まっています。",
+      "WAF の `../` 検知は、エンコードや重複した区切り文字で回避され得ます。根本対策の代わりにはなりません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "将来、ファイル名を入力から受け取る予定がないか。"
+    ],
+    "mitigations": [
+      "入力をパスに使う場合は、解決後の範囲確認を設計に入れる。"
+    ],
+    "residualRisk": "機能追加時に条件が変わります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "traversal",
+    "case": "unknown-inputToPath",
+    "answers": {
+      "exposure": "internet",
+      "inputToPath": "unknown",
+      "normalized": "yes",
+      "allowlist": "yes",
+      "leastPrivilege": "yes",
+      "sensitiveFiles": "yes",
+      "waf": "yes"
+    },
+    "level": "investigate",
+    "title": "パスの解決方法と読み込み範囲を確認してください",
+    "reasons": [
+      "未確認の項目があります: 入力の利用。確認できるまで保守的に評価しています。",
+      "正規化と許可リストの有無で結論が変わります。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "パスを組み立てるコードを確認する。",
+      "読み込みプロセスの権限を確認する。"
+    ],
+    "mitigations": [
+      "確認後、範囲確認と許可リストを併用する。"
+    ],
+    "residualRisk": "未確認の間は、外を読める前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "traversal",
+    "case": "no-normalized",
+    "answers": {
+      "exposure": "internet",
+      "inputToPath": "yes",
+      "normalized": "no",
+      "allowlist": "yes",
+      "leastPrivilege": "yes",
+      "sensitiveFiles": "yes",
+      "waf": "yes"
+    },
+    "level": "investigate",
+    "title": "回答の組み合わせを確認してください",
+    "reasons": [
+      "回答の組み合わせが、どの既知のパターンにも当てはまりませんでした。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "パスの組み立て箇所を確認する。"
+    ],
+    "mitigations": [
+      "範囲確認と許可リストを併用する。"
+    ],
+    "residualRisk": "判断できない間は、安全側で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "traversal",
+    "case": "unknown-normalized",
+    "answers": {
+      "exposure": "internet",
+      "inputToPath": "yes",
+      "normalized": "unknown",
+      "allowlist": "yes",
+      "leastPrivilege": "yes",
+      "sensitiveFiles": "yes",
+      "waf": "yes"
+    },
+    "level": "investigate",
+    "title": "パスの解決方法と読み込み範囲を確認してください",
+    "reasons": [
+      "未確認の項目があります: 正規化と範囲確認。確認できるまで保守的に評価しています。",
+      "正規化と許可リストの有無で結論が変わります。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "パスを組み立てるコードを確認する。",
+      "読み込みプロセスの権限を確認する。"
+    ],
+    "mitigations": [
+      "確認後、範囲確認と許可リストを併用する。"
+    ],
+    "residualRisk": "未確認の間は、外を読める前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "traversal",
+    "case": "no-allowlist",
+    "answers": {
+      "exposure": "internet",
+      "inputToPath": "yes",
+      "normalized": "yes",
+      "allowlist": "no",
+      "leastPrivilege": "yes",
+      "sensitiveFiles": "yes",
+      "waf": "yes"
+    },
+    "level": "recommended",
+    "title": "範囲確認はありますが、許可リストがありません",
+    "reasons": [
+      "正規化後に基準ディレクトリの内側であることを確認しています。",
+      "内側のファイルであれば、任意の名前を読めます（別利用者のファイルなど）。",
+      "WAF の `../` 検知は、エンコードや重複した区切り文字で回避され得ます。根本対策の代わりにはなりません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "基準ディレクトリ内に、利用者ごとのファイルが混在していないか。"
+    ],
+    "mitigations": [
+      "ファイル名（または ID）を許可リスト・所有者確認と組み合わせる。"
+    ],
+    "residualRisk": "範囲確認だけでは、内側のアクセス制御までは担保できません。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "traversal",
+    "case": "unknown-allowlist",
+    "answers": {
+      "exposure": "internet",
+      "inputToPath": "yes",
+      "normalized": "yes",
+      "allowlist": "unknown",
+      "leastPrivilege": "yes",
+      "sensitiveFiles": "yes",
+      "waf": "yes"
+    },
+    "level": "investigate",
+    "title": "パスの解決方法と読み込み範囲を確認してください",
+    "reasons": [
+      "未確認の項目があります: 許可リスト。確認できるまで保守的に評価しています。",
+      "正規化と許可リストの有無で結論が変わります。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "パスを組み立てるコードを確認する。",
+      "読み込みプロセスの権限を確認する。"
+    ],
+    "mitigations": [
+      "確認後、範囲確認と許可リストを併用する。"
+    ],
+    "residualRisk": "未確認の間は、外を読める前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "traversal",
+    "case": "no-leastPrivilege",
+    "answers": {
+      "exposure": "internet",
+      "inputToPath": "yes",
+      "normalized": "yes",
+      "allowlist": "yes",
+      "leastPrivilege": "no",
+      "sensitiveFiles": "yes",
+      "waf": "yes"
+    },
+    "level": "review",
+    "title": "範囲確認と許可リストが揃っています。運用を確認してください",
+    "reasons": [
+      "解決後の範囲確認と、ファイル名の許可リストがあります。",
+      "許可リストの追加・変更時に、外部入力を受け入れない運用が必要です。",
+      "WAF の `../` 検知は、エンコードや重複した区切り文字で回避され得ます。根本対策の代わりにはなりません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "許可リストの更新手順とレビュー体制。",
+      "シンボリックリンクの扱い。"
+    ],
+    "mitigations": [
+      "現状の実装を維持し、追加時のレビューを徹底する。"
+    ],
+    "residualRisk": "許可リストの管理ミスや、別経路のパス組み立てで再発し得ます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "traversal",
+    "case": "unknown-leastPrivilege",
+    "answers": {
+      "exposure": "internet",
+      "inputToPath": "yes",
+      "normalized": "yes",
+      "allowlist": "yes",
+      "leastPrivilege": "unknown",
+      "sensitiveFiles": "yes",
+      "waf": "yes"
+    },
+    "level": "review",
+    "title": "範囲確認と許可リストが揃っています。運用を確認してください",
+    "reasons": [
+      "解決後の範囲確認と、ファイル名の許可リストがあります。",
+      "許可リストの追加・変更時に、外部入力を受け入れない運用が必要です。",
+      "WAF の `../` 検知は、エンコードや重複した区切り文字で回避され得ます。根本対策の代わりにはなりません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "許可リストの更新手順とレビュー体制。",
+      "シンボリックリンクの扱い。"
+    ],
+    "mitigations": [
+      "現状の実装を維持し、追加時のレビューを徹底する。"
+    ],
+    "residualRisk": "許可リストの管理ミスや、別経路のパス組み立てで再発し得ます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "traversal",
+    "case": "no-sensitiveFiles",
+    "answers": {
+      "exposure": "internet",
+      "inputToPath": "yes",
+      "normalized": "yes",
+      "allowlist": "yes",
+      "leastPrivilege": "yes",
+      "sensitiveFiles": "no",
+      "waf": "yes"
+    },
+    "level": "review",
+    "title": "範囲確認と許可リストが揃っています。運用を確認してください",
+    "reasons": [
+      "解決後の範囲確認と、ファイル名の許可リストがあります。",
+      "許可リストの追加・変更時に、外部入力を受け入れない運用が必要です。",
+      "WAF の `../` 検知は、エンコードや重複した区切り文字で回避され得ます。根本対策の代わりにはなりません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "許可リストの更新手順とレビュー体制。",
+      "シンボリックリンクの扱い。"
+    ],
+    "mitigations": [
+      "現状の実装を維持し、追加時のレビューを徹底する。"
+    ],
+    "residualRisk": "許可リストの管理ミスや、別経路のパス組み立てで再発し得ます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "traversal",
+    "case": "unknown-sensitiveFiles",
+    "answers": {
+      "exposure": "internet",
+      "inputToPath": "yes",
+      "normalized": "yes",
+      "allowlist": "yes",
+      "leastPrivilege": "yes",
+      "sensitiveFiles": "unknown",
+      "waf": "yes"
+    },
+    "level": "review",
+    "title": "範囲確認と許可リストが揃っています。運用を確認してください",
+    "reasons": [
+      "解決後の範囲確認と、ファイル名の許可リストがあります。",
+      "許可リストの追加・変更時に、外部入力を受け入れない運用が必要です。",
+      "WAF の `../` 検知は、エンコードや重複した区切り文字で回避され得ます。根本対策の代わりにはなりません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "許可リストの更新手順とレビュー体制。",
+      "シンボリックリンクの扱い。"
+    ],
+    "mitigations": [
+      "現状の実装を維持し、追加時のレビューを徹底する。"
+    ],
+    "residualRisk": "許可リストの管理ミスや、別経路のパス組み立てで再発し得ます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "traversal",
+    "case": "no-waf",
+    "answers": {
+      "exposure": "internet",
+      "inputToPath": "yes",
+      "normalized": "yes",
+      "allowlist": "yes",
+      "leastPrivilege": "yes",
+      "sensitiveFiles": "yes",
+      "waf": "no"
+    },
+    "level": "review",
+    "title": "範囲確認と許可リストが揃っています。運用を確認してください",
+    "reasons": [
+      "解決後の範囲確認と、ファイル名の許可リストがあります。",
+      "許可リストの追加・変更時に、外部入力を受け入れない運用が必要です。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "許可リストの更新手順とレビュー体制。",
+      "シンボリックリンクの扱い。"
+    ],
+    "mitigations": [
+      "現状の実装を維持し、追加時のレビューを徹底する。"
+    ],
+    "residualRisk": "許可リストの管理ミスや、別経路のパス組み立てで再発し得ます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "traversal",
+    "case": "unknown-waf",
+    "answers": {
+      "exposure": "internet",
+      "inputToPath": "yes",
+      "normalized": "yes",
+      "allowlist": "yes",
+      "leastPrivilege": "yes",
+      "sensitiveFiles": "yes",
+      "waf": "unknown"
+    },
+    "level": "review",
+    "title": "範囲確認と許可リストが揃っています。運用を確認してください",
+    "reasons": [
+      "解決後の範囲確認と、ファイル名の許可リストがあります。",
+      "許可リストの追加・変更時に、外部入力を受け入れない運用が必要です。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "許可リストの更新手順とレビュー体制。",
+      "シンボリックリンクの扱い。"
+    ],
+    "mitigations": [
+      "現状の実装を維持し、追加時のレビューを徹底する。"
+    ],
+    "residualRisk": "許可リストの管理ミスや、別経路のパス組み立てで再発し得ます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "traversal",
+    "case": "exposure-internet",
+    "answers": {
+      "exposure": "internet",
+      "inputToPath": "yes",
+      "normalized": "yes",
+      "allowlist": "yes",
+      "leastPrivilege": "yes",
+      "sensitiveFiles": "yes",
+      "waf": "yes"
+    },
+    "level": "review",
+    "title": "範囲確認と許可リストが揃っています。運用を確認してください",
+    "reasons": [
+      "解決後の範囲確認と、ファイル名の許可リストがあります。",
+      "許可リストの追加・変更時に、外部入力を受け入れない運用が必要です。",
+      "WAF の `../` 検知は、エンコードや重複した区切り文字で回避され得ます。根本対策の代わりにはなりません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "許可リストの更新手順とレビュー体制。",
+      "シンボリックリンクの扱い。"
+    ],
+    "mitigations": [
+      "現状の実装を維持し、追加時のレビューを徹底する。"
+    ],
+    "residualRisk": "許可リストの管理ミスや、別経路のパス組み立てで再発し得ます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "traversal",
+    "case": "exposure-intranet",
+    "answers": {
+      "exposure": "intranet",
+      "inputToPath": "yes",
+      "normalized": "yes",
+      "allowlist": "yes",
+      "leastPrivilege": "yes",
+      "sensitiveFiles": "yes",
+      "waf": "yes"
+    },
+    "level": "review",
+    "title": "範囲確認と許可リストが揃っています。運用を確認してください",
+    "reasons": [
+      "解決後の範囲確認と、ファイル名の許可リストがあります。",
+      "許可リストの追加・変更時に、外部入力を受け入れない運用が必要です。",
+      "WAF の `../` 検知は、エンコードや重複した区切り文字で回避され得ます。根本対策の代わりにはなりません。"
+    ],
+    "assumptions": [
+      "社内網は安全な場所とみなさず、端末侵害・内部不正・持ち込み端末からの到達を想定しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "許可リストの更新手順とレビュー体制。",
+      "シンボリックリンクの扱い。"
+    ],
+    "mitigations": [
+      "現状の実装を維持し、追加時のレビューを徹底する。"
+    ],
+    "residualRisk": "許可リストの管理ミスや、別経路のパス組み立てで再発し得ます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "traversal",
+    "case": "exposure-local",
+    "answers": {
+      "exposure": "local",
+      "inputToPath": "yes",
+      "normalized": "yes",
+      "allowlist": "yes",
+      "leastPrivilege": "yes",
+      "sensitiveFiles": "yes",
+      "waf": "yes"
+    },
+    "level": "review",
+    "title": "範囲確認と許可リストが揃っています。運用を確認してください",
+    "reasons": [
+      "解決後の範囲確認と、ファイル名の許可リストがあります。",
+      "許可リストの追加・変更時に、外部入力を受け入れない運用が必要です。",
+      "WAF の `../` 検知は、エンコードや重複した区切り文字で回避され得ます。根本対策の代わりにはなりません。"
+    ],
+    "assumptions": [
+      "ローカル環境でも、同一端末の他プロセスや開発用ツールから到達し得る前提で評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "許可リストの更新手順とレビュー体制。",
+      "シンボリックリンクの扱い。"
+    ],
+    "mitigations": [
+      "現状の実装を維持し、追加時のレビューを徹底する。"
+    ],
+    "residualRisk": "許可リストの管理ミスや、別経路のパス組み立てで再発し得ます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "traversal",
+    "case": "exposure-unknown",
+    "answers": {
+      "exposure": "unknown",
+      "inputToPath": "yes",
+      "normalized": "yes",
+      "allowlist": "yes",
+      "leastPrivilege": "yes",
+      "sensitiveFiles": "yes",
+      "waf": "yes"
+    },
+    "level": "review",
+    "title": "範囲確認と許可リストが揃っています。運用を確認してください",
+    "reasons": [
+      "解決後の範囲確認と、ファイル名の許可リストがあります。",
+      "許可リストの追加・変更時に、外部入力を受け入れない運用が必要です。",
+      "WAF の `../` 検知は、エンコードや重複した区切り文字で回避され得ます。根本対策の代わりにはなりません。"
+    ],
+    "assumptions": [
+      "公開範囲が不明なため、インターネット公開を想定した保守的な評価にしています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "許可リストの更新手順とレビュー体制。",
+      "シンボリックリンクの扱い。"
+    ],
+    "mitigations": [
+      "現状の実装を維持し、追加時のレビューを徹底する。"
+    ],
+    "residualRisk": "許可リストの管理ミスや、別経路のパス組み立てで再発し得ます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "command",
+    "case": "all-unknown",
+    "answers": {
+      "exposure": "unknown",
+      "inputToShell": "unknown",
+      "argv": "unknown",
+      "allowlist": "unknown",
+      "leastPrivilege": "unknown",
+      "waf": "unknown"
+    },
+    "level": "investigate",
+    "title": "コマンドの実行方法を確認してください",
+    "reasons": [
+      "未確認の項目があります: シェル経由、引数配列、許可リスト、最小権限。確認できるまで保守的に評価しています。",
+      "シェル経由か引数配列かで結論が変わります。"
+    ],
+    "assumptions": [
+      "公開範囲が不明なため、インターネット公開を想定した保守的な評価にしています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "コマンドを組み立てるコードを確認する。",
+      "実行プロセスの権限を確認する。"
+    ],
+    "mitigations": [
+      "確認後、引数配列と許可リストを基本とする。"
+    ],
+    "residualRisk": "未確認の間は、注入が成立する前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "command",
+    "case": "all-yes",
+    "answers": {
+      "exposure": "internet",
+      "inputToShell": "yes",
+      "argv": "yes",
+      "allowlist": "yes",
+      "leastPrivilege": "yes",
+      "waf": "yes"
+    },
+    "level": "recommended",
+    "title": "シェル経由の実行指定と、引数配列の回答が混在しています",
+    "reasons": [
+      "「シェルを介する」と「引数配列で渡す」が同時に「はい」になっています。",
+      "実行箇所ごとに方式が異なる可能性があり、シェル経由の箇所は注入が成立します。",
+      "WAF の区切り文字検知は、引用やエンコードの工夫で回避され得ます。根本対策の代わりにはなりません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "実行箇所ごとに、`exec` か `execFile` かを確認する。"
+    ],
+    "mitigations": [
+      "シェル経由の実行を引数配列へ置き換える。"
+    ],
+    "residualRisk": "置き換え漏れの箇所が残ると、同じ問題が続きます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "command",
+    "case": "all-no",
+    "answers": {
+      "exposure": "intranet",
+      "inputToShell": "no",
+      "argv": "no",
+      "allowlist": "no",
+      "leastPrivilege": "no",
+      "waf": "no"
+    },
+    "level": "likely-na",
+    "title": "入力がシェルの構文として解釈されていません",
+    "reasons": [
+      "コマンドはシェルを介さず実行されているか、入力がコマンドの引数になっていません。"
+    ],
+    "assumptions": [
+      "社内網は安全な場所とみなさず、端末侵害・内部不正・持ち込み端末からの到達を想定しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "将来、外部コマンドを追加する予定がないか。"
+    ],
+    "mitigations": [
+      "コマンド実行が必要な場合は、引数配列と許可リストを使う。"
+    ],
+    "residualRisk": "実行するプログラム自体の脆弱性は残ります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "command",
+    "case": "no-inputToShell",
+    "answers": {
+      "exposure": "internet",
+      "inputToShell": "no",
+      "argv": "yes",
+      "allowlist": "yes",
+      "leastPrivilege": "yes",
+      "waf": "yes"
+    },
+    "level": "likely-na",
+    "title": "入力がシェルの構文として解釈されていません",
+    "reasons": [
+      "コマンドはシェルを介さず実行されているか、入力がコマンドの引数になっていません。",
+      "WAF の区切り文字検知は、引用やエンコードの工夫で回避され得ます。根本対策の代わりにはなりません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "将来、外部コマンドを追加する予定がないか。"
+    ],
+    "mitigations": [
+      "コマンド実行が必要な場合は、引数配列と許可リストを使う。"
+    ],
+    "residualRisk": "実行するプログラム自体の脆弱性は残ります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "command",
+    "case": "unknown-inputToShell",
+    "answers": {
+      "exposure": "internet",
+      "inputToShell": "unknown",
+      "argv": "yes",
+      "allowlist": "yes",
+      "leastPrivilege": "yes",
+      "waf": "yes"
+    },
+    "level": "investigate",
+    "title": "コマンドの実行方法を確認してください",
+    "reasons": [
+      "未確認の項目があります: シェル経由。確認できるまで保守的に評価しています。",
+      "シェル経由か引数配列かで結論が変わります。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "コマンドを組み立てるコードを確認する。",
+      "実行プロセスの権限を確認する。"
+    ],
+    "mitigations": [
+      "確認後、引数配列と許可リストを基本とする。"
+    ],
+    "residualRisk": "未確認の間は、注入が成立する前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "command",
+    "case": "no-argv",
+    "answers": {
+      "exposure": "internet",
+      "inputToShell": "yes",
+      "argv": "no",
+      "allowlist": "yes",
+      "leastPrivilege": "yes",
+      "waf": "yes"
+    },
+    "level": "recommended",
+    "title": "許可リストはありますが、シェル経由の実行が残っています",
+    "reasons": [
+      "入力の形式は許可リストで確認していますが、シェルを介する実行です。",
+      "許可リストの検証をすり抜ける入力や、実行するプログラム側の解釈で注入が成立し得ます。",
+      "WAF の区切り文字検知は、引用やエンコードの工夫で回避され得ます。根本対策の代わりにはなりません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "引数配列へ置き換えられるか。",
+      "許可リストの検証が実行の直前か。"
+    ],
+    "mitigations": [
+      "シェルを介さない実行に変更し、許可リストと併用する。"
+    ],
+    "residualRisk": "シェル経由である限り、入力の解釈に依存するリスクが残ります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "command",
+    "case": "unknown-argv",
+    "answers": {
+      "exposure": "internet",
+      "inputToShell": "yes",
+      "argv": "unknown",
+      "allowlist": "yes",
+      "leastPrivilege": "yes",
+      "waf": "yes"
+    },
+    "level": "investigate",
+    "title": "コマンドの実行方法を確認してください",
+    "reasons": [
+      "未確認の項目があります: 引数配列。確認できるまで保守的に評価しています。",
+      "シェル経由か引数配列かで結論が変わります。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "コマンドを組み立てるコードを確認する。",
+      "実行プロセスの権限を確認する。"
+    ],
+    "mitigations": [
+      "確認後、引数配列と許可リストを基本とする。"
+    ],
+    "residualRisk": "未確認の間は、注入が成立する前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "command",
+    "case": "no-allowlist",
+    "answers": {
+      "exposure": "internet",
+      "inputToShell": "yes",
+      "argv": "yes",
+      "allowlist": "no",
+      "leastPrivilege": "yes",
+      "waf": "yes"
+    },
+    "level": "recommended",
+    "title": "シェル経由の実行指定と、引数配列の回答が混在しています",
+    "reasons": [
+      "「シェルを介する」と「引数配列で渡す」が同時に「はい」になっています。",
+      "実行箇所ごとに方式が異なる可能性があり、シェル経由の箇所は注入が成立します。",
+      "WAF の区切り文字検知は、引用やエンコードの工夫で回避され得ます。根本対策の代わりにはなりません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "実行箇所ごとに、`exec` か `execFile` かを確認する。"
+    ],
+    "mitigations": [
+      "シェル経由の実行を引数配列へ置き換える。"
+    ],
+    "residualRisk": "置き換え漏れの箇所が残ると、同じ問題が続きます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "command",
+    "case": "unknown-allowlist",
+    "answers": {
+      "exposure": "internet",
+      "inputToShell": "yes",
+      "argv": "yes",
+      "allowlist": "unknown",
+      "leastPrivilege": "yes",
+      "waf": "yes"
+    },
+    "level": "recommended",
+    "title": "シェル経由の実行指定と、引数配列の回答が混在しています",
+    "reasons": [
+      "「シェルを介する」と「引数配列で渡す」が同時に「はい」になっています。",
+      "実行箇所ごとに方式が異なる可能性があり、シェル経由の箇所は注入が成立します。",
+      "WAF の区切り文字検知は、引用やエンコードの工夫で回避され得ます。根本対策の代わりにはなりません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "実行箇所ごとに、`exec` か `execFile` かを確認する。"
+    ],
+    "mitigations": [
+      "シェル経由の実行を引数配列へ置き換える。"
+    ],
+    "residualRisk": "置き換え漏れの箇所が残ると、同じ問題が続きます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "command",
+    "case": "no-leastPrivilege",
+    "answers": {
+      "exposure": "internet",
+      "inputToShell": "yes",
+      "argv": "yes",
+      "allowlist": "yes",
+      "leastPrivilege": "no",
+      "waf": "yes"
+    },
+    "level": "recommended",
+    "title": "シェル経由の実行指定と、引数配列の回答が混在しています",
+    "reasons": [
+      "「シェルを介する」と「引数配列で渡す」が同時に「はい」になっています。",
+      "実行箇所ごとに方式が異なる可能性があり、シェル経由の箇所は注入が成立します。",
+      "WAF の区切り文字検知は、引用やエンコードの工夫で回避され得ます。根本対策の代わりにはなりません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "実行箇所ごとに、`exec` か `execFile` かを確認する。"
+    ],
+    "mitigations": [
+      "シェル経由の実行を引数配列へ置き換える。"
+    ],
+    "residualRisk": "置き換え漏れの箇所が残ると、同じ問題が続きます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "command",
+    "case": "unknown-leastPrivilege",
+    "answers": {
+      "exposure": "internet",
+      "inputToShell": "yes",
+      "argv": "yes",
+      "allowlist": "yes",
+      "leastPrivilege": "unknown",
+      "waf": "yes"
+    },
+    "level": "recommended",
+    "title": "シェル経由の実行指定と、引数配列の回答が混在しています",
+    "reasons": [
+      "「シェルを介する」と「引数配列で渡す」が同時に「はい」になっています。",
+      "実行箇所ごとに方式が異なる可能性があり、シェル経由の箇所は注入が成立します。",
+      "WAF の区切り文字検知は、引用やエンコードの工夫で回避され得ます。根本対策の代わりにはなりません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "実行箇所ごとに、`exec` か `execFile` かを確認する。"
+    ],
+    "mitigations": [
+      "シェル経由の実行を引数配列へ置き換える。"
+    ],
+    "residualRisk": "置き換え漏れの箇所が残ると、同じ問題が続きます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "command",
+    "case": "no-waf",
+    "answers": {
+      "exposure": "internet",
+      "inputToShell": "yes",
+      "argv": "yes",
+      "allowlist": "yes",
+      "leastPrivilege": "yes",
+      "waf": "no"
+    },
+    "level": "recommended",
+    "title": "シェル経由の実行指定と、引数配列の回答が混在しています",
+    "reasons": [
+      "「シェルを介する」と「引数配列で渡す」が同時に「はい」になっています。",
+      "実行箇所ごとに方式が異なる可能性があり、シェル経由の箇所は注入が成立します。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "実行箇所ごとに、`exec` か `execFile` かを確認する。"
+    ],
+    "mitigations": [
+      "シェル経由の実行を引数配列へ置き換える。"
+    ],
+    "residualRisk": "置き換え漏れの箇所が残ると、同じ問題が続きます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "command",
+    "case": "unknown-waf",
+    "answers": {
+      "exposure": "internet",
+      "inputToShell": "yes",
+      "argv": "yes",
+      "allowlist": "yes",
+      "leastPrivilege": "yes",
+      "waf": "unknown"
+    },
+    "level": "recommended",
+    "title": "シェル経由の実行指定と、引数配列の回答が混在しています",
+    "reasons": [
+      "「シェルを介する」と「引数配列で渡す」が同時に「はい」になっています。",
+      "実行箇所ごとに方式が異なる可能性があり、シェル経由の箇所は注入が成立します。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "実行箇所ごとに、`exec` か `execFile` かを確認する。"
+    ],
+    "mitigations": [
+      "シェル経由の実行を引数配列へ置き換える。"
+    ],
+    "residualRisk": "置き換え漏れの箇所が残ると、同じ問題が続きます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "command",
+    "case": "exposure-internet",
+    "answers": {
+      "exposure": "internet",
+      "inputToShell": "yes",
+      "argv": "yes",
+      "allowlist": "yes",
+      "leastPrivilege": "yes",
+      "waf": "yes"
+    },
+    "level": "recommended",
+    "title": "シェル経由の実行指定と、引数配列の回答が混在しています",
+    "reasons": [
+      "「シェルを介する」と「引数配列で渡す」が同時に「はい」になっています。",
+      "実行箇所ごとに方式が異なる可能性があり、シェル経由の箇所は注入が成立します。",
+      "WAF の区切り文字検知は、引用やエンコードの工夫で回避され得ます。根本対策の代わりにはなりません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "実行箇所ごとに、`exec` か `execFile` かを確認する。"
+    ],
+    "mitigations": [
+      "シェル経由の実行を引数配列へ置き換える。"
+    ],
+    "residualRisk": "置き換え漏れの箇所が残ると、同じ問題が続きます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "command",
+    "case": "exposure-intranet",
+    "answers": {
+      "exposure": "intranet",
+      "inputToShell": "yes",
+      "argv": "yes",
+      "allowlist": "yes",
+      "leastPrivilege": "yes",
+      "waf": "yes"
+    },
+    "level": "recommended",
+    "title": "シェル経由の実行指定と、引数配列の回答が混在しています",
+    "reasons": [
+      "「シェルを介する」と「引数配列で渡す」が同時に「はい」になっています。",
+      "実行箇所ごとに方式が異なる可能性があり、シェル経由の箇所は注入が成立します。",
+      "WAF の区切り文字検知は、引用やエンコードの工夫で回避され得ます。根本対策の代わりにはなりません。"
+    ],
+    "assumptions": [
+      "社内網は安全な場所とみなさず、端末侵害・内部不正・持ち込み端末からの到達を想定しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "実行箇所ごとに、`exec` か `execFile` かを確認する。"
+    ],
+    "mitigations": [
+      "シェル経由の実行を引数配列へ置き換える。"
+    ],
+    "residualRisk": "置き換え漏れの箇所が残ると、同じ問題が続きます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "command",
+    "case": "exposure-local",
+    "answers": {
+      "exposure": "local",
+      "inputToShell": "yes",
+      "argv": "yes",
+      "allowlist": "yes",
+      "leastPrivilege": "yes",
+      "waf": "yes"
+    },
+    "level": "recommended",
+    "title": "シェル経由の実行指定と、引数配列の回答が混在しています",
+    "reasons": [
+      "「シェルを介する」と「引数配列で渡す」が同時に「はい」になっています。",
+      "実行箇所ごとに方式が異なる可能性があり、シェル経由の箇所は注入が成立します。",
+      "WAF の区切り文字検知は、引用やエンコードの工夫で回避され得ます。根本対策の代わりにはなりません。"
+    ],
+    "assumptions": [
+      "ローカル環境でも、同一端末の他プロセスや開発用ツールから到達し得る前提で評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "実行箇所ごとに、`exec` か `execFile` かを確認する。"
+    ],
+    "mitigations": [
+      "シェル経由の実行を引数配列へ置き換える。"
+    ],
+    "residualRisk": "置き換え漏れの箇所が残ると、同じ問題が続きます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "command",
+    "case": "exposure-unknown",
+    "answers": {
+      "exposure": "unknown",
+      "inputToShell": "yes",
+      "argv": "yes",
+      "allowlist": "yes",
+      "leastPrivilege": "yes",
+      "waf": "yes"
+    },
+    "level": "recommended",
+    "title": "シェル経由の実行指定と、引数配列の回答が混在しています",
+    "reasons": [
+      "「シェルを介する」と「引数配列で渡す」が同時に「はい」になっています。",
+      "実行箇所ごとに方式が異なる可能性があり、シェル経由の箇所は注入が成立します。",
+      "WAF の区切り文字検知は、引用やエンコードの工夫で回避され得ます。根本対策の代わりにはなりません。"
+    ],
+    "assumptions": [
+      "公開範囲が不明なため、インターネット公開を想定した保守的な評価にしています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "実行箇所ごとに、`exec` か `execFile` かを確認する。"
+    ],
+    "mitigations": [
+      "シェル経由の実行を引数配列へ置き換える。"
+    ],
+    "residualRisk": "置き換え漏れの箇所が残ると、同じ問題が続きます。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "error-leak",
+    "case": "all-unknown",
+    "answers": {
+      "exposure": "unknown",
+      "verboseDetailed": "unknown",
+      "debugMode": "unknown",
+      "sqlOrPath": "unknown",
+      "correlation": "unknown",
+      "existenceOracle": "unknown"
+    },
+    "level": "investigate",
+    "title": "エラー応答の中身を確認してください",
+    "reasons": [
+      "未確認の項目があります: 詳細エラー、デバッグモード、SQL・パス、相関 ID、存在の推測。確認できるまで保守的に評価しています。",
+      "詳細の有無で影響が変わります。"
+    ],
+    "assumptions": [
+      "公開範囲が不明なため、インターネット公開を想定した保守的な評価にしています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "本番のエラー応答を、実際にエラーを起こして確認する。"
+    ],
+    "mitigations": [
+      "確認後、汎用メッセージと内部ログに分ける。"
+    ],
+    "residualRisk": "未確認の間は、内部情報が漏れている前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "error-leak",
+    "case": "all-yes",
+    "answers": {
+      "exposure": "internet",
+      "verboseDetailed": "yes",
+      "debugMode": "yes",
+      "sqlOrPath": "yes",
+      "correlation": "yes",
+      "existenceOracle": "yes"
+    },
+    "level": "fix-now",
+    "title": "本番でデバッグモードが有効になっています",
+    "reasons": [
+      "デバッグモードは、設定値・スタックトレース・環境変数まで表示することがあります。",
+      "エラーを起こすだけで、内部構成をまとめて取得されます。",
+      "SQL や内部パスも含まれています。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "本番の環境変数とフレームワーク設定を確認する。",
+      "エラー画面に認証情報が出ていないか。"
+    ],
+    "mitigations": [
+      "本番ではデバッグモードを無効にし、汎用のエラー応答にする。"
+    ],
+    "residualRisk": "無効化後も、過去のログに機密情報が残っていないか確認が必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "error-leak",
+    "case": "all-no",
+    "answers": {
+      "exposure": "intranet",
+      "verboseDetailed": "no",
+      "debugMode": "no",
+      "sqlOrPath": "no",
+      "correlation": "no",
+      "existenceOracle": "no"
+    },
+    "level": "review",
+    "title": "詳細は返していません。存在の推測経路を確認してください",
+    "reasons": [
+      "スタックトレースや SQL エラーは、応答に含まれていません。",
+      "エラーの有無・文言の差から、存在を推測できる経路が残っていないか確認が必要です。"
+    ],
+    "assumptions": [
+      "社内網は安全な場所とみなさず、端末侵害・内部不正・持ち込み端末からの到達を想定しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "認証・検索・ダウンロードのエラー文言。",
+      "404 と 403 の使い分け。"
+    ],
+    "mitigations": [
+      "存在を漏らさない範囲で、利用者に必要な情報だけを返す。"
+    ],
+    "residualRisk": "新しい機能のエラー処理で、詳細が混ざる可能性があります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "error-leak",
+    "case": "no-verboseDetailed",
+    "answers": {
+      "exposure": "internet",
+      "verboseDetailed": "no",
+      "debugMode": "yes",
+      "sqlOrPath": "yes",
+      "correlation": "yes",
+      "existenceOracle": "yes"
+    },
+    "level": "fix-now",
+    "title": "本番でデバッグモードが有効になっています",
+    "reasons": [
+      "デバッグモードは、設定値・スタックトレース・環境変数まで表示することがあります。",
+      "エラーを起こすだけで、内部構成をまとめて取得されます。",
+      "SQL や内部パスも含まれています。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "本番の環境変数とフレームワーク設定を確認する。",
+      "エラー画面に認証情報が出ていないか。"
+    ],
+    "mitigations": [
+      "本番ではデバッグモードを無効にし、汎用のエラー応答にする。"
+    ],
+    "residualRisk": "無効化後も、過去のログに機密情報が残っていないか確認が必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "error-leak",
+    "case": "unknown-verboseDetailed",
+    "answers": {
+      "exposure": "internet",
+      "verboseDetailed": "unknown",
+      "debugMode": "yes",
+      "sqlOrPath": "yes",
+      "correlation": "yes",
+      "existenceOracle": "yes"
+    },
+    "level": "fix-now",
+    "title": "本番でデバッグモードが有効になっています",
+    "reasons": [
+      "デバッグモードは、設定値・スタックトレース・環境変数まで表示することがあります。",
+      "エラーを起こすだけで、内部構成をまとめて取得されます。",
+      "SQL や内部パスも含まれています。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "本番の環境変数とフレームワーク設定を確認する。",
+      "エラー画面に認証情報が出ていないか。"
+    ],
+    "mitigations": [
+      "本番ではデバッグモードを無効にし、汎用のエラー応答にする。"
+    ],
+    "residualRisk": "無効化後も、過去のログに機密情報が残っていないか確認が必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "error-leak",
+    "case": "no-debugMode",
+    "answers": {
+      "exposure": "internet",
+      "verboseDetailed": "yes",
+      "debugMode": "no",
+      "sqlOrPath": "yes",
+      "correlation": "yes",
+      "existenceOracle": "yes"
+    },
+    "level": "recommended",
+    "title": "エラー応答から内部構成を読み取れます",
+    "reasons": [
+      "スタックトレースや SQL エラーが、利用者向けの応答に含まれています。",
+      "内部ホスト名・テーブル名・ソースパスが、次の攻撃の手がかりになります。",
+      "相関 ID の仕組みはありますが、詳細を返す設定が残っています。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "エラー応答に含まれる情報を、実際の画面で確認する。",
+      "ログ側のマスキング状況。"
+    ],
+    "mitigations": [
+      "利用者向けは汎用メッセージ + 相関 ID にし、詳細は内部ログだけに残す。"
+    ],
+    "residualRisk": "応答時間やステータスコードの差から、推測できる経路は残ります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "error-leak",
+    "case": "unknown-debugMode",
+    "answers": {
+      "exposure": "internet",
+      "verboseDetailed": "yes",
+      "debugMode": "unknown",
+      "sqlOrPath": "yes",
+      "correlation": "yes",
+      "existenceOracle": "yes"
+    },
+    "level": "recommended",
+    "title": "エラー応答から内部構成を読み取れます",
+    "reasons": [
+      "スタックトレースや SQL エラーが、利用者向けの応答に含まれています。",
+      "内部ホスト名・テーブル名・ソースパスが、次の攻撃の手がかりになります。",
+      "相関 ID の仕組みはありますが、詳細を返す設定が残っています。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "エラー応答に含まれる情報を、実際の画面で確認する。",
+      "ログ側のマスキング状況。"
+    ],
+    "mitigations": [
+      "利用者向けは汎用メッセージ + 相関 ID にし、詳細は内部ログだけに残す。"
+    ],
+    "residualRisk": "応答時間やステータスコードの差から、推測できる経路は残ります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "error-leak",
+    "case": "no-sqlOrPath",
+    "answers": {
+      "exposure": "internet",
+      "verboseDetailed": "yes",
+      "debugMode": "yes",
+      "sqlOrPath": "no",
+      "correlation": "yes",
+      "existenceOracle": "yes"
+    },
+    "level": "fix-now",
+    "title": "本番でデバッグモードが有効になっています",
+    "reasons": [
+      "デバッグモードは、設定値・スタックトレース・環境変数まで表示することがあります。",
+      "エラーを起こすだけで、内部構成をまとめて取得されます。",
+      "表示内容はフレームワークの設定に依存します。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "本番の環境変数とフレームワーク設定を確認する。",
+      "エラー画面に認証情報が出ていないか。"
+    ],
+    "mitigations": [
+      "本番ではデバッグモードを無効にし、汎用のエラー応答にする。"
+    ],
+    "residualRisk": "無効化後も、過去のログに機密情報が残っていないか確認が必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "error-leak",
+    "case": "unknown-sqlOrPath",
+    "answers": {
+      "exposure": "internet",
+      "verboseDetailed": "yes",
+      "debugMode": "yes",
+      "sqlOrPath": "unknown",
+      "correlation": "yes",
+      "existenceOracle": "yes"
+    },
+    "level": "fix-now",
+    "title": "本番でデバッグモードが有効になっています",
+    "reasons": [
+      "デバッグモードは、設定値・スタックトレース・環境変数まで表示することがあります。",
+      "エラーを起こすだけで、内部構成をまとめて取得されます。",
+      "表示内容はフレームワークの設定に依存します。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "本番の環境変数とフレームワーク設定を確認する。",
+      "エラー画面に認証情報が出ていないか。"
+    ],
+    "mitigations": [
+      "本番ではデバッグモードを無効にし、汎用のエラー応答にする。"
+    ],
+    "residualRisk": "無効化後も、過去のログに機密情報が残っていないか確認が必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "error-leak",
+    "case": "no-correlation",
+    "answers": {
+      "exposure": "internet",
+      "verboseDetailed": "yes",
+      "debugMode": "yes",
+      "sqlOrPath": "yes",
+      "correlation": "no",
+      "existenceOracle": "yes"
+    },
+    "level": "fix-now",
+    "title": "本番でデバッグモードが有効になっています",
+    "reasons": [
+      "デバッグモードは、設定値・スタックトレース・環境変数まで表示することがあります。",
+      "エラーを起こすだけで、内部構成をまとめて取得されます。",
+      "SQL や内部パスも含まれています。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "本番の環境変数とフレームワーク設定を確認する。",
+      "エラー画面に認証情報が出ていないか。"
+    ],
+    "mitigations": [
+      "本番ではデバッグモードを無効にし、汎用のエラー応答にする。"
+    ],
+    "residualRisk": "無効化後も、過去のログに機密情報が残っていないか確認が必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "error-leak",
+    "case": "unknown-correlation",
+    "answers": {
+      "exposure": "internet",
+      "verboseDetailed": "yes",
+      "debugMode": "yes",
+      "sqlOrPath": "yes",
+      "correlation": "unknown",
+      "existenceOracle": "yes"
+    },
+    "level": "fix-now",
+    "title": "本番でデバッグモードが有効になっています",
+    "reasons": [
+      "デバッグモードは、設定値・スタックトレース・環境変数まで表示することがあります。",
+      "エラーを起こすだけで、内部構成をまとめて取得されます。",
+      "SQL や内部パスも含まれています。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "本番の環境変数とフレームワーク設定を確認する。",
+      "エラー画面に認証情報が出ていないか。"
+    ],
+    "mitigations": [
+      "本番ではデバッグモードを無効にし、汎用のエラー応答にする。"
+    ],
+    "residualRisk": "無効化後も、過去のログに機密情報が残っていないか確認が必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "error-leak",
+    "case": "no-existenceOracle",
+    "answers": {
+      "exposure": "internet",
+      "verboseDetailed": "yes",
+      "debugMode": "yes",
+      "sqlOrPath": "yes",
+      "correlation": "yes",
+      "existenceOracle": "no"
+    },
+    "level": "fix-now",
+    "title": "本番でデバッグモードが有効になっています",
+    "reasons": [
+      "デバッグモードは、設定値・スタックトレース・環境変数まで表示することがあります。",
+      "エラーを起こすだけで、内部構成をまとめて取得されます。",
+      "SQL や内部パスも含まれています。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "本番の環境変数とフレームワーク設定を確認する。",
+      "エラー画面に認証情報が出ていないか。"
+    ],
+    "mitigations": [
+      "本番ではデバッグモードを無効にし、汎用のエラー応答にする。"
+    ],
+    "residualRisk": "無効化後も、過去のログに機密情報が残っていないか確認が必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "error-leak",
+    "case": "unknown-existenceOracle",
+    "answers": {
+      "exposure": "internet",
+      "verboseDetailed": "yes",
+      "debugMode": "yes",
+      "sqlOrPath": "yes",
+      "correlation": "yes",
+      "existenceOracle": "unknown"
+    },
+    "level": "fix-now",
+    "title": "本番でデバッグモードが有効になっています",
+    "reasons": [
+      "デバッグモードは、設定値・スタックトレース・環境変数まで表示することがあります。",
+      "エラーを起こすだけで、内部構成をまとめて取得されます。",
+      "SQL や内部パスも含まれています。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "本番の環境変数とフレームワーク設定を確認する。",
+      "エラー画面に認証情報が出ていないか。"
+    ],
+    "mitigations": [
+      "本番ではデバッグモードを無効にし、汎用のエラー応答にする。"
+    ],
+    "residualRisk": "無効化後も、過去のログに機密情報が残っていないか確認が必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "error-leak",
+    "case": "exposure-internet",
+    "answers": {
+      "exposure": "internet",
+      "verboseDetailed": "yes",
+      "debugMode": "yes",
+      "sqlOrPath": "yes",
+      "correlation": "yes",
+      "existenceOracle": "yes"
+    },
+    "level": "fix-now",
+    "title": "本番でデバッグモードが有効になっています",
+    "reasons": [
+      "デバッグモードは、設定値・スタックトレース・環境変数まで表示することがあります。",
+      "エラーを起こすだけで、内部構成をまとめて取得されます。",
+      "SQL や内部パスも含まれています。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "本番の環境変数とフレームワーク設定を確認する。",
+      "エラー画面に認証情報が出ていないか。"
+    ],
+    "mitigations": [
+      "本番ではデバッグモードを無効にし、汎用のエラー応答にする。"
+    ],
+    "residualRisk": "無効化後も、過去のログに機密情報が残っていないか確認が必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "error-leak",
+    "case": "exposure-intranet",
+    "answers": {
+      "exposure": "intranet",
+      "verboseDetailed": "yes",
+      "debugMode": "yes",
+      "sqlOrPath": "yes",
+      "correlation": "yes",
+      "existenceOracle": "yes"
+    },
+    "level": "fix-now",
+    "title": "本番でデバッグモードが有効になっています",
+    "reasons": [
+      "デバッグモードは、設定値・スタックトレース・環境変数まで表示することがあります。",
+      "エラーを起こすだけで、内部構成をまとめて取得されます。",
+      "SQL や内部パスも含まれています。"
+    ],
+    "assumptions": [
+      "社内網は安全な場所とみなさず、端末侵害・内部不正・持ち込み端末からの到達を想定しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "本番の環境変数とフレームワーク設定を確認する。",
+      "エラー画面に認証情報が出ていないか。"
+    ],
+    "mitigations": [
+      "本番ではデバッグモードを無効にし、汎用のエラー応答にする。"
+    ],
+    "residualRisk": "無効化後も、過去のログに機密情報が残っていないか確認が必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "error-leak",
+    "case": "exposure-local",
+    "answers": {
+      "exposure": "local",
+      "verboseDetailed": "yes",
+      "debugMode": "yes",
+      "sqlOrPath": "yes",
+      "correlation": "yes",
+      "existenceOracle": "yes"
+    },
+    "level": "fix-now",
+    "title": "本番でデバッグモードが有効になっています",
+    "reasons": [
+      "デバッグモードは、設定値・スタックトレース・環境変数まで表示することがあります。",
+      "エラーを起こすだけで、内部構成をまとめて取得されます。",
+      "SQL や内部パスも含まれています。"
+    ],
+    "assumptions": [
+      "ローカル環境でも、同一端末の他プロセスや開発用ツールから到達し得る前提で評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "本番の環境変数とフレームワーク設定を確認する。",
+      "エラー画面に認証情報が出ていないか。"
+    ],
+    "mitigations": [
+      "本番ではデバッグモードを無効にし、汎用のエラー応答にする。"
+    ],
+    "residualRisk": "無効化後も、過去のログに機密情報が残っていないか確認が必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "error-leak",
+    "case": "exposure-unknown",
+    "answers": {
+      "exposure": "unknown",
+      "verboseDetailed": "yes",
+      "debugMode": "yes",
+      "sqlOrPath": "yes",
+      "correlation": "yes",
+      "existenceOracle": "yes"
+    },
+    "level": "fix-now",
+    "title": "本番でデバッグモードが有効になっています",
+    "reasons": [
+      "デバッグモードは、設定値・スタックトレース・環境変数まで表示することがあります。",
+      "エラーを起こすだけで、内部構成をまとめて取得されます。",
+      "SQL や内部パスも含まれています。"
+    ],
+    "assumptions": [
+      "公開範囲が不明なため、インターネット公開を想定した保守的な評価にしています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "本番の環境変数とフレームワーク設定を確認する。",
+      "エラー画面に認証情報が出ていないか。"
+    ],
+    "mitigations": [
+      "本番ではデバッグモードを無効にし、汎用のエラー応答にする。"
+    ],
+    "residualRisk": "無効化後も、過去のログに機密情報が残っていないか確認が必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "session-fixation",
+    "case": "all-unknown",
+    "answers": {
+      "exposure": "unknown",
+      "regenerateOnLogin": "unknown",
+      "invalidateOld": "unknown",
+      "rotatePrivilege": "unknown",
+      "idFromRequest": "unknown"
+    },
+    "level": "investigate",
+    "title": "セッション ID の生成と失効を確認してください",
+    "reasons": [
+      "未確認の項目があります: ログイン時の再生成、旧 ID の失効、権限昇格時の再生成、ID の受け入れ経路。確認できるまで保守的に評価しています。",
+      "再生成と失効の両方が必要です。"
+    ],
+    "assumptions": [
+      "公開範囲が不明なため、インターネット公開を想定した保守的な評価にしています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "ログイン処理とセッションストアの実装。"
+    ],
+    "mitigations": [
+      "確認後、認証時の再生成と旧 ID の失効を導入する。"
+    ],
+    "residualRisk": "未確認の間は、固定が成立する前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "session-fixation",
+    "case": "all-yes",
+    "answers": {
+      "exposure": "internet",
+      "regenerateOnLogin": "yes",
+      "invalidateOld": "yes",
+      "rotatePrivilege": "yes",
+      "idFromRequest": "yes"
+    },
+    "level": "review",
+    "title": "ログイン時は対策済みです。他の経路を確認してください",
+    "reasons": [
+      "ログイン時の再生成と旧 ID の失効があります。",
+      "URL やボディから ID を受け入れており、固定攻撃の入口が残っています。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "権限昇格の処理。",
+      "Cookie の Domain と、サブドメインからの発行。"
+    ],
+    "mitigations": [
+      "権限が変わる場面でも再生成し、ID は Cookie だけで扱う。"
+    ],
+    "residualRisk": "XSS や Cookie の上書き経路は別途対策が必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "session-fixation",
+    "case": "all-no",
+    "answers": {
+      "exposure": "intranet",
+      "regenerateOnLogin": "no",
+      "invalidateOld": "no",
+      "rotatePrivilege": "no",
+      "idFromRequest": "no"
+    },
+    "level": "fix-now",
+    "title": "攻撃者が配布した ID のままログインされます",
+    "reasons": [
+      "ログイン前後でセッション ID が変わりません。",
+      "攻撃者が事前に知る ID に、利用者の認証状態が結び付きます。"
+    ],
+    "assumptions": [
+      "社内網は安全な場所とみなさず、端末侵害・内部不正・持ち込み端末からの到達を想定しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。",
+      "攻撃者が利用者に、自分の ID を使わせる状況を想定しています。"
+    ],
+    "nextChecks": [
+      "ログイン処理のセッション再生成を確認する。",
+      "ID を URL から受け入れていないか。"
+    ],
+    "mitigations": [
+      "認証成功時に新しい ID を発行し、旧 ID を失効させる。",
+      "ID は Cookie だけで扱い、URL・ボディからは受け入れない。"
+    ],
+    "residualRisk": "XSS が成立すると、HttpOnly でもリクエスト送信は可能です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "session-fixation",
+    "case": "no-regenerateOnLogin",
+    "answers": {
+      "exposure": "internet",
+      "regenerateOnLogin": "no",
+      "invalidateOld": "yes",
+      "rotatePrivilege": "yes",
+      "idFromRequest": "yes"
+    },
+    "level": "fix-now",
+    "title": "攻撃者が配布した ID のままログインされます",
+    "reasons": [
+      "ログイン前後でセッション ID が変わりません。",
+      "攻撃者が事前に知る ID に、利用者の認証状態が結び付きます。",
+      "URL やボディからも ID を受け入れており、配布の経路が増えています。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。",
+      "攻撃者が利用者に、自分の ID を使わせる状況を想定しています。"
+    ],
+    "nextChecks": [
+      "ログイン処理のセッション再生成を確認する。",
+      "ID を URL から受け入れていないか。"
+    ],
+    "mitigations": [
+      "認証成功時に新しい ID を発行し、旧 ID を失効させる。",
+      "ID は Cookie だけで扱い、URL・ボディからは受け入れない。"
+    ],
+    "residualRisk": "XSS が成立すると、HttpOnly でもリクエスト送信は可能です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "session-fixation",
+    "case": "unknown-regenerateOnLogin",
+    "answers": {
+      "exposure": "internet",
+      "regenerateOnLogin": "unknown",
+      "invalidateOld": "yes",
+      "rotatePrivilege": "yes",
+      "idFromRequest": "yes"
+    },
+    "level": "investigate",
+    "title": "セッション ID の生成と失効を確認してください",
+    "reasons": [
+      "未確認の項目があります: ログイン時の再生成。確認できるまで保守的に評価しています。",
+      "再生成と失効の両方が必要です。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "ログイン処理とセッションストアの実装。"
+    ],
+    "mitigations": [
+      "確認後、認証時の再生成と旧 ID の失効を導入する。"
+    ],
+    "residualRisk": "未確認の間は、固定が成立する前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "session-fixation",
+    "case": "no-invalidateOld",
+    "answers": {
+      "exposure": "internet",
+      "regenerateOnLogin": "yes",
+      "invalidateOld": "no",
+      "rotatePrivilege": "yes",
+      "idFromRequest": "yes"
+    },
+    "level": "recommended",
+    "title": "再生成はしていますが、旧 ID が有効な可能性があります",
+    "reasons": [
+      "ログイン時に新しい ID を発行しています。",
+      "旧 ID をサーバー側で失効させていない場合、旧 ID でも同じセッションを参照できます。",
+      "URL やボディからも ID を受け入れています。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "セッションストアの実装で、旧 ID が削除されるか。"
+    ],
+    "mitigations": [
+      "再生成と同時に、旧セッションを破棄する。"
+    ],
+    "residualRisk": "ストアの実装依存で、失効が漏れることがあります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "session-fixation",
+    "case": "unknown-invalidateOld",
+    "answers": {
+      "exposure": "internet",
+      "regenerateOnLogin": "yes",
+      "invalidateOld": "unknown",
+      "rotatePrivilege": "yes",
+      "idFromRequest": "yes"
+    },
+    "level": "investigate",
+    "title": "セッション ID の生成と失効を確認してください",
+    "reasons": [
+      "未確認の項目があります: 旧 ID の失効。確認できるまで保守的に評価しています。",
+      "再生成と失効の両方が必要です。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "ログイン処理とセッションストアの実装。"
+    ],
+    "mitigations": [
+      "確認後、認証時の再生成と旧 ID の失効を導入する。"
+    ],
+    "residualRisk": "未確認の間は、固定が成立する前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "session-fixation",
+    "case": "no-rotatePrivilege",
+    "answers": {
+      "exposure": "internet",
+      "regenerateOnLogin": "yes",
+      "invalidateOld": "yes",
+      "rotatePrivilege": "no",
+      "idFromRequest": "yes"
+    },
+    "level": "review",
+    "title": "ログイン時は対策済みです。他の経路を確認してください",
+    "reasons": [
+      "ログイン時の再生成と旧 ID の失効があります。",
+      "権限昇格時の再生成が無く、権限が変わる場面で ID を引き継ぎます。",
+      "URL やボディから ID を受け入れており、固定攻撃の入口が残っています。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "権限昇格の処理。",
+      "Cookie の Domain と、サブドメインからの発行。"
+    ],
+    "mitigations": [
+      "権限が変わる場面でも再生成し、ID は Cookie だけで扱う。"
+    ],
+    "residualRisk": "XSS や Cookie の上書き経路は別途対策が必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "session-fixation",
+    "case": "unknown-rotatePrivilege",
+    "answers": {
+      "exposure": "internet",
+      "regenerateOnLogin": "yes",
+      "invalidateOld": "yes",
+      "rotatePrivilege": "unknown",
+      "idFromRequest": "yes"
+    },
+    "level": "review",
+    "title": "ログイン時は対策済みです。他の経路を確認してください",
+    "reasons": [
+      "ログイン時の再生成と旧 ID の失効があります。",
+      "URL やボディから ID を受け入れており、固定攻撃の入口が残っています。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "権限昇格の処理。",
+      "Cookie の Domain と、サブドメインからの発行。"
+    ],
+    "mitigations": [
+      "権限が変わる場面でも再生成し、ID は Cookie だけで扱う。"
+    ],
+    "residualRisk": "XSS や Cookie の上書き経路は別途対策が必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "session-fixation",
+    "case": "no-idFromRequest",
+    "answers": {
+      "exposure": "internet",
+      "regenerateOnLogin": "yes",
+      "invalidateOld": "yes",
+      "rotatePrivilege": "yes",
+      "idFromRequest": "no"
+    },
+    "level": "likely-na",
+    "title": "ログイン時の再生成と失効が揃っています",
+    "reasons": [
+      "ログイン時に ID を再生成し、旧 ID を失効させています。",
+      "ID を URL・ボディから受け入れていません。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "権限昇格時の再生成。",
+      "Cookie の Domain と HttpOnly。"
+    ],
+    "mitigations": [
+      "現状の実装を維持し、認証フローの変更時に再確認する。"
+    ],
+    "residualRisk": "XSS や Cookie の上書き経路は、別の対策が必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "session-fixation",
+    "case": "unknown-idFromRequest",
+    "answers": {
+      "exposure": "internet",
+      "regenerateOnLogin": "yes",
+      "invalidateOld": "yes",
+      "rotatePrivilege": "yes",
+      "idFromRequest": "unknown"
+    },
+    "level": "investigate",
+    "title": "セッション ID の生成と失効を確認してください",
+    "reasons": [
+      "未確認の項目があります: ID の受け入れ経路。確認できるまで保守的に評価しています。",
+      "再生成と失効の両方が必要です。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "ログイン処理とセッションストアの実装。"
+    ],
+    "mitigations": [
+      "確認後、認証時の再生成と旧 ID の失効を導入する。"
+    ],
+    "residualRisk": "未確認の間は、固定が成立する前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "session-fixation",
+    "case": "exposure-internet",
+    "answers": {
+      "exposure": "internet",
+      "regenerateOnLogin": "yes",
+      "invalidateOld": "yes",
+      "rotatePrivilege": "yes",
+      "idFromRequest": "yes"
+    },
+    "level": "review",
+    "title": "ログイン時は対策済みです。他の経路を確認してください",
+    "reasons": [
+      "ログイン時の再生成と旧 ID の失効があります。",
+      "URL やボディから ID を受け入れており、固定攻撃の入口が残っています。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "権限昇格の処理。",
+      "Cookie の Domain と、サブドメインからの発行。"
+    ],
+    "mitigations": [
+      "権限が変わる場面でも再生成し、ID は Cookie だけで扱う。"
+    ],
+    "residualRisk": "XSS や Cookie の上書き経路は別途対策が必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "session-fixation",
+    "case": "exposure-intranet",
+    "answers": {
+      "exposure": "intranet",
+      "regenerateOnLogin": "yes",
+      "invalidateOld": "yes",
+      "rotatePrivilege": "yes",
+      "idFromRequest": "yes"
+    },
+    "level": "review",
+    "title": "ログイン時は対策済みです。他の経路を確認してください",
+    "reasons": [
+      "ログイン時の再生成と旧 ID の失効があります。",
+      "URL やボディから ID を受け入れており、固定攻撃の入口が残っています。"
+    ],
+    "assumptions": [
+      "社内網は安全な場所とみなさず、端末侵害・内部不正・持ち込み端末からの到達を想定しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "権限昇格の処理。",
+      "Cookie の Domain と、サブドメインからの発行。"
+    ],
+    "mitigations": [
+      "権限が変わる場面でも再生成し、ID は Cookie だけで扱う。"
+    ],
+    "residualRisk": "XSS や Cookie の上書き経路は別途対策が必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "session-fixation",
+    "case": "exposure-local",
+    "answers": {
+      "exposure": "local",
+      "regenerateOnLogin": "yes",
+      "invalidateOld": "yes",
+      "rotatePrivilege": "yes",
+      "idFromRequest": "yes"
+    },
+    "level": "review",
+    "title": "ログイン時は対策済みです。他の経路を確認してください",
+    "reasons": [
+      "ログイン時の再生成と旧 ID の失効があります。",
+      "URL やボディから ID を受け入れており、固定攻撃の入口が残っています。"
+    ],
+    "assumptions": [
+      "ローカル環境でも、同一端末の他プロセスや開発用ツールから到達し得る前提で評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "権限昇格の処理。",
+      "Cookie の Domain と、サブドメインからの発行。"
+    ],
+    "mitigations": [
+      "権限が変わる場面でも再生成し、ID は Cookie だけで扱う。"
+    ],
+    "residualRisk": "XSS や Cookie の上書き経路は別途対策が必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "session-fixation",
+    "case": "exposure-unknown",
+    "answers": {
+      "exposure": "unknown",
+      "regenerateOnLogin": "yes",
+      "invalidateOld": "yes",
+      "rotatePrivilege": "yes",
+      "idFromRequest": "yes"
+    },
+    "level": "review",
+    "title": "ログイン時は対策済みです。他の経路を確認してください",
+    "reasons": [
+      "ログイン時の再生成と旧 ID の失効があります。",
+      "URL やボディから ID を受け入れており、固定攻撃の入口が残っています。"
+    ],
+    "assumptions": [
+      "公開範囲が不明なため、インターネット公開を想定した保守的な評価にしています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "権限昇格の処理。",
+      "Cookie の Domain と、サブドメインからの発行。"
+    ],
+    "mitigations": [
+      "権限が変わる場面でも再生成し、ID は Cookie だけで扱う。"
+    ],
+    "residualRisk": "XSS や Cookie の上書き経路は別途対策が必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "open-redirect",
+    "case": "all-unknown",
+    "answers": {
+      "exposure": "unknown",
+      "targetFromRequest": "unknown",
+      "validation": "unknown",
+      "oauthFlow": "unknown",
+      "stateParam": "unknown"
+    },
+    "level": "investigate",
+    "title": "遷移先の検証方法を確認してください",
+    "reasons": [
+      "未確認の項目があります: 遷移先の受け取り、検証方法、OAuth の利用、state の検証。確認できるまで保守的に評価しています。",
+      "検証の有無と方法で結論が変わります。"
+    ],
+    "assumptions": [
+      "公開範囲が不明なため、インターネット公開を想定した保守的な評価にしています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "遷移先を組み立てるコードを確認する。",
+      "OAuth のリダイレクト URI 登録。"
+    ],
+    "mitigations": [
+      "確認後、固定の許可リストか URL 解析 + 同一オリジン確認にする。"
+    ],
+    "residualRisk": "未確認の間は、外部へ飛ばせる前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "open-redirect",
+    "case": "all-yes",
+    "answers": {
+      "exposure": "internet",
+      "targetFromRequest": "yes",
+      "validation": "none",
+      "oauthFlow": "yes",
+      "stateParam": "yes"
+    },
+    "level": "fix-now",
+    "title": "認可コードが外部サイトへ渡る可能性があります",
+    "reasons": [
+      "遷移先をリクエストから受け取り、検証していません。",
+      "`//evil.example` や `https://app.example@evil.example` で、正規ドメインから外部へ飛ばせます。",
+      "OAuth の戻り先に使うと、認可コードを攻撃者のサーバーへ渡せます。",
+      "state の検証はありますが、遷移先の検証とは別の対策です。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "遷移先を受け取るパラメータを列挙する。",
+      "OAuth のリダイレクト URI 登録を確認する。"
+    ],
+    "mitigations": [
+      "遷移先は固定の許可リストと照合する。",
+      "OAuth のリダイレクト URI は完全一致で登録する。"
+    ],
+    "residualRisk": "許可リストの追加時に、外部ドメインを受け入れないレビューが必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "open-redirect",
+    "case": "all-no",
+    "answers": {
+      "exposure": "intranet",
+      "targetFromRequest": "no",
+      "validation": "none",
+      "oauthFlow": "no",
+      "stateParam": "no"
+    },
+    "level": "likely-na",
+    "title": "遷移先を外部から受け取っていません",
+    "reasons": [
+      "戻り先が固定、またはサーバー側で決まっています。"
+    ],
+    "assumptions": [
+      "社内網は安全な場所とみなさず、端末侵害・内部不正・持ち込み端末からの到達を想定しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "将来、戻り先をパラメータで受け取る予定がないか。"
+    ],
+    "mitigations": [
+      "受け取る場合は、固定の許可リストと照合する。"
+    ],
+    "residualRisk": "機能追加時に条件が変わります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "open-redirect",
+    "case": "no-targetFromRequest",
+    "answers": {
+      "exposure": "internet",
+      "targetFromRequest": "no",
+      "validation": "none",
+      "oauthFlow": "yes",
+      "stateParam": "yes"
+    },
+    "level": "likely-na",
+    "title": "遷移先を外部から受け取っていません",
+    "reasons": [
+      "戻り先が固定、またはサーバー側で決まっています。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "将来、戻り先をパラメータで受け取る予定がないか。"
+    ],
+    "mitigations": [
+      "受け取る場合は、固定の許可リストと照合する。"
+    ],
+    "residualRisk": "機能追加時に条件が変わります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "open-redirect",
+    "case": "unknown-targetFromRequest",
+    "answers": {
+      "exposure": "internet",
+      "targetFromRequest": "unknown",
+      "validation": "none",
+      "oauthFlow": "yes",
+      "stateParam": "yes"
+    },
+    "level": "fix-now",
+    "title": "認可コードが外部サイトへ渡る可能性があります",
+    "reasons": [
+      "遷移先をリクエストから受け取り、検証していません。",
+      "`//evil.example` や `https://app.example@evil.example` で、正規ドメインから外部へ飛ばせます。",
+      "OAuth の戻り先に使うと、認可コードを攻撃者のサーバーへ渡せます。",
+      "state の検証はありますが、遷移先の検証とは別の対策です。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "遷移先を受け取るパラメータを列挙する。",
+      "OAuth のリダイレクト URI 登録を確認する。"
+    ],
+    "mitigations": [
+      "遷移先は固定の許可リストと照合する。",
+      "OAuth のリダイレクト URI は完全一致で登録する。"
+    ],
+    "residualRisk": "許可リストの追加時に、外部ドメインを受け入れないレビューが必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "open-redirect",
+    "case": "no-oauthFlow",
+    "answers": {
+      "exposure": "internet",
+      "targetFromRequest": "yes",
+      "validation": "none",
+      "oauthFlow": "no",
+      "stateParam": "yes"
+    },
+    "level": "recommended",
+    "title": "任意の外部サイトへ遷移できる構成です",
+    "reasons": [
+      "遷移先をリクエストから受け取り、検証していません。",
+      "`//evil.example` や `https://app.example@evil.example` で、正規ドメインから外部へ飛ばせます。",
+      "state の検証はありますが、遷移先の検証とは別の対策です。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "遷移先を受け取るパラメータを列挙する。",
+      "OAuth のリダイレクト URI 登録を確認する。"
+    ],
+    "mitigations": [
+      "遷移先は固定の許可リストと照合する。",
+      "OAuth のリダイレクト URI は完全一致で登録する。"
+    ],
+    "residualRisk": "許可リストの追加時に、外部ドメインを受け入れないレビューが必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "open-redirect",
+    "case": "unknown-oauthFlow",
+    "answers": {
+      "exposure": "internet",
+      "targetFromRequest": "yes",
+      "validation": "none",
+      "oauthFlow": "unknown",
+      "stateParam": "yes"
+    },
+    "level": "recommended",
+    "title": "任意の外部サイトへ遷移できる構成です",
+    "reasons": [
+      "遷移先をリクエストから受け取り、検証していません。",
+      "`//evil.example` や `https://app.example@evil.example` で、正規ドメインから外部へ飛ばせます。",
+      "state の検証はありますが、遷移先の検証とは別の対策です。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "遷移先を受け取るパラメータを列挙する。",
+      "OAuth のリダイレクト URI 登録を確認する。"
+    ],
+    "mitigations": [
+      "遷移先は固定の許可リストと照合する。",
+      "OAuth のリダイレクト URI は完全一致で登録する。"
+    ],
+    "residualRisk": "許可リストの追加時に、外部ドメインを受け入れないレビューが必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "open-redirect",
+    "case": "no-stateParam",
+    "answers": {
+      "exposure": "internet",
+      "targetFromRequest": "yes",
+      "validation": "none",
+      "oauthFlow": "yes",
+      "stateParam": "no"
+    },
+    "level": "fix-now",
+    "title": "認可コードが外部サイトへ渡る可能性があります",
+    "reasons": [
+      "遷移先をリクエストから受け取り、検証していません。",
+      "`//evil.example` や `https://app.example@evil.example` で、正規ドメインから外部へ飛ばせます。",
+      "OAuth の戻り先に使うと、認可コードを攻撃者のサーバーへ渡せます。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "遷移先を受け取るパラメータを列挙する。",
+      "OAuth のリダイレクト URI 登録を確認する。"
+    ],
+    "mitigations": [
+      "遷移先は固定の許可リストと照合する。",
+      "OAuth のリダイレクト URI は完全一致で登録する。"
+    ],
+    "residualRisk": "許可リストの追加時に、外部ドメインを受け入れないレビューが必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "open-redirect",
+    "case": "unknown-stateParam",
+    "answers": {
+      "exposure": "internet",
+      "targetFromRequest": "yes",
+      "validation": "none",
+      "oauthFlow": "yes",
+      "stateParam": "unknown"
+    },
+    "level": "fix-now",
+    "title": "認可コードが外部サイトへ渡る可能性があります",
+    "reasons": [
+      "遷移先をリクエストから受け取り、検証していません。",
+      "`//evil.example` や `https://app.example@evil.example` で、正規ドメインから外部へ飛ばせます。",
+      "OAuth の戻り先に使うと、認可コードを攻撃者のサーバーへ渡せます。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "遷移先を受け取るパラメータを列挙する。",
+      "OAuth のリダイレクト URI 登録を確認する。"
+    ],
+    "mitigations": [
+      "遷移先は固定の許可リストと照合する。",
+      "OAuth のリダイレクト URI は完全一致で登録する。"
+    ],
+    "residualRisk": "許可リストの追加時に、外部ドメインを受け入れないレビューが必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "open-redirect",
+    "case": "exposure-internet",
+    "answers": {
+      "exposure": "internet",
+      "targetFromRequest": "yes",
+      "validation": "none",
+      "oauthFlow": "yes",
+      "stateParam": "yes"
+    },
+    "level": "fix-now",
+    "title": "認可コードが外部サイトへ渡る可能性があります",
+    "reasons": [
+      "遷移先をリクエストから受け取り、検証していません。",
+      "`//evil.example` や `https://app.example@evil.example` で、正規ドメインから外部へ飛ばせます。",
+      "OAuth の戻り先に使うと、認可コードを攻撃者のサーバーへ渡せます。",
+      "state の検証はありますが、遷移先の検証とは別の対策です。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "遷移先を受け取るパラメータを列挙する。",
+      "OAuth のリダイレクト URI 登録を確認する。"
+    ],
+    "mitigations": [
+      "遷移先は固定の許可リストと照合する。",
+      "OAuth のリダイレクト URI は完全一致で登録する。"
+    ],
+    "residualRisk": "許可リストの追加時に、外部ドメインを受け入れないレビューが必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "open-redirect",
+    "case": "exposure-intranet",
+    "answers": {
+      "exposure": "intranet",
+      "targetFromRequest": "yes",
+      "validation": "none",
+      "oauthFlow": "yes",
+      "stateParam": "yes"
+    },
+    "level": "fix-now",
+    "title": "認可コードが外部サイトへ渡る可能性があります",
+    "reasons": [
+      "遷移先をリクエストから受け取り、検証していません。",
+      "`//evil.example` や `https://app.example@evil.example` で、正規ドメインから外部へ飛ばせます。",
+      "OAuth の戻り先に使うと、認可コードを攻撃者のサーバーへ渡せます。",
+      "state の検証はありますが、遷移先の検証とは別の対策です。"
+    ],
+    "assumptions": [
+      "社内網は安全な場所とみなさず、端末侵害・内部不正・持ち込み端末からの到達を想定しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "遷移先を受け取るパラメータを列挙する。",
+      "OAuth のリダイレクト URI 登録を確認する。"
+    ],
+    "mitigations": [
+      "遷移先は固定の許可リストと照合する。",
+      "OAuth のリダイレクト URI は完全一致で登録する。"
+    ],
+    "residualRisk": "許可リストの追加時に、外部ドメインを受け入れないレビューが必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "open-redirect",
+    "case": "exposure-local",
+    "answers": {
+      "exposure": "local",
+      "targetFromRequest": "yes",
+      "validation": "none",
+      "oauthFlow": "yes",
+      "stateParam": "yes"
+    },
+    "level": "fix-now",
+    "title": "認可コードが外部サイトへ渡る可能性があります",
+    "reasons": [
+      "遷移先をリクエストから受け取り、検証していません。",
+      "`//evil.example` や `https://app.example@evil.example` で、正規ドメインから外部へ飛ばせます。",
+      "OAuth の戻り先に使うと、認可コードを攻撃者のサーバーへ渡せます。",
+      "state の検証はありますが、遷移先の検証とは別の対策です。"
+    ],
+    "assumptions": [
+      "ローカル環境でも、同一端末の他プロセスや開発用ツールから到達し得る前提で評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "遷移先を受け取るパラメータを列挙する。",
+      "OAuth のリダイレクト URI 登録を確認する。"
+    ],
+    "mitigations": [
+      "遷移先は固定の許可リストと照合する。",
+      "OAuth のリダイレクト URI は完全一致で登録する。"
+    ],
+    "residualRisk": "許可リストの追加時に、外部ドメインを受け入れないレビューが必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "open-redirect",
+    "case": "exposure-unknown",
+    "answers": {
+      "exposure": "unknown",
+      "targetFromRequest": "yes",
+      "validation": "none",
+      "oauthFlow": "yes",
+      "stateParam": "yes"
+    },
+    "level": "fix-now",
+    "title": "認可コードが外部サイトへ渡る可能性があります",
+    "reasons": [
+      "遷移先をリクエストから受け取り、検証していません。",
+      "`//evil.example` や `https://app.example@evil.example` で、正規ドメインから外部へ飛ばせます。",
+      "OAuth の戻り先に使うと、認可コードを攻撃者のサーバーへ渡せます。",
+      "state の検証はありますが、遷移先の検証とは別の対策です。"
+    ],
+    "assumptions": [
+      "公開範囲が不明なため、インターネット公開を想定した保守的な評価にしています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "遷移先を受け取るパラメータを列挙する。",
+      "OAuth のリダイレクト URI 登録を確認する。"
+    ],
+    "mitigations": [
+      "遷移先は固定の許可リストと照合する。",
+      "OAuth のリダイレクト URI は完全一致で登録する。"
+    ],
+    "residualRisk": "許可リストの追加時に、外部ドメインを受け入れないレビューが必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "open-redirect",
+    "case": "validation-none",
+    "answers": {
+      "exposure": "internet",
+      "targetFromRequest": "yes",
+      "validation": "none",
+      "oauthFlow": "yes",
+      "stateParam": "yes"
+    },
+    "level": "fix-now",
+    "title": "認可コードが外部サイトへ渡る可能性があります",
+    "reasons": [
+      "遷移先をリクエストから受け取り、検証していません。",
+      "`//evil.example` や `https://app.example@evil.example` で、正規ドメインから外部へ飛ばせます。",
+      "OAuth の戻り先に使うと、認可コードを攻撃者のサーバーへ渡せます。",
+      "state の検証はありますが、遷移先の検証とは別の対策です。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "遷移先を受け取るパラメータを列挙する。",
+      "OAuth のリダイレクト URI 登録を確認する。"
+    ],
+    "mitigations": [
+      "遷移先は固定の許可リストと照合する。",
+      "OAuth のリダイレクト URI は完全一致で登録する。"
+    ],
+    "residualRisk": "許可リストの追加時に、外部ドメインを受け入れないレビューが必要です。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "open-redirect",
+    "case": "validation-prefix",
+    "answers": {
+      "exposure": "internet",
+      "targetFromRequest": "yes",
+      "validation": "prefix",
+      "oauthFlow": "yes",
+      "stateParam": "yes"
+    },
+    "level": "recommended",
+    "title": "先頭一致だけでは、外部サイトへの遷移を止められません",
+    "reasons": [
+      "`/` で始まることだけを確認しています。",
+      "`//evil.example` はブラウザがプロトコル相対 URL として外部と解釈します。",
+      "`/\\evil.example` も、ブラウザによっては別ホストとして扱われます。",
+      "OAuth の戻り先では、認可コードの漏洩につながります。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "ブラウザごとの `\\` の解釈。",
+      "許可リスト方式へ移行できるか。"
+    ],
+    "mitigations": [
+      "固定の許可リスト、または URL 解析 + 同一オリジン確認に置き換える。"
+    ],
+    "residualRisk": "文字列の前後比較では、解析の差を吸収できません。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "open-redirect",
+    "case": "validation-allowlist",
+    "answers": {
+      "exposure": "internet",
+      "targetFromRequest": "yes",
+      "validation": "allowlist",
+      "oauthFlow": "yes",
+      "stateParam": "yes"
+    },
+    "level": "review",
+    "title": "遷移先の検証があります。適用範囲を確認してください",
+    "reasons": [
+      "固定の許可リストと照合しています。",
+      "OAuth の戻り先として使う場合、登録 URI との完全一致も必要です。",
+      "state の検証があります。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "許可リストの更新手順。",
+      "OAuth のリダイレクト URI 登録。",
+      "`javascript:` などスキームの制限。"
+    ],
+    "mitigations": [
+      "検証を共通部品化し、全の遷移で強制する。"
+    ],
+    "residualRisk": "新しい遷移先の追加時に、検証を漏らす可能性があります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "open-redirect",
+    "case": "validation-parsed",
+    "answers": {
+      "exposure": "internet",
+      "targetFromRequest": "yes",
+      "validation": "parsed",
+      "oauthFlow": "yes",
+      "stateParam": "yes"
+    },
+    "level": "review",
+    "title": "遷移先の検証があります。適用範囲を確認してください",
+    "reasons": [
+      "URL 解析と同一オリジン確認を行っています。",
+      "OAuth の戻り先として使う場合、登録 URI との完全一致も必要です。",
+      "state の検証があります。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "許可リストの更新手順。",
+      "OAuth のリダイレクト URI 登録。",
+      "`javascript:` などスキームの制限。"
+    ],
+    "mitigations": [
+      "検証を共通部品化し、全の遷移で強制する。"
+    ],
+    "residualRisk": "新しい遷移先の追加時に、検証を漏らす可能性があります。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  },
+  {
+    "topic": "open-redirect",
+    "case": "validation-unknown",
+    "answers": {
+      "exposure": "internet",
+      "targetFromRequest": "yes",
+      "validation": "unknown",
+      "oauthFlow": "yes",
+      "stateParam": "yes"
+    },
+    "level": "investigate",
+    "title": "遷移先の検証方法を確認してください",
+    "reasons": [
+      "未確認の項目があります: 検証方法。確認できるまで保守的に評価しています。",
+      "検証の有無と方法で結論が変わります。"
+    ],
+    "assumptions": [
+      "インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。",
+      "「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。",
+      "この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。"
+    ],
+    "nextChecks": [
+      "遷移先を組み立てるコードを確認する。",
+      "OAuth のリダイレクト URI 登録。"
+    ],
+    "mitigations": [
+      "確認後、固定の許可リストか URL 解析 + 同一オリジン確認にする。"
+    ],
+    "residualRisk": "未確認の間は、外部へ飛ばせる前提で扱ってください。",
+    "basis": "OWASP Risk Rating Methodology と CVSS v4.0 の考え方を参考にした簡易評価です。"
+  }
+]

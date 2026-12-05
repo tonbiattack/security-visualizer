@@ -62,13 +62,13 @@ export function AboutPage() {
         </h2>
         <div className="panel">
           <ul className="list">
-            <li>外部のサイト・サーバー・API への通信、スキャン、診断は行いません。</li>
+            <li>教材の操作によって外部のサイト・サーバー・API へ送信する処理はありません（閲覧数の把握に使う Cloudflare Web Analytics を除く）。スキャンや診断の機能もありません。</li>
             <li>入力された HTML・JavaScript・SQL を実行しません。結果は文字と図で示します。</li>
             <li>実在のデータベースや認証基盤には接続せず、固定のダミーデータだけを使います。</li>
             <li>URL を入力する教材でも、名前解決や接続は行わず、判定結果だけを表示します。</li>
             <li>実際の Cookie やストレージを書き換える教材はありません。</li>
           <li>
-            閲覧状況の把握に Cloudflare Web Analytics を使っています。Cookie を使わず、教材の入力・回答・検索語は送信しません。
+            閲覧状況の把握に Cloudflare Web Analytics を使っています。送信先は cloudflareinsights.com で、ページのパス・リファラー・ブラウザ情報などの閲覧計測に限られ、Cookie は使いません。URL のハッシュ（教材の検索語やリスク判定の回答を含む部分）や、教材に入力した内容は送信されません。
           </li>
           </ul>
         </div>
@@ -131,3 +131,5 @@ export function AboutPage() {
     </article>
   );
 }
+
+

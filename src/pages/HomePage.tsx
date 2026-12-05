@@ -97,7 +97,7 @@ export function HomePage() {
                 <dd>{CATEGORIES.length}</dd>
               </div>
               <div>
-                <dt>外部通信</dt>
+                <dt>教材データの送信</dt>
                 <dd>なし</dd>
               </div>
             </dl>
@@ -250,3 +250,4 @@ export function HomePage() {
     </div>
   );
 }
+

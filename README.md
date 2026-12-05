@@ -9,7 +9,7 @@ Web セキュリティの仕組みを、図解とブラウザ内の模擬操作�
 - 教材数: 21 本 / 6 カテゴリ
 - 診断の指摘から引ける逆引き: 23 件（CWE 付き）
 - 構成から優先度を整理するリスク判定: 12 テーマ
-- 外部通信・実サーバー・実データベースへの接続はありません（すべて固定データと模擬処理）
+- 教材の操作で外部へ送信するデータはありません（固定データとブラウザ内の計算）。閲覧数の把握にのみ Cloudflare Web Analytics を使用します（[安全上の方針](#安全上の方針)）
 
 ## 特徴
 
@@ -91,7 +91,9 @@ src/
   components/                図解・コード・デモ枠・入力コントロール
   data/lessons.ts            教材レジストリ（並び順・前後ナビ）
   data/findings.ts           診断の指摘データ（23 件・CWE）
-  data/riskTopics.ts         リスク判定の質問とルール（12 テーマ）
+  data/__fixtures__/         リスク判定の分割前ゴールデン（202 ケース）
+  data/risk/                 リスク判定のテーマ別ルール（12 テーマ・1 テーマ 1 ファイル）
+  data/riskTopics.ts         公開 API の再エクスポート（互換用）
   pages/                     一覧・教材・逆引き検索・リスク判定・このサイトについて
   styles/global.css          デザイントークンと全スタイル
 e2e/                         Playwright のシナリオ
@@ -100,15 +102,28 @@ e2e/                         Playwright のシナリオ
 ### 教材を追加する
 
 1. `src/lessons/<slug>/index.tsx` を作り、`Lesson` を default export します。必須セクション（概要・発生条件・被害・図解・デモ・コード・限界・参考資料）が欠けると型エラーになります。
-2. デモは固定データだけで組み、外部へ通信しないでください。
+2. デモは固定データだけで組み、外部へ通信しないでください（アクセス解析のビーコンはレイアウト側で、教材デモからは呼びません）。
 3. `src/data/lessons.ts` の `LESSONS` に追加します。`src/data/lessons.test.tsx` が必須項目と参考 URL を検査します。
+
+### リスク判定のテーマを追加する
+
+1. `src/lib/risk.ts` の `RiskTopicId` に ID を追加します。
+2. `src/data/risk/<id>.ts` を作り、`RiskTopic`（`id` / `title` / `subtitle` / `lessonSlug` / `lessonTitle` / `questions` / `decide`）を export します。共通の `EXPOSURE` / `yes` / `no` / `BASIS` は `src/data/risk/shared.ts` から読みます。
+3. `src/data/risk/index.ts` の `RISK_TOPICS` に、教材の並び順を意識して追加します。
+4. `src/data/riskTopics.test.ts` と `src/data/riskRegression.test.ts` に、境界条件（不明・矛盾・WAF のみの緩和策）のテストを足します。
+5. `npx vitest run src/data/risk.golden.test.ts` はテーマ分割前の判定結果との一致を見ます。ルールを意図的に変えた場合は、変更理由をコミットメッセージに残したうえでフィクスチャを更新します。
 
 ## 安全上の方針
 
 - 外部サイトへの攻撃、スキャン、診断、ペイロード送信は行いません。
 - 実際の認証情報・Cookie・データベースには触れません。デモ内の値はすべて架空です。
 - XSS の例は文字列として表示し、`innerHTML` 等で実行しません。
-- 閲覧数の把握に Cloudflare Web Analytics（Cookie 不使用）を使っています。教材への入力・回答・検索語は送信しません。
+- 閲覧数の把握に Cloudflare Web Analytics を使っています（Cookie 不使用）。
+  - 送信先: `https://cloudflareinsights.com/cdn-cgi/rum`
+  - 目的: ページ閲覧数と表示性能の計測
+  - 送信される内容: ページのパス（例 `/security-visualizer/`）、リファラー、ブラウザ種別・画面情報、表示タイミングなどの計測値
+  - 送信されない内容: URL のハッシュ（`#/findings?q=...` の検索語、`#/risk` の回答を含む）、教材への入力、フォームの内容。Cookie は発行しません。
+- 確認方法と結果（2026-12-05）: Playwright でブラウザの通信を記録し、`#/findings?q=...` と教材の入力操作をしたうえで、`/cdn-cgi/rum` の送信内容を確認しました。`location` はパスのみ（`http://127.0.0.1:4188/`）でハッシュ・クエリは含まれず、`document.cookie` は空でした。外部へのリクエストは `cloudflareinsights.com` の計測のみです。
 - 教材は仕組みの理解を目的とし、個別製品の設定手順や完全な防御策を保証するものではありません。
 
 ## 公開
@@ -124,3 +139,5 @@ MDN Web Docs、OWASP Cheat Sheet Series、RFC 6265 / 6749 / 7636 / 8446 / 9110�
 ## ライセンス
 
 [MIT](LICENSE) © 2026 tonbiattack
+
+
