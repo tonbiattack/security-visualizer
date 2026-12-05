@@ -67,6 +67,9 @@ export function AboutPage() {
             <li>実在のデータベースや認証基盤には接続せず、固定のダミーデータだけを使います。</li>
             <li>URL を入力する教材でも、名前解決や接続は行わず、判定結果だけを表示します。</li>
             <li>実際の Cookie やストレージを書き換える教材はありません。</li>
+          <li>
+            閲覧状況の把握に Cloudflare Web Analytics を使っています。Cookie を使わず、教材の入力・回答・検索語は送信しません。
+          </li>
           </ul>
         </div>
         <p>
