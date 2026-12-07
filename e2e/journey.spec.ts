@@ -55,7 +55,7 @@ test('モバイルとダークモードでも一連の導線が使える', async
   await page.goto('/#/findings?q=CWE-22');
   await expect(page.getByRole('status')).toHaveText('1 件 「CWE-22」');
 
-  await page.getByRole('button', { name: '暗' }).click();
+  await page.getByRole('button', { name: 'ダーク' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
   await page.getByRole('link', { name: /原因と対策を確認する/ }).click();

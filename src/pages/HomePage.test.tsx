@@ -33,7 +33,7 @@ describe('HomePage', () => {
   it('検索語で絞り込める', () => {
     renderHome('/?q=PKCE');
     expect(lessonLinks()).toHaveLength(1);
-    expect(screen.getByText(/OAuth 2.0 と PKCE/, { selector: '.card__title' })).toBeInTheDocument();
+    expect(screen.getByText(/OAuth 2.0 と PKCE/, { selector: '.index__title' })).toBeInTheDocument();
   });
 
   it('該当が無ければ空の状態を表示する', () => {

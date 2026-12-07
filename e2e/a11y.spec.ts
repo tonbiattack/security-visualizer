@@ -42,7 +42,7 @@ test.describe('アクセシビリティ', () => {
 
   test('ダークテーマでも重大な違反が無い', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: '暗', exact: true }).click();
+    await page.getByRole('button', { name: 'ダーク', exact: true }).click();
     expect(await seriousViolations(page)).toEqual([]);
   });
 });

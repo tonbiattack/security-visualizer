@@ -32,9 +32,9 @@ test.describe('教材一覧', () => {
 
   test('テーマを切り替えられる', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: '暗', exact: true }).click();
+    await page.getByRole('button', { name: 'ダーク', exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await page.getByRole('button', { name: '明', exact: true }).click();
+    await page.getByRole('button', { name: 'ライト', exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   });
 });

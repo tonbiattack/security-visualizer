@@ -94,74 +94,49 @@ export function HomePage() {
   return (
     <div className="home">
       <section className="hero" aria-labelledby="hero-title">
-        <div className="hero__grid">
-          <div>
-            <p className="eyebrow">WEB SECURITY / 図解教材</p>
-            <h1 id="hero-title" className="hero__title">
-              仕組みが分かると、
-              <br />
-              対策は選べる。
-            </h1>
-            <p className="hero__lead">
-              XSS、CSRF、SQLインジェクション、TLS、CORS、JWT。名前は知っていても、
-              「どこで何が起きるのか」は見えにくいままです。この教材は、攻撃と防御を
-              <strong>図解</strong>と<strong>ブラウザ内の模擬操作</strong>で並べ、
-              対策前後を同じ条件で比べられるようにしました。
-            </p>
-            <dl className="hero__facts">
-              <div>
-                <dt>教材</dt>
-                <dd>{LESSONS.length}</dd>
-              </div>
-              <div>
-                <dt>カテゴリ</dt>
-                <dd>{CATEGORIES.length}</dd>
-              </div>
-              <div>
-                <dt>教材データの送信</dt>
-                <dd>なし</dd>
-              </div>
-            </dl>
-          </div>
-          <aside className="hero__note" aria-label="この教材の前提">
-            <p className="hero__note-label">安全な学習のために</p>
-            <ul>
-              <li>攻撃コードは実行せず、結果だけを図で示します。</li>
-              <li>実際のサイト・サーバー・データベースには接続しません。</li>
-              <li>URL 診断や外部スキャンの機能はありません。</li>
-            </ul>
-            <Link to="/about" className="hero__note-link">
-              教材の方針を読む <span aria-hidden="true">→</span>
-            </Link>
-          </aside>
+        <h1 id="hero-title" className="hero__title">
+          仕組みが分かると、
+          <br />
+          対策は選べる。
+        </h1>
+        <div className="hero__lead">
+          <p>
+            XSS、CSRF、SQLインジェクション、TLS、CORS、JWT。名前は知っていても、
+            「どこで何が起きるのか」は見えにくいままです。この教材は、攻撃と防御を
+            <strong>図解</strong>と<strong>ブラウザ内の模擬操作</strong>で並べ、
+            対策前後を同じ条件で比べられるようにしました。
+          </p>
+          <p className="hero__meta">
+            {LESSONS.length} 本の教材、{CATEGORIES.length} つのカテゴリ。攻撃コードは実行せず、
+            結果だけを図で示します。読み方は<Link to="/about">教材の方針</Link>にまとめています。
+          </p>
         </div>
       </section>
 
-      <section className="tool-links" aria-label="診断とリスクの入口">
-        <Link className="tool-link" to="/findings">
-          <span className="tool-link__title">診断の指摘から探す</span>
-          <span className="tool-link__text">
+      <nav className="entries" aria-label="診断とリスクの入口">
+        <Link className="entry" to="/findings">
+          <span className="entry__title">診断の指摘から探す</span>
+          <span className="entry__text">
             「Secure 未設定」「CWE-79」などの指摘名から、対応する教材へ逆引きできます。
           </span>
-          <span className="tool-link__go" aria-hidden="true">
+          <span className="entry__go" aria-hidden="true">
             →
           </span>
         </Link>
-        <Link className="tool-link" to="/risk">
-          <span className="tool-link__title">構成から優先度を整理する</span>
-          <span className="tool-link__text">
+        <Link className="entry" to="/risk">
+          <span className="entry__title">構成から優先度を整理する</span>
+          <span className="entry__text">
             公開範囲・認証・機密性を答えると、成立条件と残存リスクから対応の順番を整理します。
           </span>
-          <span className="tool-link__go" aria-hidden="true">
+          <span className="entry__go" aria-hidden="true">
             →
           </span>
         </Link>
-      </section>
+      </nav>
 
       <section className="catalog" aria-labelledby="catalog-title">
         <div className="catalog__head">
           <h2 id="catalog-title" className="section-title">
-            <span className="section-title__no">01</span>
             教材を探す
           </h2>
           <p className="catalog__count" role="status">
@@ -176,7 +151,10 @@ export function HomePage() {
           </label>
           <div className="search__box">
             <span className="search__icon" aria-hidden="true">
-              ⌕
+              <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.5">
+                <circle cx="7" cy="7" r="4.5" />
+                <path d="M10.5 10.5 14 14" />
+              </svg>
             </span>
             <input
               id="lesson-search"
@@ -251,26 +229,21 @@ export function HomePage() {
                   </h3>
                   <p className="group__desc">{group.category.description}</p>
                 </div>
-                <ul className="cards">
+                <ul className="index">
                   {group.lessons.map((lesson) => (
-                    <li key={lesson.slug}>
-                      <Link className="card" to={`/lessons/${lesson.slug}`}>
-                        <span className="card__meta">
-                          <span className="card__no">No. {String(LESSONS.indexOf(lesson) + 1).padStart(2, '0')}</span>
-                          <span className="card__minutes">{lesson.minutes} 分</span>
+                    <li key={lesson.slug} className="index__item">
+                      <Link className="index__link" to={`/lessons/${lesson.slug}`}>
+                        <span className="index__title">{lesson.title}</span>
+                        <span className="index__summary">{lesson.summary}</span>
+                        <span className="index__meta">
+                          <span>{lesson.minutes} 分</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{lesson.tags.slice(0, 2).join(' / ')}</span>
+                          <span className="index__go" aria-hidden="true">
+                            →
+                          </span>
                         </span>
-                        <span className="card__title">{lesson.title}</span>
-                        <span className="card__summary">{lesson.summary}</span>
-                        <span className="card__tags">
-                          {lesson.tags.slice(0, 3).map((tag) => (
-                            <span key={tag} className="tag">
-                              {tag}
-                            </span>
-                          ))}
-                        </span>
-                        <span className="card__foot">
-                          教材を開く <span aria-hidden="true">→</span>
-                        </span>
+                        <span className="visually-hidden">の教材を開く</span>
                       </Link>
                     </li>
                   ))}
@@ -283,4 +256,3 @@ export function HomePage() {
     </div>
   );
 }
-

@@ -21,8 +21,8 @@ function BrandMark() {
 
 const THEME_OPTIONS: { value: ThemeChoice; label: string; title: string }[] = [
   { value: 'auto', label: '自動', title: 'OS の設定に合わせる' },
-  { value: 'light', label: '明', title: 'ライト表示' },
-  { value: 'dark', label: '暗', title: 'ダーク表示' },
+  { value: 'light', label: 'ライト', title: 'ライト表示' },
+  { value: 'dark', label: 'ダーク', title: 'ダーク表示' },
 ];
 
 function ThemeSwitch() {

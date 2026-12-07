@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { tokenize } from '../lib/highlight';
 
 export interface CodeBlockProps {
   title: string;
@@ -28,6 +29,7 @@ export function CodeBlock({ title, code, lang = 'text', tone = 'neutral', note }
   }
 
   const toneLabel = tone === 'bad' ? '脆弱な例' : tone === 'good' ? '修正例' : 'コード';
+  const tokens = tokenize(code, lang);
 
   return (
     <div className={`code code--${tone}`}>
@@ -44,7 +46,13 @@ export function CodeBlock({ title, code, lang = 'text', tone = 'neutral', note }
         </div>
       </div>
       <pre className="code__pre" tabIndex={0} aria-label={`${title} のコード`}>
-        <code>{code}</code>
+        <code>
+          {tokens.map((token, index) => (
+            <span key={index} className={`tok tok--${token.kind}`}>
+              {token.text}
+            </span>
+          ))}
+        </code>
       </pre>
       {note ? <p className="code__note">{note}</p> : null}
       <p className="visually-hidden" role="status">

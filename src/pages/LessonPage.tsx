@@ -57,12 +57,13 @@ export function LessonPage() {
       </nav>
 
       <header className="lesson__head">
-        <p className="lesson__kicker">
-          <span className="lesson__cat">{category?.label}</span>
-          <span className="lesson__minutes">読了目安 {lesson.minutes} 分</span>
-        </p>
         <h1 className="lesson__title">{lesson.title}</h1>
         <p className="lesson__summary">{lesson.summary}</p>
+        <p className="lesson__meta">
+          <span>{category?.label}</span>
+          <span aria-hidden="true">·</span>
+          <span>読了目安 {lesson.minutes} 分</span>
+        </p>
         <ul className="lesson__tags" aria-label="タグ">
           {lesson.tags.map((tag) => (
             <li key={tag} className="tag">
