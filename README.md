@@ -74,8 +74,9 @@ npm run dev        # http://localhost:5173
 npm run typecheck  # tsc -b
 npm test           # Vitest（ユニットテスト）
 npm run e2e        # Playwright（E2E・アクセシビリティ・モバイル）
-npm run build      # 型チェック + 本番ビルド
+npm run build      # 型チェック + 本番ビルド（教材ごとの静的ページも生成）
 npm run preview    # ビルド結果を確認
+npm run og         # 教材ごとの OGP 画像を再生成（public/og/）
 ```
 
 E2E の初回はブラウザを取得してください。
@@ -99,6 +100,8 @@ src/
   pages/                     一覧・教材・逆引き検索・リスク判定・このサイトについて
   styles/global.css          デザイントークンと全スタイル
 e2e/                         Playwright のシナリオ
+public/og/                   教材ごとの OGP 画像（npm run og で再生成）
+scripts/                     教材ごとの静的ページ・サイトマップ・OGP 画像の生成
 ```
 
 ### 教材を追加する
@@ -106,6 +109,17 @@ e2e/                         Playwright のシナリオ
 1. `src/lessons/<slug>/index.tsx` を作り、`Lesson` を default export します。必須セクション（概要・発生条件・被害・図解・デモ・コード・限界・参考資料）が欠けると型エラーになります。
 2. デモは固定データだけで組み、外部へ通信しないでください（アクセス解析のビーコンはレイアウト側で、教材デモからは呼びません）。
 3. `src/data/lessons.ts` の `LESSONS` に追加します。`src/data/lessons.test.tsx` が必須項目と参考 URL を検査します。
+4. 内容を確認した日を `src/data/review.ts` の `LAST_REVIEWED` に記録します。仕様変更で古くなりやすい教材は、同じファイルの `VOLATILE_LESSONS` に理由を添えて登録します。
+
+### 教材を共有する
+
+教材には静的な入口ページ（`/lessons/<slug>/`）があり、ビルド時に `scripts/build-static.mjs` が生成します。
+ページは OGP・Twitter Card・`LearningResource` の構造化データを返し、ブラウザでは同じ教材へ転送します。
+
+- 教材タイトル・概要は `src/lessons/<slug>/index.tsx` の `lesson` オブジェクトから読み取ります。
+- OGP 画像は `public/og/<slug>.png`（`npm run og` で再生成）。表紙の文言を変えた場合は再生成してください。
+- 教材内の「この教材の URL をコピー」は、この静的 URL をクリップボードへ入れます。
+- サイトマップと `robots.txt` も同じビルドで出力します。
 
 ### リスク判定のテーマを追加する
 

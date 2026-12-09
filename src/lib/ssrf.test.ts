@@ -68,3 +68,18 @@ describe('TARGETS', () => {
     expect(TARGETS.filter((target) => !target.internal)).toHaveLength(2);
   });
 });
+
+describe('自由入力の URL', () => {
+  it('プリセットに無い公開ホストでも到達できる', () => {
+    const result = evaluateFetch('https://unknown.example.org/path?q=1', openPolicy);
+    expect(result.internal).toBe(false);
+    expect(result.reachable).toBe(true);
+    expect(result.verdict).toBe('ok');
+  });
+
+  it('172.16.0.0/12 も内部アドレスとして扱う', () => {
+    const result = evaluateFetch('http://172.16.0.1/', openPolicy);
+    expect(result.internal).toBe(true);
+    expect(result.verdict).toBe('bad');
+  });
+});

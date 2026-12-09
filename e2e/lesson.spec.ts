@@ -52,6 +52,15 @@ test.describe('教材ページ', () => {
     await expect(reference).toHaveAttribute('href', /^https:\/\//);
   });
 
+  test('教材の URL をコピーできる', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.goto('/#/lessons/jwt');
+    await page.getByRole('button', { name: 'この教材の URL をコピー' }).click();
+    await expect(page.getByRole('button', { name: 'URL をコピーしました' })).toBeVisible();
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied).toBe('https://tonbiattack.github.io/security-visualizer/lessons/jwt/');
+  });
+
   test('新しい教材（オープンリダイレクト）のデモを操作できる', async ({ page }) => {
     await page.goto('/#/lessons/open-redirect');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('オープンリダイレクト');

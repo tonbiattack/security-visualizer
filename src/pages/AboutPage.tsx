@@ -2,6 +2,13 @@ import { Link } from 'react-router-dom';
 import { CATEGORIES } from '../data/categories';
 import { LESSONS } from '../data/lessons';
 import { RISK_TOPICS } from '../data/riskTopics';
+import {
+  LAST_REVIEWED,
+  REVIEW_SCOPE,
+  VOLATILE_LESSONS,
+  formatDate,
+  nextReviewDate,
+} from '../data/review';
 
 export function AboutPage() {
   return (
@@ -78,9 +85,39 @@ export function AboutPage() {
         </p>
       </section>
 
+      <section className="block" aria-labelledby="about-freshness">
+        <h2 id="about-freshness" className="section-title">
+          <span className="section-title__no">04</span>内容の確認と更新
+        </h2>
+        <p>
+          教材は仕様とブラウザ実装に依存するため、各教材の参考資料に「最終確認 {formatDate(LAST_REVIEWED)}
+          」「出典の件数」「次回見直しの目安 {formatDate(nextReviewDate())}」を表示しています。
+          見直しは 6 か月ごと、または主要な仕様・ブラウザの変更があったときに、出典の一次資料と本文を
+          突き合わせて行います。目安を過ぎた教材には、その旨を参考資料の節に表示します。
+        </p>
+        <p>
+          {REVIEW_SCOPE}
+        </p>
+        <p>
+          特に仕様変更の影響を受けやすい教材は次のとおりです。読むときは、本文より先に原典の現行版を
+          確認してください。
+        </p>
+        <ul className="list">
+          {Object.entries(VOLATILE_LESSONS).map(([slug, reason]) => {
+            const lesson = LESSONS.find((item) => item.slug === slug);
+            if (!lesson) return null;
+            return (
+              <li key={slug}>
+                <Link to={`/lessons/${slug}`}>{lesson.title}</Link> — {reason}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
       <section className="block" aria-labelledby="about-how">
         <h2 id="about-how" className="section-title">
-          <span className="section-title__no">04</span>使い方
+          <span className="section-title__no">05</span>使い方
         </h2>
         <ol className="list list--ordered">
           <li>一覧から気になる教材を選びます。検索はタイトル・概要・タグ・本文が対象です。</li>
@@ -98,7 +135,7 @@ export function AboutPage() {
 
       <section className="block" aria-labelledby="about-tech">
         <h2 id="about-tech" className="section-title">
-          <span className="section-title__no">05</span>技術構成
+          <span className="section-title__no">06</span>技術構成
         </h2>
         <p>
           React + TypeScript + Vite で構築し、図解は SVG で描いています。暗号の教材では Web Crypto API
@@ -109,7 +146,7 @@ export function AboutPage() {
 
       <section className="block" aria-labelledby="about-add">
         <h2 id="about-add" className="section-title">
-          <span className="section-title__no">06</span>教材の追加
+          <span className="section-title__no">07</span>教材の追加
         </h2>
         <p>
           教材は <code>src/lessons/&lt;slug&gt;/index.tsx</code> に 1 ファイルずつ置き、
@@ -121,7 +158,7 @@ export function AboutPage() {
 
       <section className="block" aria-labelledby="about-license">
         <h2 id="about-license" className="section-title">
-          <span className="section-title__no">07</span>ライセンス
+          <span className="section-title__no">08</span>ライセンス
         </h2>
         <p>
           コードは MIT ライセンスです。教材本文の引用・参考にした仕様やドキュメントは、各教材の参考資料に

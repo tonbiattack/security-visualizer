@@ -5,12 +5,13 @@ import { TARGETS, evaluateFetch } from '../../lib/ssrf'
 import type { Lesson } from '../../types'
 
 function SsrfDemo() {
+  const [url, setUrl] = useState(TARGETS[0].url)
   const [targetId, setTargetId] = useState(TARGETS[0].id)
   const [allowlist, setAllowlist] = useState(false)
   const [networkIsolation, setNetworkIsolation] = useState(false)
 
-  const target = TARGETS.find((item) => item.id === targetId) ?? TARGETS[0]
-  const outcome = evaluateFetch(target.url, { allowlist, networkIsolation })
+  const target = TARGETS.find((item) => item.url === url)
+  const outcome = evaluateFetch(url, { allowlist, networkIsolation })
 
   const tone = outcome.verdict === 'bad' ? 'bad' : outcome.verdict === 'blocked' ? 'warn' : 'ok'
   const title =
@@ -23,21 +24,39 @@ function SsrfDemo() {
   return (
     <DemoFrame
       title="画像 URL を取得する機能を悪用する"
-      intro="利用者が指定した URL から画像を取得する機能を想定します。取得先と防御を変えて、サーバーがどこまで到達するかを確認します。"
+      intro="利用者が指定した URL から画像を取得する機能を想定します。取得先を選ぶか URL を自由に入力し、防御を切り替えて、サーバーがどこまで到達するかを確認します。"
       footnote="実際のネットワークへは接続しません。到達可否は教材用のモデルで判定しています。"
     >
       <div className="field">
         <label className="field__label" htmlFor="ssrf-target">
           利用者が指定する URL
         </label>
-        <select id="ssrf-target" value={targetId} onChange={(event) => setTargetId(event.target.value)}>
+        <select
+          id="ssrf-target"
+          value={targetId}
+          onChange={(event) => {
+            const next = TARGETS.find((item) => item.id === event.target.value) ?? TARGETS[0]
+            setTargetId(next.id)
+            setUrl(next.url)
+          }}
+        >
           {TARGETS.map((item) => (
             <option key={item.id} value={item.id}>
               {item.label} — {item.url}
             </option>
           ))}
         </select>
-        <p className="field__hint">{target.note}</p>
+        <input
+          id="ssrf-url"
+          type="text"
+          value={url}
+          onChange={(event) => setUrl(event.target.value)}
+          spellCheck={false}
+          autoComplete="off"
+        />
+        <p className="field__hint">
+          {target?.note ?? '自由に入力できます。169.254.169.254 や 10.x / 127.x などは内部として扱います。'}
+        </p>
       </div>
 
       <div className="demo-grid">

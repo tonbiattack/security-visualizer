@@ -1,10 +1,19 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { CodeBlock } from '../components/CodeBlock';
 import { FlowDiagram } from '../components/FlowDiagram';
 import { ReferenceList } from '../components/ReferenceList';
 import { CATEGORY_MAP } from '../data/categories';
 import { LESSONS, getLesson } from '../data/lessons';
+import { SITE_URL, copyText, lessonImageUrl, lessonUrl } from '../lib/share';
+import {
+  LAST_REVIEWED,
+  REVIEW_SCOPE,
+  VOLATILE_LESSONS,
+  formatDate,
+  isReviewDue,
+  nextReviewDate,
+} from '../data/review';
 
 const SECTIONS = [
   { id: 'overview', no: '01', label: '概要' },
@@ -19,11 +28,36 @@ const SECTIONS = [
 export function LessonPage() {
   const { slug } = useParams<{ slug: string }>();
   const lesson = slug ? getLesson(slug) : undefined;
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    if (lesson) document.title = `${lesson.title} — Security Visualizer`;
+    if (!lesson) return;
+    document.title = `${lesson.title} — Security Visualizer`;
+    const primary = document.querySelector('link[rel="canonical"]');
+    const link = (primary as HTMLLinkElement | null) ?? document.createElement('link');
+    link.rel = 'canonical';
+    link.href = lessonUrl(lesson.slug);
+    document.head.appendChild(link);
+
+    const ogUrl = document.querySelector('meta[property="og:url"]');
+    const metaUrl = (ogUrl as HTMLMetaElement | null) ?? document.createElement('meta');
+    metaUrl.setAttribute('property', 'og:url');
+    metaUrl.setAttribute('content', lessonUrl(lesson.slug));
+    document.head.appendChild(metaUrl);
+
+    const ogImage = document.querySelector('meta[property="og:image"]');
+    const metaImage = (ogImage as HTMLMetaElement | null) ?? document.createElement('meta');
+    metaImage.setAttribute('property', 'og:image');
+    metaImage.setAttribute('content', lessonImageUrl(lesson.slug));
+    document.head.appendChild(metaImage);
+
     return () => {
       document.title = 'Security Visualizer — Webセキュリティを図解で学ぶ';
+      document.querySelector('link[rel="canonical"]')?.setAttribute('href', `${SITE_URL}/`);
+      document.querySelector('meta[property="og:url"]')?.setAttribute('content', `${SITE_URL}/`);
+      document
+        .querySelector('meta[property="og:image"]')
+        ?.setAttribute('content', `${SITE_URL}/og/home.png`);
     };
   }, [lesson]);
 
@@ -63,6 +97,22 @@ export function LessonPage() {
           <span>{category?.label}</span>
           <span aria-hidden="true">·</span>
           <span>読了目安 {lesson.minutes} 分</span>
+          <span aria-hidden="true">·</span>
+          <button
+            type="button"
+            className="share"
+            onClick={async () => {
+              const ok = await copyText(lessonUrl(lesson.slug));
+              if (!ok) return;
+              setCopied(true);
+              window.setTimeout(() => setCopied(false), 2400);
+            }}
+          >
+            {copied ? 'URL をコピーしました' : 'この教材の URL をコピー'}
+          </button>
+          <span className="visually-hidden" role="status">
+            {copied ? '教材の URL をクリップボードにコピーしました' : ''}
+          </span>
         </p>
         <ul className="lesson__tags" aria-label="タグ">
           {lesson.tags.map((tag) => (
@@ -196,6 +246,31 @@ export function LessonPage() {
             <p className="block__lead">
               仕様と実装の一次情報です。教材の説明は簡略化しているため、判断が必要な場面では必ず原典を確認してください。
             </p>
+            <dl className="review-meta">
+              <div className="review-meta__row">
+                <dt>最終確認</dt>
+                <dd>{formatDate(LAST_REVIEWED)}</dd>
+              </div>
+              <div className="review-meta__row">
+                <dt>出典</dt>
+                <dd>{lesson.references.length} 件</dd>
+              </div>
+              <div className="review-meta__row">
+                <dt>次回見直しの目安</dt>
+                <dd>{formatDate(nextReviewDate())}</dd>
+              </div>
+            </dl>
+            {isReviewDue() ? (
+              <p className="review-note review-note--due">
+                見直しの目安を過ぎています。仕様が変わっている可能性があるため、原典を確認してください。
+              </p>
+            ) : null}
+            {VOLATILE_LESSONS[lesson.slug] ? (
+              <p className="review-note">
+                <strong>仕様変更の影響を受けやすい教材です。</strong> {VOLATILE_LESSONS[lesson.slug]}
+              </p>
+            ) : null}
+            <p className="review-note review-note--scope">{REVIEW_SCOPE}</p>
             <ReferenceList references={lesson.references} />
           </section>
 

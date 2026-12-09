@@ -778,6 +778,30 @@ html {
   line-height: 1.95;
 }
 
+.share {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: none;
+  font: inherit;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rule-strong);
+  cursor: pointer;
+}
+
+.share:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+
+.share:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
 .lesson__tags {
   list-style: none;
   display: flex;
@@ -1958,6 +1982,61 @@ table.matrix td.is-ok {
   font-size: 0.8em;
   color: var(--ink-3);
   margin-left: 4px;
+}
+
+/* ------------------------------------------------------- review / freshness */
+
+.review-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 26px;
+  margin: 0 0 14px;
+  padding: 0;
+  max-width: var(--readw);
+  font-size: 0.8rem;
+  color: var(--ink-2);
+}
+
+.review-meta__row {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.review-meta dt {
+  color: var(--ink-3);
+  font-size: 0.76rem;
+}
+
+.review-meta dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink);
+}
+
+.review-note {
+  max-width: var(--readw);
+  margin: 0 0 10px;
+  font-size: 0.82rem;
+  line-height: 1.8;
+  color: var(--ink-2);
+}
+
+.review-note strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.review-note--scope {
+  color: var(--ink-3);
+  font-size: 0.78rem;
+}
+
+.review-note--due {
+  color: var(--accent);
+  border-left: 2px solid var(--accent);
+  padding-left: 10px;
 }
 
 /* ---------------------------------------------------------------- pager */
