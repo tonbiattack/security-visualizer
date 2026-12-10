@@ -77,8 +77,28 @@ Web セキュリティの仕組みを、図解とブラウザ内の模擬操作�
 | 対策の持ち主 (`/#/practice/owners`) | 教材ごとの対策を、役割ベースの主担当・共同・確認先・実施後の確認に分ける。組織名や個人名は扱わない。 |
 | OWASP 対応表 (`/#/practice/owasp`) | OWASP Top 10:2025（確認日 2026-12-10）への対応を「直接 / 一部」で示し、扱っていない範囲も明記する。 |
 | 横断検索 (`/#/practice/search`) | 教材・用語・逆引き・CWE・OWASP 分類をまとめて検索。 |
+| 設計レビュー (`/#/review`) | 構成の条件から、確認項目・理由・確認方法・担当候補・教材・出典をまとめる。不明は安全の根拠にせず、件数を表示。 |
+| Before / After 比較 (`/#/compare`) | 変更前後の構成と対策を比べ、根本解消・到達低減・被害範囲・検知のみ・悪化を分ける。対策を外した悪化も確認できる。 |
+| 構成図ビルダー (`/#/build`) | 要素を並べてリクエストの流れを整理し、確認点と教材リンクを表示。共有 URL と Markdown を持ち出せる。 |
+| 事故ケース (`/#/cases`) | 公開情報で知られる事故の型を、確認できたことと不明なことに分けて要約。組織・個人は特定しない。 |
+| 実務クイズ (`/#/quiz`) | 状況に対して、まず何を確認し、どこまでを不明として残すかを問う 12 問。採点はブラウザ内のみ。 |
 
-リスク判定の回答は `/#/risk` から Markdown / JSON として持ち出せます（`schemaVersion` 付き、未回答テーマは出力しない）。
+リスク判定の回答は `/#/risk` から Markdown / JSON として持ち出せます（`schemaVersion` 付き、未回答テーマは出力しない）。設計レビューと比較も Markdown / JSON をコピーでき、ブラウザを開かずに同じ判定を再現したい場合は CLI を使えます。
+
+### 機械可読な出力と CLI
+
+入力スキーマは `scripts/design-profile.schema.json`（`DesignProfile`）、判定のルール版は `rulesVersion` に含まれます。サイトと同じ TypeScript のロジックを Vite の SSR ローダーで読み込むため、判定を二重実装しません。
+
+```powershell
+node scripts/design-cli.mjs review design.json
+node scripts/design-cli.mjs compare before.json after.json --json
+```
+
+出力は学習用の整理であり、実際の設定・通信を確認した結果ではありません。
+
+### 表示言語
+
+日本語を既定とし、ヘッダーの `JP` / `EN` で UI シェル（ナビゲーション・テーマ・フッター・ヒーロー・404）を英語に切り替えられます。選択はブラウザ内に保存します。教材本文・リスク判定の質問文・実務ツールの解説は、用語の正確さを優先して日本語のみです。翻訳の追加は `src/lib/i18n.ts` に集約しています。
 
 ![実務で使う入口](docs/practice.png)
 ## 開発
@@ -117,12 +137,17 @@ src/
   data/practice/             実務ツールのデータ（OWASP 対応・役割・防御策・連鎖・用語）
   lib/practice.ts            実務ツールの型
   lib/practiceSearch.ts      横断検索の索引と検索
+  lib/review.ts              設計レビューの条件・正規化・チェックリスト生成
+  lib/compare.ts             Before / After の比較（根本原因・到達・被害範囲・検知）
+  lib/i18n.ts                UI シェルの日本語 / 英語テキスト
+  data/cases.ts              公開情報の事故ケース（確認できたこと・不明を分離）
+  data/quiz.ts               実務クイズ（判断の型）
   lib/riskExport.ts          リスク判定の Markdown / JSON 出力
-  pages/                     一覧・教材・逆引き検索・リスク判定・実務ツール・このサイトについて
+  pages/                     一覧・教材・逆引き検索・リスク判定・実務ツール・設計レビュー・比較・構成図・事例・クイズ・このサイトについて
   styles/global.css          デザイントークンと全スタイル
 e2e/                         Playwright のシナリオ
 public/og/                   教材ごとの OGP 画像（npm run og で再生成）
-scripts/                     教材ごとの静的ページ・サイトマップ・OGP 画像の生成
+scripts/                     静的ページ・サイトマップ・OGP 画像の生成、設計レビューの CLI と入力スキーマ
 ```
 
 ### 教材を追加する

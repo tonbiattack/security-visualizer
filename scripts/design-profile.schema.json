@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/security-visualizer/design-profile@1.json",
+  "title": "Security Visualizer design profile",
+  "description": "教材サイトの設計レビュー用プロファイル。値は学習用で、実際の診断結果ではありません。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["exposure", "auth", "personalData", "externalCalls", "adminPath", "network", "waf", "dbPrivilege", "tls"],
+  "properties": {
+    "exposure": { "enum": ["internet", "intranet", "local", "unknown"], "description": "誰から到達できるか" },
+    "auth": { "enum": ["none", "password", "mfa", "oauth", "unknown"], "description": "利用者の認証方式" },
+    "personalData": { "enum": ["yes", "no", "unknown"], "description": "個人情報を扱うか" },
+    "externalCalls": { "enum": ["yes", "no", "unknown"], "description": "外部サービスへ通信するか" },
+    "adminPath": { "enum": ["yes", "no", "unknown"], "description": "管理機能があるか" },
+    "network": { "enum": ["flat", "segmented", "isolated", "unknown"], "description": "ネットワーク分離" },
+    "waf": { "enum": ["yes", "no", "unknown"], "description": "WAF などの入口防御" },
+    "dbPrivilege": { "enum": ["shared", "least-privilege", "unknown"], "description": "DB 接続の権限" },
+    "tls": { "enum": ["yes", "no", "unknown"], "description": "TLS 終端" },
+    "defenses": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["code-fix", "waf", "auth", "segmentation", "rate-limit", "monitoring"] },
+      "description": "追加で検討する対策（compare のみ）"
+    }
+  }
+}

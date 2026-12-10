@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { HashRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { useTheme, type ThemeChoice } from './lib/theme';
 import { HomePage } from './pages/HomePage';
@@ -15,6 +15,13 @@ import { OwaspPage } from './pages/OwaspPage';
 import { SearchPage } from './pages/SearchPage';
 import { TriagePage } from './pages/TriagePage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { ReviewPage } from './pages/ReviewPage';
+import { ComparePage } from './pages/ComparePage';
+import { BuilderPage } from './pages/BuilderPage';
+import { CasesPage } from './pages/CasesPage';
+import { QuizPage } from './pages/QuizPage';
+import { LangContext, useShell } from './lib/lang';
+import { readLang, writeLang, SHELL_TEXT, type Lang } from './lib/i18n';
 
 function BrandMark() {
   return (
@@ -27,29 +34,38 @@ function BrandMark() {
   );
 }
 
-const THEME_OPTIONS: { value: ThemeChoice; label: string; title: string }[] = [
-  { value: 'auto', label: '自動', title: 'OS の設定に合わせる' },
-  { value: 'light', label: 'ライト', title: 'ライト表示' },
-  { value: 'dark', label: 'ダーク', title: 'ダーク表示' },
-];
-
 function ThemeSwitch() {
   const { choice, setChoice } = useTheme();
+  const { text } = useShell();
+  const options: { value: ThemeChoice; label: string }[] = [
+    { value: 'auto', label: text.themeAuto },
+    { value: 'light', label: text.themeLight },
+    { value: 'dark', label: text.themeDark },
+  ];
   return (
-    <div className="theme" role="group" aria-label="配色">
-      {THEME_OPTIONS.map((option) => (
+    <div className="theme" role="group" aria-label={text.theme}>
+      {options.map((option) => (
         <button
           key={option.value}
           type="button"
           className={choice === option.value ? 'is-active' : undefined}
           aria-pressed={choice === option.value}
-          title={option.title}
+          title={text.themeSwitch(option.label)}
           onClick={() => setChoice(option.value)}
         >
           {option.label}
         </button>
       ))}
     </div>
+  );
+}
+
+function LanguageSwitch() {
+  const { lang, text, setLang } = useShell();
+  return (
+    <button type="button" className="lang-switch" onClick={() => setLang(lang === 'ja' ? 'en' : 'ja')} title={text.langSwitch}>
+      {lang === 'ja' ? 'JP' : 'EN'}
+    </button>
   );
 }
 
@@ -62,6 +78,7 @@ function ScrollToTop() {
 }
 
 function Shell() {
+  const { text } = useShell();
   return (
     <div className="shell">
       <button
@@ -73,7 +90,7 @@ function Shell() {
           main?.scrollIntoView({ block: 'start' });
         }}
       >
-        本文へスキップ
+        {text.skip}
       </button>
       <header className="site-header">
         <div className="site-header__inner">
@@ -81,27 +98,27 @@ function Shell() {
             <BrandMark />
             <span className="brand__text">
               <span className="brand__name">Security Visualizer</span>
-              <span className="brand__tag">Web セキュリティ図解教材</span>
+              <span className="brand__tag">{text.tagline}</span>
             </span>
           </Link>
-          <nav className="site-nav" aria-label="サイト内">
+          <nav className="site-nav" aria-label={text.navLabel}>
             <NavLink to="/" end>
-              教材一覧
+              {text.nav.lessons}
             </NavLink>
-            <NavLink to="/findings">逆引き検索</NavLink>
-            <NavLink to="/risk">リスク判定</NavLink>
-            <NavLink to="/practice">実務で使う</NavLink>
-            <NavLink to="/about">この教材について</NavLink>
-            <a
-              href="https://github.com/tonbiattack/security-visualizer"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <NavLink to="/findings">{text.nav.finder}</NavLink>
+            <NavLink to="/risk">{text.nav.risk}</NavLink>
+            <NavLink to="/practice">{text.nav.practice}</NavLink>
+            <NavLink to="/review">{text.nav.review}</NavLink>
+            <NavLink to="/about">{text.nav.about}</NavLink>
+            <a href="https://github.com/tonbiattack/security-visualizer" target="_blank" rel="noopener noreferrer">
               GitHub
-              <span className="visually-hidden">（新しいタブで開きます）</span>
+              <span className="visually-hidden">{text.newTab}</span>
             </a>
           </nav>
-          <ThemeSwitch />
+          <div className="site-header__controls">
+            <LanguageSwitch />
+            <ThemeSwitch />
+          </div>
         </div>
       </header>
 
@@ -120,6 +137,11 @@ function Shell() {
           <Route path="/practice/owners" element={<OwnersPage />} />
           <Route path="/practice/owasp" element={<OwaspPage />} />
           <Route path="/practice/search" element={<SearchPage />} />
+          <Route path="/review" element={<ReviewPage />} />
+          <Route path="/compare" element={<ComparePage />} />
+          <Route path="/build" element={<BuilderPage />} />
+          <Route path="/cases" element={<CasesPage />} />
+          <Route path="/quiz" element={<QuizPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
@@ -128,20 +150,13 @@ function Shell() {
         <div className="site-footer__inner">
           <div>
             <p className="site-footer__brand">Security Visualizer</p>
-            <p className="site-footer__note">
-              学習用の教材です。外部への攻撃・診断・スキャンは行いません。実際のシステムへの適用は、
-              各自の環境と組織のルールに従ってください。
-            </p>
+            <p className="site-footer__note">{text.footer}</p>
           </div>
           <div className="site-footer__links">
-            <Link to="/about">方針と使い方</Link>
-            <a
-              href="https://github.com/tonbiattack/security-visualizer"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <Link to="/about">{text.footerPolicy}</Link>
+            <a href="https://github.com/tonbiattack/security-visualizer" target="_blank" rel="noopener noreferrer">
               GitHub
-              <span className="visually-hidden">（新しいタブで開きます）</span>
+              <span className="visually-hidden">{text.newTab}</span>
             </a>
             <span>MIT License</span>
           </div>
@@ -152,10 +167,24 @@ function Shell() {
 }
 
 export function App() {
+  const [lang, setLangState] = useState<Lang>(readLang);
+  const value = useMemo(
+    () => ({
+      lang,
+      text: SHELL_TEXT[lang],
+      setLang: (next: Lang) => {
+        setLangState(next);
+        writeLang(next);
+      },
+    }),
+    [lang],
+  );
   return (
-    <HashRouter>
-      <ScrollToTop />
-      <Shell />
-    </HashRouter>
+    <LangContext.Provider value={value}>
+      <HashRouter>
+        <ScrollToTop />
+        <Shell />
+      </HashRouter>
+    </LangContext.Provider>
   );
 }
