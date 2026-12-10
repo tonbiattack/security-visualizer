@@ -1,0 +1,282 @@
+import type { LessonOwnership, Role } from '../../lib/practice';
+
+/** 役割は職種名ではなく「責任の種類」。組織名や個人名は書かない。 */
+export const ROLES: Role[] = [
+  {
+    id: 'app',
+    label: 'アプリケーション開発',
+    scope: '入力の解釈、出力のエスケープ、認可の判定、暗号の使い方など、コードで決まる対策。',
+  },
+  {
+    id: 'infra',
+    label: '基盤・クラウド',
+    scope: 'サーバー、TLS 終端、WAF、クラウドの設定、証明書の配備。',
+  },
+  {
+    id: 'network',
+    label: 'ネットワーク',
+    scope: '経路、セグメンテーション、egress 制御、ファイアウォール。',
+  },
+  {
+    id: 'ops',
+    label: '運用・監視',
+    scope: 'ログ、監視、アラート、更新運用、インシデント対応。',
+  },
+  {
+    id: 'security',
+    label: 'セキュリティ',
+    scope: '方針、設計レビュー、診断、受容判断の材料づくり。実装そのものは持ち主に返す。',
+  },
+  {
+    id: 'idp',
+    label: '認証基盤',
+    scope: 'IdP、OAuth クライアント、トークン発行、セッションの管理。',
+  },
+];
+
+export const ROLE_MAP = new Map(ROLES.map((role) => [role.id, role]));
+
+export const OWNERSHIP: LessonOwnership[] = [
+  {
+    slug: 'http-tls',
+    items: [
+      {
+        measure: 'HTTPS を既定にし、HTTP の待受を閉じる（HSTS を含む）',
+        roles: ['infra', 'app'],
+        joint: ['security'],
+        confirm: 'ドメイン・証明書の管理者、CDN / LB の設定者',
+        verify: 'HTTP が HTTPS へ集約され、HSTS が応答に付くこと',
+      },
+    ],
+  },
+  {
+    slug: 'crypto-encryption',
+    items: [
+      {
+        measure: '用途ごとに暗号方式と鍵導出を選び、IV を毎回生成する',
+        roles: ['app'],
+        joint: ['security'],
+        confirm: '鍵の保管場所の管理者（KMS / シークレット管理）',
+        verify: 'IV がランダムで再利用されておらず、鍵がコードに埋め込まれていないこと',
+      },
+    ],
+  },
+  {
+    slug: 'crypto-signature-hash',
+    items: [
+      {
+        measure: 'パスワードは salt 付きの低速ハッシュ、比較は定数時間で行う',
+        roles: ['app', 'idp'],
+        confirm: '認証基盤の担当',
+        verify: 'ハッシュ方式・salt の保存方法と、ログイン応答時間が一定であること',
+      },
+    ],
+  },
+  {
+    slug: 'cookie-attributes',
+    items: [
+      {
+        measure: '認証 Cookie に Secure / HttpOnly / SameSite を明示する',
+        roles: ['app', 'infra'],
+        joint: ['security'],
+        confirm: 'Cookie を発行するアプリと、TLS 終端の設定者',
+        verify: 'Set-Cookie の属性と、HTTP 経由で送信されないこと',
+      },
+    ],
+  },
+  {
+    slug: 'same-origin-cors',
+    items: [
+      {
+        measure: 'CORS の許可オリジンを完全一致のリストで管理する',
+        roles: ['app'],
+        joint: ['security'],
+        confirm: 'API の利用元（フロントエンド）の管理者',
+        verify: 'Origin が一致しない要求が拒否され、credentials とワイルドカードを併用していないこと',
+      },
+    ],
+  },
+  {
+    slug: 'csp-clickjacking',
+    items: [
+      {
+        measure: 'CSP と frame-ancestors を応答ヘッダで付与する',
+        roles: ['app', 'infra'],
+        confirm: 'HTML を返すアプリと、ヘッダを付与するリバースプロキシの設定者',
+        verify: '実応答にヘッダが付き、Report-Only のままになっていないこと',
+      },
+    ],
+  },
+  {
+    slug: 'xss',
+    items: [
+      {
+        measure: '出力の文脈ごとにエスケープし、危険な挿入 API を避ける',
+        roles: ['app'],
+        joint: ['security'],
+        confirm: 'テンプレートとフロントエンドの実装者',
+        verify: 'innerHTML などの直接挿入が残っていないこと、CSP が併用されていること',
+      },
+    ],
+  },
+  {
+    slug: 'csrf',
+    items: [
+      {
+        measure: '状態変更にトークン・Origin 検証・SameSite を組み合わせる',
+        roles: ['app'],
+        confirm: 'セッション Cookie の発行者',
+        verify: '状態変更の全エンドポイントで検証され、トークンが推測不能であること',
+      },
+    ],
+  },
+  {
+    slug: 'sql-injection',
+    items: [
+      {
+        measure: 'プレースホルダで値を渡し、DB ユーザーの権限を最小にする',
+        roles: ['app', 'infra'],
+        confirm: 'DB の管理者',
+        verify: '文字列連結のクエリが残っていないこと、DB ユーザーが最小権限であること',
+      },
+    ],
+  },
+  {
+    slug: 'ssrf',
+    items: [
+      {
+        measure: '接続先を許可リストで限定し、egress を分離する',
+        roles: ['app', 'network'],
+        joint: ['infra'],
+        confirm: 'クラウドのネットワーク管理者、egress プロキシの管理者',
+        verify: '内部アドレスとメタデータエンドポイントへ到達できないこと',
+      },
+    ],
+  },
+  {
+    slug: 'session-idor',
+    items: [
+      {
+        measure: '資源ごとに所有者・共有範囲をサーバー側で判定する',
+        roles: ['app'],
+        joint: ['security'],
+        confirm: 'データモデルと権限設計の担当',
+        verify: '他人の識別子で 403 / 404 になり、テナントを越えないこと',
+      },
+    ],
+  },
+  {
+    slug: 'jwt',
+    items: [
+      {
+        measure: 'アルゴリズムを固定し、署名とクレーム（aud / iss / exp）を検証する',
+        roles: ['app', 'idp'],
+        confirm: 'トークン発行元と検証側の両方の担当',
+        verify: 'alg none を拒否し、期限切れ・改ざんが通らないこと',
+      },
+    ],
+  },
+  {
+    slug: 'oauth-pkce',
+    items: [
+      {
+        measure: 'PKCE と state を使い、redirect_uri を完全一致で検証する',
+        roles: ['app', 'idp'],
+        confirm: 'IdP の設定者とクライアント登録の管理者',
+        verify: 'state 不一致で停止し、認可コードが再利用できないこと',
+      },
+    ],
+  },
+  {
+    slug: 'defense-in-depth',
+    items: [
+      {
+        measure: '原因を断つ層（アプリ）と、検知・低減の層（WAF 等）を分けて設計する',
+        roles: ['security', 'app', 'infra'],
+        confirm: '設計レビューの担当と各層の運用者',
+        verify: 'WAF を外してもアプリ側で防げること、検知が機能すること',
+      },
+    ],
+  },
+  {
+    slug: 'reverse-proxy-tls',
+    items: [
+      {
+        measure: '信頼するプロキシを限定し、Forwarded ヘッダを無条件に信じない',
+        roles: ['infra', 'app'],
+        confirm: 'LB / リバースプロキシの設定者',
+        verify: '外部から X-Forwarded-Proto を偽装しても HTTPS 判定が変わらないこと',
+      },
+    ],
+  },
+  {
+    slug: 'dependency-risk',
+    items: [
+      {
+        measure: '脆弱な依存の利用箇所と到達経路を確認し、修正版へ更新する',
+        roles: ['app', 'ops'],
+        joint: ['security'],
+        confirm: '依存の更新方針の担当、SBOM の管理者',
+        verify: '更新後に再現手順で再確認し、到達経路の記録が残っていること',
+      },
+    ],
+  },
+  {
+    slug: 'directory-traversal',
+    items: [
+      {
+        measure: '解決後のパスを許可ディレクトリと照合する',
+        roles: ['app'],
+        confirm: 'ファイル配置と権限の管理者',
+        verify: '../ やエンコード変形が拒否されること',
+      },
+    ],
+  },
+  {
+    slug: 'command-injection',
+    items: [
+      {
+        measure: 'シェルを介さず引数配列で渡し、引数を許可リストで検証する',
+        roles: ['app', 'infra'],
+        confirm: '実行環境（コンテナ / ホスト）の管理者',
+        verify: 'シェル経由の実行が残っていないこと、実行ユーザーが最小権限であること',
+      },
+    ],
+  },
+  {
+    slug: 'error-information-leak',
+    items: [
+      {
+        measure: '利用者向けの応答と内部ログを分け、相関 ID で追跡する',
+        roles: ['app', 'ops'],
+        joint: ['security'],
+        confirm: 'ログ基盤と監視の担当',
+        verify: '利用者向け応答にスタックトレースが含まれず、ログに相関 ID があること',
+      },
+    ],
+  },
+  {
+    slug: 'session-fixation',
+    items: [
+      {
+        measure: '認証成功時にセッション ID を再生成し、旧 ID を失効させる',
+        roles: ['app', 'idp'],
+        confirm: 'セッション管理の実装者',
+        verify: 'ログイン前の ID がログイン後に使えないこと',
+      },
+    ],
+  },
+  {
+    slug: 'open-redirect',
+    items: [
+      {
+        measure: '遷移先を固定パスまたは許可リストに限定する',
+        roles: ['app'],
+        confirm: '遷移先の仕様を決めた担当',
+        verify: '外部 URL と // で始まる値が拒否されること',
+      },
+    ],
+  },
+];
+
+export const OWNERSHIP_MAP = new Map(OWNERSHIP.map((entry) => [entry.slug, entry]));

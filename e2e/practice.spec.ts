@@ -1,0 +1,91 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+async function seriousViolations(page: Page) {
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  return results.violations
+    .filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
+    .map((violation) => ({
+      id: violation.id,
+      help: violation.help,
+      nodes: violation.nodes.map((node) => node.target.join(' ')),
+    }));
+}
+
+test.describe('実務で使う', () => {
+  test('ナビから一覧を開き、各ツールへ移動できる', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('link', { name: '実務で使う', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('実務で使う');
+    await expect(page.getByRole('link', { name: /構成シミュレーター/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /OWASP 対応表/ })).toBeVisible();
+  });
+
+  test('構成シミュレーターで条件を変えると到達区分が変わる', async ({ page }) => {
+    await page.goto('/#/practice/architecture');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('構成シミュレーター');
+
+    const groups = page.getByRole('group');
+    await groups.filter({ hasText: 'アプリの配置' }).getByRole('radio', { name: '公開', exact: true }).check();
+    await expect(page.getByText(/到達可能|条件付き/).first()).toBeVisible();
+
+    await page.getByRole('group').filter({ hasText: '公開範囲' }).getByRole('radio', { name: '社内のみ', exact: true }).check();
+    await expect(page.getByRole('heading', { name: /SSRF/ })).toBeVisible();
+  });
+
+  test('防御策の組合せで、原因を断つ対策が無い場合に警告する', async ({ page }) => {
+    await page.goto('/#/practice/defenses');
+    await page.getByRole('button', { name: '原因を断つ' }).click();
+    await expect(page.getByText(/原因を断つ対策: [1-9]/)).toBeVisible();
+
+    await page.getByRole('button', { name: '検知・低減のみ' }).click();
+    await expect(page.getByText(/原因を断つ対策: 0 件/)).toBeVisible();
+    await expect(page.getByText(/原因を断つ対策が選ばれていません/)).toBeVisible();
+  });
+
+  test('指摘の整理は入力が Markdown に反映される', async ({ page }) => {
+    await page.goto('/#/practice/triage');
+    await page.getByRole('textbox', { name: '記入' }).first().fill('他人の注文が見える');
+    await expect(page.getByText('1 / 5 件を記入済み')).toBeVisible();
+    await expect(page.locator('.triage-preview')).toContainText('他人の注文が見える');
+  });
+
+  test('持ち主の表は教材を切り替えると内容が変わる', async ({ page }) => {
+    await page.goto('/#/practice/owners');
+    await expect(page.getByText('アプリケーション開発').first()).toBeVisible();
+    await page.getByLabel('教材を選ぶ').selectOption('ssrf');
+    await expect(page.getByRole('heading', { name: /接続先を許可リストで限定/ })).toBeVisible();
+  });
+
+  test('OWASP 対応表は版と対応教材を示す', async ({ page }) => {
+    await page.goto('/#/practice/owasp');
+    await expect(page.getByText('OWASP Top 10:2025')).toBeVisible();
+    await expect(page.getByRole('heading', { name: /アクセス制御の不備/ })).toBeVisible();
+    await expect(page.locator('#A01').getByRole('link', { name: /IDOR/ })).toBeVisible();
+  });
+
+  test('横断検索は CWE 番号から逆引きへ辿れる', async ({ page }) => {
+    await page.goto('/#/practice/search');
+    await page.getByRole('searchbox', { name: 'キーワード' }).fill('CWE-79');
+    await expect(page.getByRole('link', { name: /クロスサイトスクリプティング/ }).first()).toBeVisible();
+    await expect(page.getByText(/件/).first()).toBeVisible();
+  });
+
+  test('実務ツールの主要画面に重大なアクセシビリティ違反が無い', async ({ page }) => {
+    for (const path of [
+      '/#/practice',
+      '/#/practice/architecture',
+      '/#/practice/defenses',
+      '/#/practice/triage',
+      '/#/practice/chains',
+      '/#/practice/owners',
+      '/#/practice/owasp',
+      '/#/practice/search',
+    ]) {
+      await page.goto(path);
+      expect(await seriousViolations(page), path).toEqual([]);
+    }
+  });
+});

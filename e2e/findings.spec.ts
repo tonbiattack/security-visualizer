@@ -5,7 +5,7 @@ test.describe('診断の指摘からの逆引き', () => {
     await page.goto('/');
     await page.getByRole('link', { name: /診断の指摘から探す/ }).click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText('診断の指摘から');
-    await expect(page.getByRole('status')).toContainText('23 件');
+    await expect(page.getByRole('status')).toContainText('25 件');
   });
 
   test('CWE 番号で検索し、教材へ遷移できる', async ({ page }) => {

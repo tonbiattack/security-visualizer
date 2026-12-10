@@ -10,6 +10,7 @@ import {
   type RiskTopicId,
 } from '../lib/risk';
 import { NoteList, Segmented, Verdict } from '../components/controls';
+import { createRiskExport, riskExportToJson, riskExportToMarkdown } from '../lib/riskExport';
 
 const TOPIC_SHORT: Record<RiskTopicId, string> = {
   'cookie-flags': 'Cookie',
@@ -46,6 +47,7 @@ export function RiskPage() {
     RISK_TOPICS.some((item) => item.id === requestedTopic) ? (requestedTopic as RiskTopicId) : 'cookie-flags',
   );
   const [answersByTopic, setAnswersByTopic] = useState<Partial<Record<RiskTopicId, RiskAnswers>>>({});
+  const [copiedFormat, setCopiedFormat] = useState<'md' | 'json' | null>(null);
 
   useEffect(() => {
     if (
@@ -79,6 +81,29 @@ export function RiskPage() {
 
   function reset() {
     setAnswersByTopic((previous) => ({ ...previous, [topicId]: {} }));
+  }
+
+  function copyExport(format: 'md' | 'json') {
+    const data = createRiskExport(answersByTopic);
+    const text = format === 'md' ? riskExportToMarkdown(data) : riskExportToJson(data);
+    navigator.clipboard
+      .writeText(text)
+      .then(() => {
+        setCopiedFormat(format);
+        window.setTimeout(() => setCopiedFormat(null), 2400);
+      })
+      .catch(() => setCopiedFormat(null));
+  }
+
+  function downloadExport() {
+    const data = createRiskExport(answersByTopic);
+    const blob = new Blob([riskExportToJson(data)], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'risk-assessment.json';
+    anchor.click();
+    URL.revokeObjectURL(url);
   }
 
   function moveTopicFocus(from: RiskTopicId, delta: number) {
@@ -192,6 +217,27 @@ export function RiskPage() {
           </button>
           <span className="risk__actions-note">回答はブラウザ内だけで扱い、保存・送信しません。</span>
         </div>
+
+        {Object.keys(answersByTopic).length > 0 ? (
+          <div className="risk__export">
+            <h3 className="risk__details-title">回答の持ち出し</h3>
+            <p className="field__hint">
+              回答のあるテーマをまとめて出力します。内容はブラウザ内で組み立て、送信しません。
+              正式な診断結果ではない旨もあわせて出力します。
+            </p>
+            <div className="risk__export-actions">
+              <button type="button" className="btn btn--ghost" onClick={() => copyExport('md')}>
+                {copiedFormat === 'md' ? 'コピーしました' : 'Markdown をコピー'}
+              </button>
+              <button type="button" className="btn btn--ghost" onClick={() => copyExport('json')}>
+                {copiedFormat === 'json' ? 'コピーしました' : 'JSON をコピー'}
+              </button>
+              <button type="button" className="btn btn--ghost" onClick={downloadExport}>
+                JSON をダウンロード
+              </button>
+            </div>
+          </div>
+        ) : null}
 
         <div className="risk__details">
           <h3 className="risk__details-title">判定の内訳</h3>

@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest';
+import { practiceSearch, SEARCH_INDEX } from './practiceSearch';
+
+describe('横断検索', () => {
+  it('教材名の一部と別名で教材が見つかる', () => {
+    const byTitle = practiceSearch('SQL');
+    expect(byTitle.some((entry) => entry.kind === 'lesson' && entry.title.includes('SQL'))).toBe(true);
+
+    const byAlias = practiceSearch('クロスサイトスクリプティング');
+    expect(byAlias.some((entry) => entry.kind === 'lesson' && entry.href === '/lessons/xss')).toBe(true);
+  });
+
+  it('CWE 番号で関連する逆引きに辿れる', () => {
+    const results = practiceSearch('CWE-79');
+    expect(results.some((entry) => entry.kind === 'cwe')).toBe(true);
+    expect(results.some((entry) => entry.kind === 'finding')).toBe(true);
+  });
+
+  it('種類を指定するとその種類だけに絞る', () => {
+    const terms = practiceSearch('セッション', 'term');
+    expect(terms.length).toBeGreaterThan(0);
+    expect(terms.every((entry) => entry.kind === 'term')).toBe(true);
+  });
+
+  it('複数語はすべてを含む項目に絞る', () => {
+    const narrow = practiceSearch('JWT 署名');
+    const wide = practiceSearch('JWT');
+    expect(narrow.length).toBeLessThanOrEqual(wide.length);
+    expect(narrow.every((entry) => entry.kind !== 'owasp')).toBe(true);
+  });
+
+  it('空の検索では何も返さない', () => {
+    expect(practiceSearch('   ')).toEqual([]);
+    expect(practiceSearch('')).toEqual([]);
+  });
+
+  it('索引の参照先が内部パスになっている', () => {
+    for (const entry of SEARCH_INDEX) {
+      expect(entry.href.startsWith('/')).toBe(true);
+      expect(entry.text.length).toBeGreaterThan(0);
+    }
+  });
+});

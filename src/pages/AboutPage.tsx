@@ -156,9 +156,24 @@ export function AboutPage() {
         </p>
       </section>
 
+      <section className="block" aria-labelledby="about-practice">
+        <h2 id="about-practice" className="section-title">
+          <span className="section-title__no">08</span>実務で使う
+        </h2>
+        <p>
+          教材の内容を設計の確認や診断結果の整理に使うための入口を用意しています（<Link to="/practice">実務で使う</Link>）。
+          構成シミュレーター、防御策の組合せ、指摘の整理、影響の連鎖、対策の持ち主、OWASP 対応表、横断検索の 7 つです。
+          条件は架空のもので、入力はブラウザ内だけで計算し、保存・送信しません。
+        </p>
+        <p className="about__hint">
+          結果は判断の材料であり、安全の証明や正式な診断の代わりではありません。確認事項と限界をあわせて読んでください。
+          リスク判定の回答は Markdown / JSON として持ち出せます。
+        </p>
+      </section>
+
       <section className="block" aria-labelledby="about-license">
         <h2 id="about-license" className="section-title">
-          <span className="section-title__no">08</span>ライセンス
+          <span className="section-title__no">09</span>ライセンス
         </h2>
         <p>
           コードは MIT ライセンスです。教材本文の引用・参考にした仕様やドキュメントは、各教材の参考資料に

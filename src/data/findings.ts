@@ -362,7 +362,10 @@ export const FINDINGS: Finding[] = [
     title: 'JWT の署名検証不備',
     english: 'Improper Verification of Cryptographic Signature',
     aliases: ['JWT 署名未検証', 'alg none 許容', 'JWT 改ざん可能', 'verify しない JWT'],
-    cwes: [{ id: 'CWE-347', name: 'Improper Verification of Cryptographic Signature' }],
+    cwes: [
+      { id: 'CWE-347', name: 'Improper Verification of Cryptographic Signature' },
+      { id: 'CWE-345', name: 'Insufficient Verification of Data Authenticity' },
+    ],
     lessonSlug: 'jwt',
     summary:
       '署名を検証しない、または alg: none を受け入れる実装では、本文の role などを書き換えたトークンが通ります。',
@@ -437,7 +440,10 @@ export const FINDINGS: Finding[] = [
     title: 'パスワードの保存方式が弱い',
     english: 'Use of Password Hash With Insufficient Computational Effort',
     aliases: ['平文パスワード保存', 'MD5/SHA-1 で保存', 'ソルトなしハッシュ', 'Weak password hashing'],
-    cwes: [{ id: 'CWE-916', name: 'Use of Password Hash With Insufficient Computational Effort' }],
+    cwes: [
+      { id: 'CWE-916', name: 'Use of Password Hash With Insufficient Computational Effort' },
+      { id: 'CWE-328', name: 'Use of Weak Hash' },
+    ],
     lessonSlug: 'crypto-signature-hash',
     summary:
       '高速なハッシュやソルト無しの保存は、漏洩時に総当たり・レインボーテーブルで破られやすくなります。Argon2 等の低速な方式を使います。',
@@ -556,7 +562,10 @@ export const FINDINGS: Finding[] = [
     title: '依存ライブラリの脆弱性が到達可能',
     english: 'Use of Unmaintained Third Party Components',
     aliases: ['脆弱な依存', 'CVE 未対応', 'サプライチェーン', 'Vulnerable dependency', 'Outdated component'],
-    cwes: [{ id: 'CWE-1104', name: 'Use of Unmaintained Third Party Components' }],
+    cwes: [
+      { id: 'CWE-1104', name: 'Use of Unmaintained Third Party Components' },
+      { id: 'CWE-1395', name: 'Dependency on Vulnerable Third-Party Component' },
+    ],
     lessonSlug: 'dependency-risk',
     summary:
       'CVE があるだけで影響を受けるとは限りません。該当機能の利用と外部入力の到達を確認し、到達する場合は修正版へ更新します。',
@@ -574,5 +583,54 @@ export const FINDINGS: Finding[] = [
       },
     ],
   },
+  {
+    id: 'weak-encryption',
+    title: '暗号化の方式・モード・乱数が不適切',
+    english: 'Use of a Broken or Risky Cryptographic Algorithm',
+    aliases: ['危険な暗号方式', 'ECB モード', '独自暗号', '弱い乱数', 'Weak cipher', 'Insecure mode'],
+    cwes: [
+      { id: 'CWE-327', name: 'Use of a Broken or Risky Cryptographic Algorithm' },
+      { id: 'CWE-330', name: 'Use of Insufficiently Random Values' },
+    ],
+    lessonSlug: 'crypto-encryption',
+    riskTopic: 'cookie-flags',
+    summary:
+      '方式・モード・乱数の選択が目的に合っていないと、暗号化しても守れません。用途ごとに要件を決め、標準的な構成から外れていないかを確認します。',
+    keywords: ['暗号', 'ECB', 'AES-GCM', 'nonce', '乱数', '暗号モード', '鍵', '方式選定'],
+    references: [
+      {
+        title: 'CWE-327: Use of a Broken or Risky Cryptographic Algorithm',
+        url: 'https://cwe.mitre.org/data/definitions/327.html',
+        source: 'その他',
+      },
+      {
+        title: 'CWE-330: Use of Insufficiently Random Values',
+        url: 'https://cwe.mitre.org/data/definitions/330.html',
+        source: 'その他',
+      },
+    ],
+  },
+  {
+    id: 'oauth-pkce-missing',
+    title: 'OAuth の認可コード横取りへの対策不足（PKCE 未使用）',
+    english: 'Missing PKCE in Authorization Code Flow',
+    aliases: ['PKCE 未実装', '認可コード横取り', 'code interception', 'OAuth code flow'],
+    cwes: [{ id: 'CWE-287', name: 'Improper Authentication' }],
+    lessonSlug: 'oauth-pkce',
+    summary:
+      '認可コードを横取りされても交換できないよう、PKCE の検証子とチャレンジを一致させます。公開クライアントでは必須として扱います。',
+    keywords: ['OAuth', 'PKCE', '認可コード', 'code_verifier', 'public client', '認証'],
+    references: [
+      {
+        title: 'RFC 7636: Proof Key for Code Exchange',
+        url: 'https://datatracker.ietf.org/doc/html/rfc7636',
+        source: 'RFC',
+      },
+      {
+        title: 'CWE-287: Improper Authentication',
+        url: 'https://cwe.mitre.org/data/definitions/287.html',
+        source: 'その他',
+      },
+    ],
+  },
 ];
-

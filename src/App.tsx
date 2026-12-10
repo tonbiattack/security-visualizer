@@ -6,6 +6,14 @@ import { LessonPage } from './pages/LessonPage';
 import { FindingsPage } from './pages/FindingsPage';
 import { RiskPage } from './pages/RiskPage';
 import { AboutPage } from './pages/AboutPage';
+import { PracticePage } from './pages/PracticePage';
+import { ArchitecturePage } from './pages/ArchitecturePage';
+import { DefensesPage } from './pages/DefensesPage';
+import { ChainPage } from './pages/ChainPage';
+import { OwnersPage } from './pages/OwnersPage';
+import { OwaspPage } from './pages/OwaspPage';
+import { SearchPage } from './pages/SearchPage';
+import { TriagePage } from './pages/TriagePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 function BrandMark() {
@@ -82,6 +90,7 @@ function Shell() {
             </NavLink>
             <NavLink to="/findings">逆引き検索</NavLink>
             <NavLink to="/risk">リスク判定</NavLink>
+            <NavLink to="/practice">実務で使う</NavLink>
             <NavLink to="/about">この教材について</NavLink>
             <a
               href="https://github.com/tonbiattack/security-visualizer"
@@ -103,6 +112,14 @@ function Shell() {
           <Route path="/findings" element={<FindingsPage />} />
           <Route path="/risk" element={<RiskPage />} />
           <Route path="/about" element={<AboutPage />} />
+          <Route path="/practice" element={<PracticePage />} />
+          <Route path="/practice/architecture" element={<ArchitecturePage />} />
+          <Route path="/practice/defenses" element={<DefensesPage />} />
+          <Route path="/practice/triage" element={<TriagePage />} />
+          <Route path="/practice/chains" element={<ChainPage />} />
+          <Route path="/practice/owners" element={<OwnersPage />} />
+          <Route path="/practice/owasp" element={<OwaspPage />} />
+          <Route path="/practice/search" element={<SearchPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
