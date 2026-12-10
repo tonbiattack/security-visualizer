@@ -77,7 +77,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
-  scroll-padding-top: 104px;
+  scroll-padding-top: 120px;
 }
 
 body {
@@ -194,7 +194,9 @@ html {
   padding: 12px 28px;
   display: flex;
   align-items: center;
-  gap: 24px;
+  flex-wrap: wrap;
+  column-gap: 24px;
+  row-gap: 4px;
 }
 
 .brand {
@@ -204,6 +206,7 @@ html {
   color: var(--ink);
   text-decoration: none;
   margin-right: auto;
+  flex-shrink: 0;
 }
 
 .brand__mark {
@@ -225,6 +228,9 @@ html {
   font-weight: 700;
   letter-spacing: 0.01em;
 }
+
+.brand__name,
+.brand__tag { white-space: nowrap; }
 
 .brand__tag {
   font-family: var(--font-sans);
@@ -276,6 +282,7 @@ html {
   font-size: 0.74rem;
   padding: 5px 7px;
   cursor: pointer;
+  white-space: nowrap;
   transition: color 0.15s ease, border-color 0.15s ease;
 }
 
@@ -2832,7 +2839,7 @@ kbd {
 
 /* ---- 実務ツール（設計レビュー / 比較 / 構成図 / ケース / クイズ） ---- */
 
-.site-header__controls { display: flex; align-items: center; gap: 0.6rem; }
+.site-header__controls { display: flex; align-items: center; gap: 0.6rem; flex-shrink: 0; white-space: nowrap; }
 
 .lang-switch {
   padding: 0.26rem 0.5rem;
@@ -3009,3 +3016,7 @@ kbd {
 }
 .builder-palette .btn { border: 1px solid var(--rule-strong); background: var(--paper); }
 .builder-palette .btn:hover:not(:disabled) { border-color: var(--ink); }
+
+@media (max-width: 1500px) {
+  .site-nav a[href="#/about"] { display: none; }
+}
