@@ -158,6 +158,15 @@ function Shell() {
               GitHub
               <span className="visually-hidden">{text.newTab}</span>
             </a>
+            <a
+              href="https://tonbiattack.github.io/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${text.footerMore}${text.newTab}`}
+            >
+              {text.footerMore}
+              <span aria-hidden="true"> ↗</span>
+            </a>
             <span>MIT License</span>
           </div>
         </div>
