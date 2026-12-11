@@ -30,6 +30,7 @@ export interface ShellText {
   langSwitch: string;
   footer: string;
   footerPolicy: string;
+  footerMore: string;
   heroTitle: string;
   heroLead: string;
   startLessons: string;
@@ -54,6 +55,7 @@ export const SHELL_TEXT: Record<Lang, ShellText> = {
     themeSwitch: (label: string) => `配色を切り替える（現在: ${label}）`,
     langSwitch: '表示言語を切り替える（日本語 / English）',
     footer: '学習用の教材です。外部への攻撃・診断・スキャンは行いません。実際のシステムへの適用は、各自の環境と組織のルールに従ってください。',
+    footerMore: '他のアプリを見る',
     footerPolicy: '方針と使い方',
     heroTitle: '安全かどうかは、設計と前提で決まる。',
     heroLead: 'Webセキュリティの判断を、教材・シミュレーション・チェックリストで確かめる。すべてブラウザ内で完結します。',
@@ -77,6 +79,7 @@ export const SHELL_TEXT: Record<Lang, ShellText> = {
     themeSwitch: (label: string) => `Switch theme (current: ${label})`,
     langSwitch: 'Switch display language (Japanese / English)',
     footer: 'Lesson content is for learning. No real attacks, scans or diagnostics are performed. Apply to real systems under your own rules.',
+    footerMore: 'See other apps',
     footerPolicy: 'Policy & usage',
     heroTitle: 'Safety is decided by design and assumptions.',
     heroLead: 'Check web security judgement with lessons, simulations and checklists. Everything runs in your browser.',
