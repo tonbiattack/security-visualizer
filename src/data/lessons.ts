@@ -1,56 +1,66 @@
 import type { Lesson } from '../types'
 
-import httpTls from '../lessons/http-tls'
-import cryptoEncryption from '../lessons/crypto-encryption'
-import cryptoSignatureHash from '../lessons/crypto-signature-hash'
-import cookieAttributes from '../lessons/cookie-attributes'
-import sameOriginCors from '../lessons/same-origin-cors'
-import cspClickjacking from '../lessons/csp-clickjacking'
-import xss from '../lessons/xss'
-import csrf from '../lessons/csrf'
-import sqlInjection from '../lessons/sql-injection'
-import ssrf from '../lessons/ssrf'
-import sessionIdor from '../lessons/session-idor'
-import jwt from '../lessons/jwt'
-import oauthPkce from '../lessons/oauth-pkce'
-import defenseInDepth from '../lessons/defense-in-depth'
-import reverseProxyTls from '../lessons/reverse-proxy-tls'
-import dependencyRisk from '../lessons/dependency-risk'
-import directoryTraversal from '../lessons/directory-traversal'
-import commandInjection from '../lessons/command-injection'
-import errorInformationLeak from '../lessons/error-information-leak'
-import sessionFixation from '../lessons/session-fixation'
-import openRedirect from '../lessons/open-redirect'
+/**
+ * 教材モジュールをまとめて読み込む。各教材は `default`（日本語）と、
+ * 翻訳が済んでいれば `lessonEn`（英語）をエクスポートする。
+ * 新しい教材を足すときは、ディレクトリを作って下の ORDER に slug を足すだけでよい。
+ */
+const modules = import.meta.glob<{ default: Lesson; lessonEn?: Lesson }>('../lessons/*/index.tsx', {
+  eager: true,
+})
+
+const BY_PATH_SLUG = new Map<string, { ja: Lesson; en?: Lesson }>()
+for (const [path, module] of Object.entries(modules)) {
+  const slug = path.split('/')[2]
+  if (!slug) continue
+  BY_PATH_SLUG.set(slug, { ja: module.default, en: module.lessonEn })
+}
 
 /**
  * 教材の並び順。ここが一覧・前後ナビの正本になる。
- * 新しい教材を追加するときは、レッスンファイルを作ってこの配列に足すだけでよい。
  */
-export const LESSONS: Lesson[] = [
-  httpTls,
-  cryptoEncryption,
-  cryptoSignatureHash,
-  cookieAttributes,
-  sameOriginCors,
-  cspClickjacking,
-  xss,
-  csrf,
-  sqlInjection,
-  ssrf,
-  sessionIdor,
-  jwt,
-  oauthPkce,
-  defenseInDepth,
-  reverseProxyTls,
-  dependencyRisk,
-  directoryTraversal,
-  commandInjection,
-  errorInformationLeak,
-  sessionFixation,
-  openRedirect,
+const ORDER = [
+  'http-tls',
+  'crypto-encryption',
+  'crypto-signature-hash',
+  'cookie-attributes',
+  'same-origin-cors',
+  'csp-clickjacking',
+  'xss',
+  'csrf',
+  'sql-injection',
+  'ssrf',
+  'session-idor',
+  'jwt',
+  'oauth-pkce',
+  'defense-in-depth',
+  'reverse-proxy-tls',
+  'dependency-risk',
+  'directory-traversal',
+  'command-injection',
+  'error-information-leak',
+  'session-fixation',
+  'open-redirect',
 ]
 
+export const LESSONS: Lesson[] = ORDER.map((slug) => {
+  const entry = BY_PATH_SLUG.get(slug)
+  if (!entry) throw new Error(`教材モジュールが見つかりません: ${slug}`)
+  return entry.ja
+})
+
 const BY_SLUG = new Map(LESSONS.map((lesson) => [lesson.slug, lesson]))
+
+/** 英語版の本文。未翻訳の教材は日本語にフォールバックする。 */
+const BY_SLUG_EN = new Map<string, Lesson>()
+for (const [slug, entry] of BY_PATH_SLUG) {
+  if (entry.en) BY_SLUG_EN.set(slug, entry.en)
+}
+
+export function getLessonEn(slug: string | undefined): Lesson | undefined {
+  if (!slug) return undefined
+  return BY_SLUG_EN.get(slug)
+}
 
 export function getLesson(slug: string | undefined): Lesson | undefined {
   if (!slug) return undefined

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SINK_CONTEXTS, escapeFor, escapeHtml, previewRender } from './xss';
+import { escapeFor, escapeHtml, previewRender, sinkContexts } from './xss';
 
 describe('escapeHtml', () => {
   it('5 つの特殊文字を実体参照へ変換する', () => {
@@ -56,16 +56,17 @@ describe('previewRender', () => {
   });
 });
 
-describe('SINK_CONTEXTS', () => {
+describe('sinkContexts', () => {
   it('4 つの出力文脈を定義している', () => {
-    expect(SINK_CONTEXTS.map((context) => context.id)).toEqual([
+    expect(sinkContexts('ja').map((context) => context.id)).toEqual([
       'html-text',
       'attribute',
       'js-string',
       'url',
     ]);
-    for (const context of SINK_CONTEXTS) {
+    for (const context of sinkContexts('ja')) {
       expect(context.guidance.length).toBeGreaterThan(10);
     }
   });
 });
+

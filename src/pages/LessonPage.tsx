@@ -4,9 +4,10 @@ import { CodeBlock } from '../components/CodeBlock';
 import { FlowDiagram } from '../components/FlowDiagram';
 import { ReferenceList } from '../components/ReferenceList';
 import { CATEGORY_MAP } from '../data/categories';
-import { LESSONS, getLesson } from '../data/lessons';
+import { LESSONS, getLesson, getLessonEn } from '../data/lessons';
 import { lessonEn } from '../data/lessonsI18n';
 import { useHomeText, useLessonText } from '../lib/i18n';
+import type { Lesson } from '../types';
 import { useShell } from '../lib/lang';
 import { SITE_URL, copyText, lessonImageUrl, lessonUrl } from '../lib/share';
 import {
@@ -19,14 +20,50 @@ import {
 } from '../data/review';
 
 const SECTIONS = [
-  { id: 'overview', no: '01', label: '概要' },
-  { id: 'conditions', no: '02', label: '発生条件と被害' },
-  { id: 'mechanism', no: '03', label: '仕組みの図解' },
-  { id: 'demo', no: '04', label: '対策前後の比較' },
-  { id: 'code', no: '05', label: 'コードで比べる' },
-  { id: 'limits', no: '06', label: '限界と注意' },
-  { id: 'references', no: '07', label: '参考資料' },
+  { id: 'overview', no: '01', ja: '概要', en: 'Overview' },
+  { id: 'conditions', no: '02', ja: '発生条件と被害', en: 'Conditions and impact' },
+  { id: 'mechanism', no: '03', ja: '仕組みの図解', en: 'How it works' },
+  { id: 'demo', no: '04', ja: '対策前後の比較', en: 'Before and after' },
+  { id: 'code', no: '05', ja: 'コードで比べる', en: 'Compare the code' },
+  { id: 'limits', no: '06', ja: '限界と注意', en: 'Limits and caveats' },
+  { id: 'references', no: '07', ja: '参考資料', en: 'References' },
 ];
+
+const CHROME = {
+  ja: {
+    conditions: '発生条件',
+    impact: '成立したときの被害',
+    demoLead:
+      '条件を切り替えて、同じ操作が「対策前」と「対策後」でどう変わるかを確認してください。表示はすべて模擬で、実際の通信や実行は行いません。',
+    referencesLead:
+      '仕様と実装の一次情報です。教材の説明は簡略化しているため、判断が必要な場面では必ず原典を確認してください。',
+    reviewed: '最終確認',
+    sources: '出典',
+    nextReview: '次回見直しの目安',
+    reviewDue: '見直しの目安を過ぎています。仕様が変わっている可能性があるため、原典を確認してください。',
+    volatile: '仕様変更の影響を受けやすい教材です。',
+    pager: '前後の教材',
+    prev: '前の教材',
+    next: '次の教材',
+  },
+  en: {
+    conditions: 'Trigger conditions',
+    impact: 'Impact when it works',
+    demoLead:
+      'Switch the conditions and compare the same operation before and after the control. Everything shown is simulated; no network traffic or code runs.',
+    referencesLead:
+      'Primary sources for the specification and the implementation. The lesson simplifies, so check the original when a decision depends on it.',
+    reviewed: 'Last reviewed',
+    sources: 'Sources',
+    nextReview: 'Next review',
+    reviewDue: 'The review date has passed. Check the primary sources in case the specs have changed.',
+    volatile: 'This lesson is sensitive to specification changes.',
+    pager: 'Lesson navigation',
+    prev: 'Previous lesson',
+    next: 'Next lesson',
+  },
+};
+
 
 export function LessonPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -34,9 +71,13 @@ export function LessonPage() {
   const { lang } = useShell();
   const lt = useLessonText(lang);
   const ht = useHomeText(lang);
-  const en = lang === 'en' && lesson ? lessonEn(lesson.slug) : undefined;
-  const title = en?.title ?? lesson?.title ?? '';
-  const summary = en?.summary ?? lesson?.summary ?? '';
+  const c = CHROME[lang];
+  const sec = (id: string) => SECTIONS.find((section) => section.id === id)?.[lang] ?? '';
+  const enBody = lang === 'en' && lesson ? getLessonEn(lesson.slug) : undefined;
+  const shown = enBody ?? lesson;
+  const en = lang === 'en' && lesson && !enBody ? lessonEn(lesson.slug) : undefined;
+  const title = en?.title ?? shown?.title ?? '';
+  const summary = en?.summary ?? shown?.summary ?? '';
   const categoryLabel = lesson ? (ht.categories[lesson.category]?.label ?? CATEGORY_MAP.get(lesson.category)?.label ?? '') : '';
   const [copied, setCopied] = useState(false);
 
@@ -87,7 +128,9 @@ export function LessonPage() {
   const index = LESSONS.findIndex((item) => item.slug === lesson.slug);
   const prev = index > 0 ? LESSONS[index - 1] : null;
   const next = index >= 0 && index < LESSONS.length - 1 ? LESSONS[index + 1] : null;
-  const Demo = lesson.demo.Component;
+  if (!shown) return null;
+  const Demo = shown.demo.Component;
+  const pagerTitle = (item: Lesson | null) => (item ? (lang === 'en' ? getLessonEn(item.slug)?.title ?? item.title : item.title) : '');
 
   return (
     <article className="lesson">
@@ -105,7 +148,7 @@ export function LessonPage() {
         <p className="lesson__meta">
           <span>{categoryLabel}</span>
           <span aria-hidden="true">·</span>
-          <span>{lt.minutes(lesson.minutes)}</span>
+          <span>{lt.minutes(shown.minutes)}</span>
           <span aria-hidden="true">·</span>
           <button
             type="button"
@@ -134,7 +177,7 @@ export function LessonPage() {
           </span>
         </p>
         <ul className="lesson__tags" aria-label={lang === 'en' ? 'Tags' : 'タグ'}>
-          {(en?.tags ?? lesson.tags).map((tag) => (
+          {(enBody?.tags ?? en?.tags ?? lesson.tags).map((tag) => (
             <li key={tag} className="tag">
               {tag}
             </li>
@@ -148,7 +191,7 @@ export function LessonPage() {
               : '外部への攻撃・診断・スキャンは行いません。図解とブラウザ内の模擬操作だけで、成立条件と対策を比較します。'}
           </p>
         </div>
-        {lang === 'en' && lt.partial ? <p className="lesson__notice">{lt.partial}</p> : null}
+        {lang === 'en' && !enBody && lt.partial ? <p className="lesson__notice">{lt.partial}</p> : null}
       </header>
 
       <div className="lesson__layout">
@@ -169,7 +212,7 @@ export function LessonPage() {
                   }}
                 >
                   <span className="toc__no">{section.no}</span>
-                  {section.label}
+                  {section[lang]}
                 </button>
               </li>
             ))}
@@ -179,30 +222,30 @@ export function LessonPage() {
         <div className="lesson__main">
           <section id="overview" className="block" aria-labelledby="h-overview">
             <h2 id="h-overview" className="section-title">
-              <span className="section-title__no">01</span>概要
+              <span className="section-title__no">01</span>{sec('overview')}
             </h2>
-            {lesson.overview.map((paragraph) => (
+            {shown.overview.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
           </section>
 
           <section id="conditions" className="block" aria-labelledby="h-conditions">
             <h2 id="h-conditions" className="section-title">
-              <span className="section-title__no">02</span>発生条件と被害
+              <span className="section-title__no">02</span>{sec('conditions')}
             </h2>
             <div className="split">
               <div className="panel">
-                <h3 className="panel__title">発生条件</h3>
+                <h3 className="panel__title">{c.conditions}</h3>
                 <ul className="list">
-                  {lesson.conditions.map((item) => (
+                  {shown.conditions.map((item) => (
                     <li key={item}>{item}</li>
                   ))}
                 </ul>
               </div>
               <div className="panel panel--warn">
-                <h3 className="panel__title">成立したときの被害</h3>
+                <h3 className="panel__title">{c.impact}</h3>
                 <ul className="list">
-                  {lesson.impact.map((item) => (
+                  {shown.impact.map((item) => (
                     <li key={item}>{item}</li>
                   ))}
                 </ul>
@@ -212,50 +255,47 @@ export function LessonPage() {
 
           <section id="mechanism" className="block" aria-labelledby="h-mechanism">
             <h2 id="h-mechanism" className="section-title">
-              <span className="section-title__no">03</span>仕組みの図解
+              <span className="section-title__no">03</span>{sec('mechanism')}
             </h2>
-            <FlowDiagram steps={lesson.mechanism.steps} caption={lesson.mechanism.caption} />
+            <FlowDiagram steps={shown.mechanism.steps} caption={shown.mechanism.caption} />
           </section>
 
           <section id="demo" className="block" aria-labelledby="h-demo">
             <h2 id="h-demo" className="section-title">
-              <span className="section-title__no">04</span>対策前後の比較
+              <span className="section-title__no">04</span>{sec('demo')}
             </h2>
-            <p className="block__lead">
-              条件を切り替えて、同じ操作が「対策前」と「対策後」でどう変わるかを確認してください。
-              表示はすべて模擬で、実際の通信や実行は行いません。
-            </p>
+            <p className="block__lead">{c.demoLead}</p>
             <Demo />
           </section>
 
           <section id="code" className="block" aria-labelledby="h-code">
             <h2 id="h-code" className="section-title">
-              <span className="section-title__no">05</span>コードで比べる
+              <span className="section-title__no">05</span>{sec('code')}
             </h2>
             <div className="code-pair">
               <CodeBlock
-                title={lesson.badCode.title}
-                code={lesson.badCode.code}
-                lang={lesson.badCode.lang}
+                title={shown.badCode.title}
+                code={shown.badCode.code}
+                lang={shown.badCode.lang}
                 tone="bad"
-                note={lesson.badCode.note}
+                note={shown.badCode.note}
               />
               <CodeBlock
-                title={lesson.goodCode.title}
-                code={lesson.goodCode.code}
-                lang={lesson.goodCode.lang}
+                title={shown.goodCode.title}
+                code={shown.goodCode.code}
+                lang={shown.goodCode.lang}
                 tone="good"
-                note={lesson.goodCode.note}
+                note={shown.goodCode.note}
               />
             </div>
           </section>
 
           <section id="limits" className="block" aria-labelledby="h-limits">
             <h2 id="h-limits" className="section-title">
-              <span className="section-title__no">06</span>限界と注意
+              <span className="section-title__no">06</span>{sec('limits')}
             </h2>
             <ul className="list list--limits">
-              {lesson.limits.map((item) => (
+              {shown.limits.map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>
@@ -263,52 +303,48 @@ export function LessonPage() {
 
           <section id="references" className="block" aria-labelledby="h-references">
             <h2 id="h-references" className="section-title">
-              <span className="section-title__no">07</span>参考資料
+              <span className="section-title__no">07</span>{sec('references')}
             </h2>
-            <p className="block__lead">
-              仕様と実装の一次情報です。教材の説明は簡略化しているため、判断が必要な場面では必ず原典を確認してください。
-            </p>
+            <p className="block__lead">{c.referencesLead}</p>
             <dl className="review-meta">
               <div className="review-meta__row">
-                <dt>最終確認</dt>
+                <dt>{c.reviewed}</dt>
                 <dd>{formatDate(LAST_REVIEWED)}</dd>
               </div>
               <div className="review-meta__row">
-                <dt>出典</dt>
-                <dd>{lesson.references.length} 件</dd>
+                <dt>{c.sources}</dt>
+                <dd>{lang === 'en' ? `${shown.references.length} sources` : `${shown.references.length} 件`}</dd>
               </div>
               <div className="review-meta__row">
-                <dt>次回見直しの目安</dt>
+                <dt>{c.nextReview}</dt>
                 <dd>{formatDate(nextReviewDate())}</dd>
               </div>
             </dl>
             {isReviewDue() ? (
-              <p className="review-note review-note--due">
-                見直しの目安を過ぎています。仕様が変わっている可能性があるため、原典を確認してください。
-              </p>
+              <p className="review-note review-note--due">{c.reviewDue}</p>
             ) : null}
             {VOLATILE_LESSONS[lesson.slug] ? (
               <p className="review-note">
-                <strong>仕様変更の影響を受けやすい教材です。</strong> {VOLATILE_LESSONS[lesson.slug]}
+                <strong>{c.volatile}</strong> {VOLATILE_LESSONS[lesson.slug]}
               </p>
             ) : null}
             <p className="review-note review-note--scope">{REVIEW_SCOPE}</p>
-            <ReferenceList references={lesson.references} />
+            <ReferenceList references={shown.references} />
           </section>
 
-          <nav className="lesson__pager" aria-label="前後の教材">
+          <nav className="lesson__pager" aria-label={c.pager}>
             {prev ? (
               <Link className="pager pager--prev" to={`/lessons/${prev.slug}`}>
-                <span className="pager__label">前の教材</span>
-                <span className="pager__title">{prev.title}</span>
+                <span className="pager__label">{c.prev}</span>
+                <span className="pager__title">{pagerTitle(prev)}</span>
               </Link>
             ) : (
               <span />
             )}
             {next ? (
               <Link className="pager pager--next" to={`/lessons/${next.slug}`}>
-                <span className="pager__label">次の教材</span>
-                <span className="pager__title">{next.title}</span>
+                <span className="pager__label">{c.next}</span>
+                <span className="pager__title">{pagerTitle(next)}</span>
               </Link>
             ) : (
               <span />
@@ -319,3 +355,8 @@ export function LessonPage() {
     </article>
   );
 }
+
+
+
+
+

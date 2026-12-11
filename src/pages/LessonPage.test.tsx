@@ -19,11 +19,19 @@ function renderLesson(slug: string, lang: 'ja' | 'en' = 'ja') {
 }
 
 describe('LessonPage', () => {
-  it('英語表示では英語のタイトル・要約と翻訳中の注記を出す', () => {
+  it('英語表示では本文も英語になり、翻訳中の注記は出さない', () => {
     renderLesson('xss', 'en');
     expect(
       screen.getByRole('heading', { level: 1, name: 'Cross-site scripting (XSS) — getting the output context wrong' }),
     ).toBeInTheDocument();
+    expect(screen.getByText(/XSS is a vulnerability where user input is interpreted as code/)).toBeInTheDocument();
+    expect(screen.getByText('Trigger conditions')).toBeInTheDocument();
+    expect(screen.queryByText(/still in Japanese while translation is in progress/)).not.toBeInTheDocument();
+  });
+
+  it('未翻訳の教材は日本語の本文に翻訳中の注記を添える', () => {
+    renderLesson('jwt', 'en');
+    expect(screen.getByRole('heading', { level: 1, name: /JWT — a readable token/ })).toBeInTheDocument();
     expect(screen.getByText(/still in Japanese while translation is in progress/)).toBeInTheDocument();
   });
 

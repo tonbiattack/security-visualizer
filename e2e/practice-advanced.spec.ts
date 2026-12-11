@@ -61,6 +61,10 @@ test.describe('表示言語', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: /Cross-site scripting \(XSS\)/ }),
     ).toBeVisible();
+    await expect(page.getByText(/XSS is a vulnerability where user input is interpreted as code/)).toBeVisible();
+    await expect(page.getByText(/still in Japanese while translation is in progress/)).toHaveCount(0);
+
+    await page.goto('/#/lessons/jwt');
     await expect(page.getByText(/still in Japanese while translation is in progress/)).toBeVisible();
 
     await page.reload();

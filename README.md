@@ -108,14 +108,17 @@ node scripts/design-cli.mjs compare before.json after.json --json
 英語表示の範囲:
 
 - ナビゲーション、ホーム（ヒーロー・入口・教材一覧・検索語の一致）、教材のタイトルと要約、About、Practice（ツール名と説明）、実務ツールのタイトルと説明
-- 教材本文（セクションの文章・図・シミュレーション）は日本語のままです。英語ページには「本文は翻訳中」の注記を表示します
-- 教材の英語タイトル・要約は `src/data/lessonsI18n.ts` の `LESSON_I18N` に登録し、日本語と1対1で対応させます
+- 教材本文（セクションの文章・図・シミュレーション・コード例）は、翻訳が済んだ教材だけ英語で表示します。未翻訳の教材は日本語のまま表示し、「本文は翻訳中」の注記を出します
+- 2026-12-11 時点の翻訳済み教材は [HTTP/TLS](https://practical-security.dev/#/lessons/http-tls)、[CSP](https://practical-security.dev/#/lessons/csp-clickjacking)、[XSS](https://practical-security.dev/#/lessons/xss)、[CSRF](https://practical-security.dev/#/lessons/csrf)、[SQL インジェクション](https://practical-security.dev/#/lessons/sql-injection) の 5 本です。残りは Issue #45 で管理しています
 
-英語を追加する場合:
+教材本文を翻訳する場合:
 
-1. `src/data/lessonsI18n.ts` の `LESSON_I18N` に slug をキーとして title / summary を追加（日本語の教材と対応させる）
-2. 必要に応じてタグやカテゴリ表示は `i18n.ts` の `HOME_TEXT.en` を更新
-3. `HomePage.test.tsx` と `practice-advanced.spec.ts` の表示言語テストで、英語表示と再読み込み後の保持を確認
+1. 教材ファイル内の文字列を `TEXT.ja` / `TEXT.en` に分け、`buildLesson(lang)` のような関数で組み立てる（既存の翻訳済み教材を参照）
+2. 教材が `src/lib/*.ts` の判定ロジックを使う場合は、その関数に `lang` 引数を足し、既定を `ja` にして日本語の文言と判定結果を変えない
+3. ファイル末尾で `export const lessonJa` と `export const lessonEn` を出し、`export default lessonJa` を維持する（登録は `src/data/lessons.ts` が自動で行う）
+4. タイトル・要約の `LESSON_I18N` は不要になるため、該当する slug があれば削除する
+5. `npx tsc -b`、`npx vitest run`、`npx playwright test` を通し、英語表示で本文が切り替わることを確認する
+
 
 ## 開発
 
