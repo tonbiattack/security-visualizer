@@ -9,9 +9,9 @@ export const SITE_URL = 'https://tonbiattack.github.io/security-visualizer';
 
 export const SITE_NAME = 'Security Visualizer';
 
-/** 教材の静的な URL。OGP の og:url と共有ボタンで使う。 */
-export function lessonUrl(slug: string): string {
-  return `${SITE_URL}/lessons/${slug}/`;
+/** 教材の静的な URL。OGP の og:url と共有ボタンで使う。言語ごとに入口が分かれる。 */
+export function lessonUrl(slug: string, lang: 'ja' | 'en' = 'ja'): string {
+  return lang === 'en' ? `${SITE_URL}/en/lessons/${slug}/` : `${SITE_URL}/lessons/${slug}/`;
 }
 
 /** 教材の OGP 画像。 */

@@ -1,9 +1,9 @@
 /**
- * 教材ごとの静的な入口ページを作る。
+ * 教材ごとの静的な入口ページを作る（日本語 / 英語）。
  *
  * アプリ本体はハッシュルーティングの SPA なので、クローラーやチャットのプレビューには
- * 教材ごとの URL（/lessons/<slug>/）を用意する。ページ自体は OGP を返し、ブラウザでは
- * 同じ教材へ転送するだけ。
+ * 教材ごとの URL（/lessons/<slug>/ と /en/lessons/<slug>/）を用意する。ページ自体は
+ * OGP と hreflang を返し、ブラウザでは同じ教材へ転送するだけ。
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,42 +21,54 @@ function escapeHtml(text) {
     .replace(/"/g, '&quot;');
 }
 
-function page(lesson) {
-  const url = `${SITE}/lessons/${lesson.slug}/`;
+function alternates(jaUrl, enUrl) {
+  return `<link rel="alternate" hreflang="ja" href="${jaUrl}">
+<link rel="alternate" hreflang="en" href="${enUrl}">
+<link rel="alternate" hreflang="x-default" href="${jaUrl}">`;
+}
+
+function lessonPage(lesson, lang) {
+  const en = lang === 'en';
+  const url = en ? `${SITE}/en/lessons/${lesson.slug}/` : `${SITE}/lessons/${lesson.slug}/`;
+  const jaUrl = `${SITE}/lessons/${lesson.slug}/`;
+  const enUrl = `${SITE}/en/lessons/${lesson.slug}/`;
   const image = `${SITE}/og/${lesson.slug}.png`;
-  const title = `${lesson.title} — Security Visualizer`;
+  const title = en ? lesson.en.title : lesson.title;
+  const summary = en ? lesson.en.summary : lesson.summary;
+  const tags = en ? lesson.en.tags : lesson.tags;
   const jsonLd = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'LearningResource',
-    name: lesson.title,
-    description: lesson.summary,
+    name: title,
+    description: summary,
     url,
-    inLanguage: 'ja',
-    educationalLevel: '入門〜中級',
+    inLanguage: lang,
+    educationalLevel: en ? 'Beginner to intermediate' : '入門〜中級',
     isPartOf: { '@type': 'WebSite', name: 'Security Visualizer', url: `${SITE}/` },
-    keywords: (lesson.tags ?? []).join(', '),
+    keywords: (tags ?? []).join(', '),
   }).replace(/</g, '\\u003c');
 
   return `<!doctype html>
-<html lang="ja">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(title)}</title>
-<meta name="description" content="${escapeHtml(lesson.summary)}">
+<title>${escapeHtml(`${title} — Security Visualizer`)}</title>
+<meta name="description" content="${escapeHtml(summary)}">
 <link rel="canonical" href="${url}">
+${alternates(jaUrl, enUrl)}
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Security Visualizer">
-<meta property="og:title" content="${escapeHtml(lesson.title)}">
-<meta property="og:description" content="${escapeHtml(lesson.summary)}">
+<meta property="og:title" content="${escapeHtml(title)}">
+<meta property="og:description" content="${escapeHtml(summary)}">
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${image}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:locale" content="ja_JP">
+<meta property="og:locale" content="${en ? 'en_US' : 'ja_JP'}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="${escapeHtml(lesson.title)}">
-<meta name="twitter:description" content="${escapeHtml(lesson.summary)}">
+<meta name="twitter:title" content="${escapeHtml(title)}">
+<meta name="twitter:description" content="${escapeHtml(summary)}">
 <meta name="twitter:image" content="${image}">
 <script type="application/ld+json">${jsonLd}</script>
 <script>location.replace('../../#/lessons/${lesson.slug}')</script>
@@ -65,9 +77,9 @@ function page(lesson) {
 <body>
 <main>
 <p><a href="../../">Security Visualizer</a></p>
-<h1>${escapeHtml(lesson.title)}</h1>
-<p>${escapeHtml(lesson.summary)}</p>
-<p><a href="../../#/lessons/${lesson.slug}">教材を開く</a></p>
+<h1>${escapeHtml(title)}</h1>
+<p>${escapeHtml(summary)}</p>
+<p><a href="../../#/lessons/${lesson.slug}">${en ? 'Open the lesson' : '教材を開く'}</a></p>
 </main>
 </body>
 </html>
@@ -80,38 +92,56 @@ if (!fs.existsSync(distDir)) {
 
 const lessons = await readLessons(root);
 for (const lesson of lessons) {
-  const target = path.join(distDir, 'lessons', lesson.slug, 'index.html');
-  fs.mkdirSync(path.dirname(target), { recursive: true });
-  fs.writeFileSync(target, page(lesson), 'utf8');
-  if (!fs.existsSync(target)) throw new Error(`${target} を書き込めませんでした`);
+  for (const lang of ['ja', 'en']) {
+    const target =
+      lang === 'en'
+        ? path.join(distDir, 'en', 'lessons', lesson.slug, 'index.html')
+        : path.join(distDir, 'lessons', lesson.slug, 'index.html');
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, lessonPage(lesson, lang), 'utf8');
+    if (!fs.existsSync(target)) throw new Error(`${target} を書き込めませんでした`);
+  }
 }
 
 const ROUTES = [
-  ['findings', '逆引き検索', '診断の指摘名から、対応する教材へ逆引きできます。'],
-  ['risk', 'リスク判定', '構成の条件から、危険性の成立条件と残存リスクを整理します。'],
-  ['practice', '実務で使う', '構成シミュレーション、設計レビュー、比較、事例、クイズをまとめています。'],
-  ['review', '設計レビューチェックリスト', '構成の条件から、確認項目・理由・確認方法・出典をまとめます。'],
-  ['compare', 'Before / After 残存リスク比較', '変更前後の構成と対策を比べ、残るリスクを整理します。'],
-  ['build', '構成図ビルダー', '要素を並べてリクエストの流れを整理し、確認点を表示します。'],
-  ['cases', '公開情報で知られる事故ケース', '確認できたことと不明なことを分けて、事故の型を読みます。'],
-  ['quiz', '実務クイズ', '状況に対して、まず何を確認するかを問うクイズです。'],
-  ['about', 'この教材について', '方針・使い方・出典・限界をまとめています。'],
+  ['findings', '逆引き検索', '診断の指摘名から、対応する教材へ逆引きできます。', 'Finding finder', 'Look up lessons from the names of findings in a security report.'],
+  ['risk', 'リスク判定', '構成の条件から、危険性の成立条件と残存リスクを整理します。', 'Risk assessment', 'Work out when a weakness holds and what risk remains, from the conditions of your setup.'],
+  ['practice', '実務で使う', '構成シミュレーション、設計レビュー、比較、事例、クイズをまとめています。', 'Use it at work', 'Architecture simulation, design review, comparison, case studies and quizzes.'],
+  ['practice/architecture', '構成シミュレーター', 'リクエストがどの層を通過するかを並べて、確認点を整理します。', 'Architecture simulator', 'Place the layers a request passes through and see what to check.'],
+  ['practice/defenses', '防御策比較', '同じ弱点に対する対策を、効く範囲と残る穴で比べます。', 'Defenses compared', 'Compare defenses for the same weakness by coverage and gaps.'],
+  ['practice/triage', '指摘の整理', '診断ツールの指摘を、確認・優先度・説明の形に整理します。', 'Triage findings', 'Turn scanner findings into checks, priorities and explanations.'],
+  ['practice/chains', '影響の連鎖', '単体では小さい弱点が、組み合わさると何になるかを確認します。', 'Impact chains', 'See what small weaknesses become when combined.'],
+  ['practice/owners', '担当ロール', '誰が確認し、誰が直すのかを分けて整理します。', 'Owners', 'Separate who checks from who fixes.'],
+  ['practice/owasp', 'OWASP 対応表', 'OWASP Top 10 と教材・確認項目の対応を確認します。', 'OWASP map', 'Map OWASP Top 10 categories to lessons and checks.'],
+  ['practice/search', '横断検索', '教材・ツール・確認項目をまとめて検索します。', 'Cross search', 'Search lessons, tools and checks in one place.'],
+  ['review', '設計レビューチェックリスト', '構成の条件から、確認項目・理由・確認方法・出典をまとめます。', 'Design review checklist', 'Checks, reasons, methods and sources for your architecture.'],
+  ['compare', 'Before / After 残存リスク比較', '変更前後の構成と対策を比べ、残るリスクを整理します。', 'Before / after risk comparison', 'Compare the setup before and after a change and see what risk remains.'],
+  ['build', '構成図ビルダー', '要素を並べてリクエストの流れを整理し、確認点を表示します。', 'Diagram builder', 'Arrange the elements and trace the request path, with checks along the way.'],
+  ['cases', '公開情報で知られる事故ケース', '確認できたことと不明なことを分けて、事故の型を読みます。', 'Public incident cases', 'Read incident patterns while separating what is known from what is not.'],
+  ['quiz', '実務クイズ', '状況に対して、まず何を確認するかを問うクイズです。', 'Practice quiz', 'Quiz yourself on what to check first in a given situation.'],
+  ['about', 'この教材について', '方針・使い方・出典・限界をまとめています。', 'About this site', 'Policy, how to use it, sources and limits.'],
 ];
 
-function stubPage(route, title, description) {
+function stubPage(route, lang, title, description) {
+  const en = lang === 'en';
+  const url = en ? `${SITE}/en/${route}/` : `${SITE}/${route}/`;
+  const jaUrl = `${SITE}/${route}/`;
+  const enUrl = `${SITE}/en/${route}/`;
   return `<!doctype html>
-<html lang="ja">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(title)} | Security Visualizer</title>
+<title>${escapeHtml(`${title} | Security Visualizer`)}</title>
 <meta name="description" content="${escapeHtml(description)}">
-<link rel="canonical" href="${SITE}/${route}/">
+<link rel="canonical" href="${url}">
+${alternates(jaUrl, enUrl)}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Security Visualizer">
 <meta property="og:title" content="${escapeHtml(title)}">
 <meta property="og:description" content="${escapeHtml(description)}">
-<meta property="og:url" content="${SITE}/${route}/">
+<meta property="og:url" content="${url}">
+<meta property="og:locale" content="${en ? 'en_US' : 'ja_JP'}">
 <script>location.replace('../#/${route}')</script>
 <style>body{margin:0;padding:48px 24px;background:#f4f1ea;color:#1e1f22;font-family:"Yu Mincho",serif;line-height:1.85}main{max-width:720px;margin:0 auto}a{color:#b3261e}</style>
 </head>
@@ -120,27 +150,62 @@ function stubPage(route, title, description) {
 <p><a href="../">Security Visualizer</a></p>
 <h1>${escapeHtml(title)}</h1>
 <p>${escapeHtml(description)}</p>
-<p><a href="../#/${route}">開く</a></p>
+<p><a href="../#/${route}">${en ? 'Open' : '開く'}</a></p>
 </main>
 </body>
 </html>
 `;
 }
 
-for (const [route, title, description] of ROUTES) {
-  const target = path.join(distDir, route, 'index.html');
-  fs.mkdirSync(path.dirname(target), { recursive: true });
-  fs.writeFileSync(target, stubPage(route, title, description), 'utf8');
+for (const [route, jaTitle, jaDescription, enTitle, enDescription] of ROUTES) {
+  for (const lang of ['ja', 'en']) {
+    const target = lang === 'en' ? path.join(distDir, 'en', route, 'index.html') : path.join(distDir, route, 'index.html');
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(
+      target,
+      stubPage(route, lang, lang === 'en' ? enTitle : jaTitle, lang === 'en' ? enDescription : jaDescription),
+      'utf8',
+    );
+  }
 }
 
-const urls = [
-  `${SITE}/`,
-  ...lessons.map((lesson) => `${SITE}/lessons/${lesson.slug}/`),
-  ...ROUTES.map(([route]) => `${SITE}/${route}/`),
+// 英語の入口（/en/）。SPA の index.html を英語メタデータに差し替えて複製する。
+const indexHtmlPath = path.join(distDir, 'index.html');
+if (!fs.existsSync(indexHtmlPath)) throw new Error('dist/index.html が見つかりません。');
+let indexHtml = fs.readFileSync(indexHtmlPath, 'utf8');
+const EN_TITLE = 'Security Visualizer — learn web security with diagrams';
+const EN_DESCRIPTION =
+  'Diagrams and in-browser simulations for web security: XSS, CSRF, SQL injection, TLS, CORS, JWT and more, shown before and after the fix.';
+indexHtml = indexHtml
+  .replace('<html lang="ja">', '<html lang="en">')
+  .replace(/<title>.*?<\/title>/, `<title>${EN_TITLE}</title>`)
+  .replace(/(<meta\s+name="description"\s+content=")[^"]*(")/, `$1${EN_DESCRIPTION}$2`)
+  .replace(/(<meta property="og:title" content=")[^"]*(")/, `$1${EN_TITLE}$2`)
+  .replace(/(<meta\s+property="og:description"\s+content=")[^"]*(")/, `$1${EN_DESCRIPTION}$2`)
+  .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${SITE}/en/$2`)
+  .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${SITE}/en/$2`)
+  .replace(/(<meta property="og:locale" content=")[^"]*(")/, '$1en_US$2');
+fs.mkdirSync(path.join(distDir, 'en'), { recursive: true });
+fs.writeFileSync(path.join(distDir, 'en', 'index.html'), indexHtml, 'utf8');
+
+const pairs = [
+  [`${SITE}/`, `${SITE}/en/`],
+  ...lessons.map((lesson) => [`${SITE}/lessons/${lesson.slug}/`, `${SITE}/en/lessons/${lesson.slug}/`]),
+  ...ROUTES.map(([route]) => [`${SITE}/${route}/`, `${SITE}/en/${route}/`]),
 ];
+const urls = pairs.flatMap(([jaUrl, enUrl]) =>
+  [jaUrl, enUrl].map(
+    (url) => `  <url>
+    <loc>${url}</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="${jaUrl}"/>
+    <xhtml:link rel="alternate" hreflang="en" href="${enUrl}"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="${jaUrl}"/>
+  </url>`,
+  ),
+);
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((url) => `  <url><loc>${url}</loc></url>`).join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${urls.join('\n')}
 </urlset>
 `;
 fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemap, 'utf8');
@@ -150,4 +215,7 @@ fs.writeFileSync(
   'utf8',
 );
 
-console.log(`static pages: ${lessons.length} lessons, sitemap ${urls.length} URLs`);
+const translated = lessons.filter((lesson) => lesson.en.translated).length;
+console.log(
+  `static pages: ${lessons.length} lessons × 2 languages (${translated} with translated bodies), sitemap ${pairs.length * 2} URLs`,
+);

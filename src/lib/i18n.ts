@@ -255,7 +255,32 @@ export function useLessonText(lang: Lang): LessonText {
   return LESSON_TEXT[lang];
 }
 
+const LANG_SEGMENT = /^(en|ja)(?=\/|$)/;
+
+/** パス先頭の言語セグメント（/en/… または /ja/…）を読む。無ければ null。 */
+export function langFromPath(pathname: string, base: string): Lang | null {
+  const rest = pathname.startsWith(base) ? pathname.slice(base.length) : pathname.replace(/^\//, '');
+  const match = LANG_SEGMENT.exec(rest);
+  return match ? (match[1] as Lang) : null;
+}
+
+/** 同じ画面のまま言語セグメントだけを差し替えたパスを作る。 */
+export function pathForLang(lang: Lang, pathname: string, base: string): string {
+  const rest = pathname.startsWith(base) ? pathname.slice(base.length) : pathname.replace(/^\//, '');
+  const stripped = rest.replace(/^(en|ja)(?=\/|$)/, '').replace(/^\/+/, '');
+  return `${base}${lang === 'en' ? 'en/' : ''}${stripped}`;
+}
+
+/**
+ * 表示言語を決める。優先順位は URL の言語セグメント → 保存した選択 → ブラウザ設定。
+ * URL を最優先にするのは、共有された /en/ のリンクや検索結果から来た人が
+ * 直前の保存設定で日本語に戻されないようにするため。
+ */
 export function readLang(): Lang {
+  if (typeof window !== 'undefined') {
+    const fromPath = langFromPath(window.location.pathname, import.meta.env.BASE_URL);
+    if (fromPath) return fromPath;
+  }
   try {
     const stored = localStorage.getItem(LANG_STORAGE_KEY);
     if (stored === 'en' || stored === 'ja') return stored;

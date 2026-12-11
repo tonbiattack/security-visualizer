@@ -1,5 +1,7 @@
 # Security Visualizer
 
+[日本語](README.md) · [English](README.en.md)
+
 Web セキュリティの仕組みを、図解とブラウザ内の模擬操作で確かめる教材サイトです。
 「対策前」と「対策後」を同じ条件で切り替え、何が変わるのかを目で追えることを重視しています。
 
@@ -103,7 +105,7 @@ node scripts/design-cli.mjs compare before.json after.json --json
 ![実務で使う入口](docs/practice.png)
 ## 表示言語（日本語 / English）
 
-既定ではブラウザの言語（`navigator.language`）に従います。`zh-*` など CJK 圏は日本語、それ以外は英語です。ヘッダーの `JP` / `EN` で手動切り替えができ、選択は `localStorage` に保存されます（`auto` に戻すとブラウザ設定に追随）。
+URL は / が日本語、/en/ が英語です。URL の言語が最優先で、次に保存した選択、最後にブラウザの言語（`navigator.language`）に従います。`zh-*` など CJK 圏は日本語、それ以外は英語です。ヘッダーの `JP` / `EN` で手動切り替えができ、選択は `localStorage` に保存されます（`auto` に戻すとブラウザ設定に追随）。
 
 英語表示の範囲:
 

@@ -3,7 +3,7 @@
  *
  * 教材は TypeScript/TSX で、本文を日本語/英語の両方で組み立てるため、ソースを
  * 正規表現で読むと壊れやすい。ここでは Vite の SSR ローダーで教材モジュールを
- * 評価し、既定（日本語）の `lessonJa` からメタ情報だけを取り出す。
+ * 評価し、日本語（既定）と英語の両方のメタ情報を取り出す。
  */
 import { createServer } from 'vite';
 
@@ -16,14 +16,25 @@ export async function readLessons(root = process.cwd()) {
   });
   try {
     const mod = await server.ssrLoadModule('/src/data/lessons.ts');
-    return mod.LESSONS.map((lesson) => ({
-      slug: lesson.slug,
-      title: lesson.title,
-      summary: lesson.summary,
-      category: lesson.category,
-      minutes: lesson.minutes ?? 10,
-      tags: lesson.tags ?? [],
-    }));
+    const translations = await server.ssrLoadModule('/src/data/lessonsI18n.ts');
+    return mod.LESSONS.map((lesson) => {
+      const enBody = mod.getLessonEn?.(lesson.slug);
+      const enMeta = enBody ?? translations.lessonEn?.(lesson.slug);
+      return {
+        slug: lesson.slug,
+        title: lesson.title,
+        summary: lesson.summary,
+        category: lesson.category,
+        minutes: lesson.minutes ?? 10,
+        tags: lesson.tags ?? [],
+        en: {
+          title: enMeta?.title ?? lesson.title,
+          summary: enMeta?.summary ?? lesson.summary,
+          tags: enMeta?.tags ?? lesson.tags ?? [],
+          translated: Boolean(enBody),
+        },
+      };
+    });
   } finally {
     await server.close();
   }

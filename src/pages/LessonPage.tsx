@@ -87,13 +87,19 @@ export function LessonPage() {
     const primary = document.querySelector('link[rel="canonical"]');
     const link = (primary as HTMLLinkElement | null) ?? document.createElement('link');
     link.rel = 'canonical';
-    link.href = lessonUrl(lesson.slug);
+    link.href = lessonUrl(lesson.slug, lang);
     document.head.appendChild(link);
 
     const ogUrl = document.querySelector('meta[property="og:url"]');
     const metaUrl = (ogUrl as HTMLMetaElement | null) ?? document.createElement('meta');
     metaUrl.setAttribute('property', 'og:url');
-    metaUrl.setAttribute('content', lessonUrl(lesson.slug));
+    metaUrl.setAttribute('content', lessonUrl(lesson.slug, lang));
+
+    const locale = document.querySelector('meta[property="og:locale"]');
+    const metaLocale = (locale as HTMLMetaElement | null) ?? document.createElement('meta');
+    metaLocale.setAttribute('property', 'og:locale');
+    metaLocale.setAttribute('content', lang === 'en' ? 'en_US' : 'ja_JP');
+    document.head.appendChild(metaLocale);
     document.head.appendChild(metaUrl);
 
     const ogImage = document.querySelector('meta[property="og:image"]');
@@ -102,15 +108,31 @@ export function LessonPage() {
     metaImage.setAttribute('content', lessonImageUrl(lesson.slug));
     document.head.appendChild(metaImage);
 
+    const alternatives: [string, string][] = [
+      ['ja', lessonUrl(lesson.slug, 'ja')],
+      ['en', lessonUrl(lesson.slug, 'en')],
+      ['x-default', lessonUrl(lesson.slug, 'ja')],
+    ];
+    for (const [hreflang, href] of alternatives) {
+      const selector = `link[rel="alternate"][hreflang="${hreflang}"]`;
+      const existing = document.querySelector(selector);
+      const alternate = (existing as HTMLLinkElement | null) ?? document.createElement('link');
+      alternate.rel = 'alternate';
+      alternate.hreflang = hreflang;
+      alternate.href = href;
+      document.head.appendChild(alternate);
+    }
+
     return () => {
-      document.title = 'Security Visualizer — Webセキュリティを図解で学ぶ';
-      document.querySelector('link[rel="canonical"]')?.setAttribute('href', `${SITE_URL}/`);
-      document.querySelector('meta[property="og:url"]')?.setAttribute('content', `${SITE_URL}/`);
+      document.title =
+        lang === 'en' ? 'Security Visualizer — learn web security with diagrams' : 'Security Visualizer — Webセキュリティを図解で学ぶ';
+      document.querySelector('link[rel="canonical"]')?.setAttribute('href', lang === 'en' ? `${SITE_URL}/en/` : `${SITE_URL}/`);
+      document.querySelector('meta[property="og:url"]')?.setAttribute('content', lang === 'en' ? `${SITE_URL}/en/` : `${SITE_URL}/`);
       document
         .querySelector('meta[property="og:image"]')
         ?.setAttribute('content', `${SITE_URL}/og/home.png`);
     };
-  }, [lesson, title]);
+  }, [lesson, title, lang]);
 
   if (!lesson) {
     return (
@@ -154,7 +176,7 @@ export function LessonPage() {
             type="button"
             className="share"
             onClick={async () => {
-              const ok = await copyText(lessonUrl(lesson.slug));
+              const ok = await copyText(lessonUrl(lesson.slug, lang));
               if (!ok) return;
               setCopied(true);
               window.setTimeout(() => setCopied(false), 2400);

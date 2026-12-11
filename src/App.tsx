@@ -21,7 +21,25 @@ import { BuilderPage } from './pages/BuilderPage';
 import { CasesPage } from './pages/CasesPage';
 import { QuizPage } from './pages/QuizPage';
 import { LangContext, useShell } from './lib/lang';
-import { readLang, writeLang, SHELL_TEXT, type Lang } from './lib/i18n';
+import { LANG_STORAGE_KEY, langFromPath, pathForLang, readLang, writeLang, SHELL_TEXT, type Lang } from './lib/i18n';
+
+const BASE_URL = import.meta.env.BASE_URL;
+
+function storedLang(): Lang | null {
+  try {
+    const value = localStorage.getItem(LANG_STORAGE_KEY);
+    return value === 'en' || value === 'ja' ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function replacePath(next: Lang) {
+  if (typeof window === 'undefined') return;
+  const path = pathForLang(next, window.location.pathname, BASE_URL);
+  if (path === window.location.pathname) return;
+  window.history.replaceState(null, '', `${path}${window.location.search}${window.location.hash}`);
+}
 
 function BrandMark() {
   return (
@@ -179,6 +197,14 @@ export function App() {
   const [lang, setLangState] = useState<Lang>(readLang);
   useEffect(() => {
     document.documentElement.lang = lang;
+    if (document.title.includes(' — ') && document.title.endsWith('Security Visualizer')) return;
+    document.title =
+      lang === 'en' ? 'Security Visualizer — learn web security with diagrams' : 'Security Visualizer — Webセキュリティを図解で学ぶ';
+  }, [lang]);
+  useEffect(() => {
+    // 初回のみ: ブラウザ言語が英語で、URL にも保存設定にも言語が無い場合は /en/ へ寄せる。
+    if (langFromPath(window.location.pathname, BASE_URL) || storedLang() || lang !== 'en') return;
+    replacePath('en');
   }, [lang]);
   const value = useMemo(
     () => ({
@@ -187,6 +213,7 @@ export function App() {
       setLang: (next: Lang) => {
         setLangState(next);
         writeLang(next);
+        replacePath(next);
       },
     }),
     [lang],
