@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { App } from '../App';
+import { SHELL_TEXT } from '../lib/i18n';
+import { LangContext } from '../lib/lang';
 import { HomePage } from './HomePage';
 
 function renderHome(entry = '/') {
@@ -18,6 +20,19 @@ function lessonLinks() {
 }
 
 describe('HomePage', () => {
+  it('英語表示では英語の見出しと教材タイトルになる', () => {
+    render(
+      <LangContext.Provider value={{ lang: 'en', text: SHELL_TEXT.en, setLang: () => undefined }}>
+        <MemoryRouter initialEntries={['/']}>
+          <HomePage />
+        </MemoryRouter>
+      </LangContext.Provider>,
+    );
+    expect(screen.getByRole('heading', { name: 'Explore lessons' })).toBeInTheDocument();
+    expect(screen.getByText('HTTP and HTTPS — encrypting the wire')).toBeInTheDocument();
+    expect(screen.getByText('21 lessons')).toBeInTheDocument();
+  });
+
   it('21 本の教材カードを表示する', () => {
     renderHome();
     expect(lessonLinks()).toHaveLength(21);

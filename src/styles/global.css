@@ -836,6 +836,16 @@ html {
   margin: 0;
 }
 
+.lesson__notice {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--ink-3);
+  background: var(--paper-2);
+  color: var(--ink-2);
+  font-size: 0.82rem;
+  line-height: 1.7;
+}
+
 .lesson__layout {
   display: grid;
   grid-template-columns: 180px minmax(0, 1fr);

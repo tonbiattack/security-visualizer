@@ -10,6 +10,9 @@ export default defineConfig({
     baseURL: 'http://127.0.0.1:4188',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
+    // E2E は日本語 UI を前提にしている。ブラウザ既定の言語（en-US）で
+    // 英語表示に切り替わらないよう、ロケールを固定する。
+    locale: 'ja-JP',
   },
   webServer: {
     command: 'npx vite --port 4188 --strictPort --host 127.0.0.1',

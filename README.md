@@ -101,6 +101,22 @@ node scripts/design-cli.mjs compare before.json after.json --json
 日本語を既定とし、ヘッダーの `JP` / `EN` で UI シェル（ナビゲーション・テーマ・フッター・ヒーロー・404）を英語に切り替えられます。選択はブラウザ内に保存します。教材本文・リスク判定の質問文・実務ツールの解説は、用語の正確さを優先して日本語のみです。翻訳の追加は `src/lib/i18n.ts` に集約しています。
 
 ![実務で使う入口](docs/practice.png)
+## 表示言語（日本語 / English）
+
+既定ではブラウザの言語（`navigator.language`）に従います。`zh-*` など CJK 圏は日本語、それ以外は英語です。ヘッダーの `JP` / `EN` で手動切り替えができ、選択は `localStorage` に保存されます（`auto` に戻すとブラウザ設定に追随）。
+
+英語表示の範囲:
+
+- ナビゲーション、ホーム（ヒーロー・入口・教材一覧・検索語の一致）、教材のタイトルと要約、About、Practice（ツール名と説明）、実務ツールのタイトルと説明
+- 教材本文（セクションの文章・図・シミュレーション）は日本語のままです。英語ページには「本文は翻訳中」の注記を表示します
+- 教材の英語タイトル・要約は `src/data/lessonsI18n.ts` の `LESSON_I18N` に登録し、日本語と1対1で対応させます
+
+英語を追加する場合:
+
+1. `src/data/lessonsI18n.ts` の `LESSON_I18N` に slug をキーとして title / summary を追加（日本語の教材と対応させる）
+2. 必要に応じてタグやカテゴリ表示は `i18n.ts` の `HOME_TEXT.en` を更新
+3. `HomePage.test.tsx` と `practice-advanced.spec.ts` の表示言語テストで、英語表示と再読み込み後の保持を確認
+
 ## 開発
 
 Node.js 22 以上を想定しています。

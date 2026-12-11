@@ -2,19 +2,31 @@ import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { LESSONS } from '../data/lessons';
+import { SHELL_TEXT } from '../lib/i18n';
+import { LangContext } from '../lib/lang';
 import { LessonPage } from './LessonPage';
 
-function renderLesson(slug: string) {
+function renderLesson(slug: string, lang: 'ja' | 'en' = 'ja') {
   return render(
-    <MemoryRouter initialEntries={[`/lessons/${slug}`]}>
-      <Routes>
-        <Route path="/lessons/:slug" element={<LessonPage />} />
-      </Routes>
-    </MemoryRouter>,
+    <LangContext.Provider value={{ lang, text: SHELL_TEXT[lang], setLang: () => undefined }}>
+      <MemoryRouter initialEntries={[`/lessons/${slug}`]}>
+        <Routes>
+          <Route path="/lessons/:slug" element={<LessonPage />} />
+        </Routes>
+      </MemoryRouter>
+    </LangContext.Provider>,
   );
 }
 
 describe('LessonPage', () => {
+  it('英語表示では英語のタイトル・要約と翻訳中の注記を出す', () => {
+    renderLesson('xss', 'en');
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Cross-site scripting (XSS) — getting the output context wrong' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/still in Japanese while translation is in progress/)).toBeInTheDocument();
+  });
+
   it('教材のタイトルと概要を表示する', () => {
     const lesson = LESSONS[0]!;
     renderLesson(lesson.slug);

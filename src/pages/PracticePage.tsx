@@ -1,104 +1,156 @@
 import { Link } from 'react-router-dom';
+import { useShell } from '../lib/lang';
 
-const TOOLS = [
+interface Tool {
+  to: string;
+  ja: { title: string; body: string };
+  en: { title: string; body: string };
+}
+
+const TOOLS: Tool[] = [
   {
     to: '/practice/architecture',
-    title: '構成シミュレーター',
-    body: '公開範囲・認証・入口の防御などから、各リスクの到達しやすさを確認する。',
+    ja: { title: '構成シミュレーター', body: '公開範囲・認証・入口の防御などから、各リスクの到達しやすさを確認する。' },
+    en: {
+      title: 'Architecture simulator',
+      body: 'Check how reachable each risk is from exposure, authentication and edge controls.',
+    },
   },
   {
     to: '/practice/defenses',
-    title: '防御策の組合せ',
-    body: '選んだ対策が原因を断つのか、検知・低減なのかを整理する。',
+    ja: { title: '防御策の組合せ', body: '選んだ対策が原因を断つのか、検知・低減なのかを整理する。' },
+    en: {
+      title: 'Control combinations',
+      body: 'Sort selected controls into root-cause fixes, detection and risk reduction.',
+    },
   },
   {
     to: '/practice/triage',
-    title: '診断指摘の整理',
-    body: '指摘を影響・原因・対策・残存リスクの順に整理し、Markdown で持ち出す。',
+    ja: { title: '診断指摘の整理', body: '指摘を影響・原因・対策・残存リスクの順に整理し、Markdown で持ち出す。' },
+    en: {
+      title: 'Triage findings',
+      body: 'Order findings by impact, cause, fix and residual risk, then export as Markdown.',
+    },
   },
   {
     to: '/practice/chains',
-    title: '影響の連鎖',
-    body: '弱点がどの条件で次の段階へ進むかを、防御点とあわせて確認する。',
+    ja: { title: '影響の連鎖', body: '弱点がどの条件で次の段階へ進むかを、防御点とあわせて確認する。' },
+    en: {
+      title: 'Impact chains',
+      body: 'See under which conditions a weakness advances to the next stage, and where a control stops it.',
+    },
   },
   {
     to: '/practice/owners',
-    title: '対策の持ち主',
-    body: '対策ごとに主担当・共同・確認先を役割で整理する。',
+    ja: { title: '対策の持ち主', body: '対策ごとに主担当・共同・確認先を役割で整理する。' },
+    en: {
+      title: 'Control owners',
+      body: 'Assign a primary owner, collaborators and reviewers by role for each control.',
+    },
   },
   {
     to: '/practice/owasp',
-    title: 'OWASP 対応表',
-    body: '教材が OWASP Top 10 のどこに関係し、どこを扱っていないかを確認する。',
+    ja: { title: 'OWASP 対応表', body: '教材が OWASP Top 10 のどこに関係し、どこを扱っていないかを確認する。' },
+    en: {
+      title: 'OWASP coverage',
+      body: 'See where each lesson maps to the OWASP Top 10 and where it is not covered.',
+    },
   },
   {
     to: '/practice/search',
-    title: '横断検索',
-    body: '教材・用語・逆引き・CWE・カテゴリをまとめて検索する。',
+    ja: { title: '横断検索', body: '教材・用語・逆引き・CWE・カテゴリをまとめて検索する。' },
+    en: {
+      title: 'Cross search',
+      body: 'Search lessons, glossary terms, findings, CWEs and categories in one place.',
+    },
   },
   {
     to: '/review',
-    title: '設計レビュー',
-    body: '構成の条件から、確認項目・理由・確認方法・教材リンク・出典をまとめる。',
+    ja: { title: '設計レビュー', body: '構成の条件から、確認項目・理由・確認方法・教材リンク・出典をまとめる。' },
+    en: {
+      title: 'Design review',
+      body: 'From architecture conditions, produce checks with reasons, how to verify them, lesson links and sources.',
+    },
   },
   {
     to: '/compare',
-    title: 'Before / After 比較',
-    body: '変更前後の構成と対策を比べ、根本解消・到達低減・検知のみ・悪化を分ける。',
+    ja: { title: 'Before / After 比較', body: '変更前後の構成と対策を比べ、根本解消・到達低減・検知のみ・悪化を分ける。' },
+    en: {
+      title: 'Before / after comparison',
+      body: 'Compare architecture and controls before and after a change: root fix, reduced reach, detection only, or worse.',
+    },
   },
   {
     to: '/build',
-    title: '構成図ビルダー',
-    body: '要素を並べてリクエストの流れを整理し、確認点と教材へのリンクを出す。',
+    ja: { title: '構成図ビルダー', body: '要素を並べてリクエストの流れを整理し、確認点と教材へのリンクを出す。' },
+    en: {
+      title: 'Architecture builder',
+      body: 'Arrange components into a request flow and get checks plus lesson links.',
+    },
   },
   {
     to: '/cases',
-    title: '事故ケース',
-    body: '公開情報で知られる事例を、確認できたことと不明なことに分けて読む。',
+    ja: { title: '事故ケース', body: '公開情報で知られる事例を、確認できたことと不明なことに分けて読む。' },
+    en: {
+      title: 'Incident cases',
+      body: 'Read public incidents split into what is confirmed and what remains unknown.',
+    },
   },
   {
     to: '/quiz',
-    title: '実務クイズ',
-    body: '状況に対して、まず何を確認し、どこまでを不明として残すかを問う。',
+    ja: { title: '実務クイズ', body: '状況に対して、まず何を確認し、どこまでを不明として残すかを問う。' },
+    en: {
+      title: 'Practice quiz',
+      body: 'Given a situation, decide what to check first and what to leave as unknown.',
+    },
   },
 ];
 
 export function PracticePage() {
+  const { lang } = useShell();
+  const en = lang === 'en';
   return (
     <article className="about">
-      <nav className="breadcrumb" aria-label="パンくず">
-        <Link to="/">教材一覧</Link>
+      <nav className="breadcrumb" aria-label={en ? 'Breadcrumb' : 'パンくず'}>
+        <Link to="/">{en ? 'Lessons' : '教材一覧'}</Link>
         <span aria-hidden="true">/</span>
-        <span aria-current="page">実務で使う</span>
+        <span aria-current="page">{en ? 'Practice' : '実務で使う'}</span>
       </nav>
 
       <header className="lesson__head">
-        <h1 className="lesson__title">実務で使う</h1>
+        <h1 className="lesson__title">{en ? 'Practice' : '実務で使う'}</h1>
         <p className="lesson__summary">
-          教材で学んだ内容を、設計の確認や診断結果の整理に使うための道具です。
-          どれも架空の条件を扱い、入力した内容はブラウザ内だけで処理します。正式な診断や対応免除の代わりにはなりません。
+          {en
+            ? 'Tools for using what you learned in design reviews and finding triage. Every scenario is fictional and all input stays in your browser. They are not a substitute for a real assessment or a security exemption.'
+            : '教材で学んだ内容を、設計の確認や診断結果の整理に使うための道具です。どれも架空の条件を扱い、入力した内容はブラウザ内だけで処理します。正式な診断や対応免除の代わりにはなりません。'}
         </p>
       </header>
 
       <section className="block" aria-labelledby="practice-tools">
         <h2 id="practice-tools" className="section-title">
-          <span className="section-title__no">01</span>道具
+          <span className="section-title__no">01</span>
+          {en ? 'Tools' : '道具'}
         </h2>
         <ul className="tool-grid">
-          {TOOLS.map((tool) => (
-            <li key={tool.to}>
-              <Link className="tool-card" to={tool.to}>
-                <span className="tool-card__title">{tool.title}</span>
-                <span className="tool-card__body">{tool.body}</span>
-                <span className="tool-card__arrow" aria-hidden="true">
-                  →
-                </span>
-              </Link>
-            </li>
-          ))}
+          {TOOLS.map((tool) => {
+            const copy = en ? tool.en : tool.ja;
+            return (
+              <li key={tool.to}>
+                <Link className="tool-card" to={tool.to}>
+                  <span className="tool-card__title">{copy.title}</span>
+                  <span className="tool-card__body">{copy.body}</span>
+                  <span className="tool-card__arrow" aria-hidden="true">
+                    →
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
         <p className="note">
-          結果は判断の材料であり、安全の証明ではありません。確認事項と限界を必ずあわせて読んでください。
+          {en
+            ? 'Results are inputs for judgement, not proof of safety. Always read the checks and limitations together.'
+            : '結果は判断の材料であり、安全の証明ではありません。確認事項と限界を必ずあわせて読んでください。'}
         </p>
       </section>
     </article>

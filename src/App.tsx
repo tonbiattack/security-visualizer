@@ -168,6 +168,9 @@ function Shell() {
 
 export function App() {
   const [lang, setLangState] = useState<Lang>(readLang);
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
   const value = useMemo(
     () => ({
       lang,

@@ -50,11 +50,22 @@ test.describe('事故ケースとクイズ', () => {
 });
 
 test.describe('表示言語', () => {
-  test('英語表示に切り替えるとナビが英語になり、再読み込みでも保つ', async ({ page }) => {
+  test('英語表示に切り替えるとホーム・教材・実務ページが英語になり、再読み込みでも保つ', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'JP' }).click();
     await expect(page.getByRole('link', { name: 'Practice', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Explore lessons' })).toBeVisible();
+    await expect(page.getByText('HTTP and HTTPS — encrypting the wire')).toBeVisible();
+
+    await page.goto('/#/lessons/xss');
+    await expect(
+      page.getByRole('heading', { level: 1, name: /Cross-site scripting \(XSS\)/ }),
+    ).toBeVisible();
+    await expect(page.getByText(/still in Japanese while translation is in progress/)).toBeVisible();
+
     await page.reload();
+    await page.goto('/#/practice');
     await expect(page.getByRole('link', { name: 'Design review', exact: true })).toBeVisible();
+    await expect(page.getByText('Architecture simulator')).toBeVisible();
   });
 });

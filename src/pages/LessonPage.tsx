@@ -5,6 +5,9 @@ import { FlowDiagram } from '../components/FlowDiagram';
 import { ReferenceList } from '../components/ReferenceList';
 import { CATEGORY_MAP } from '../data/categories';
 import { LESSONS, getLesson } from '../data/lessons';
+import { lessonEn } from '../data/lessonsI18n';
+import { useHomeText, useLessonText } from '../lib/i18n';
+import { useShell } from '../lib/lang';
 import { SITE_URL, copyText, lessonImageUrl, lessonUrl } from '../lib/share';
 import {
   LAST_REVIEWED,
@@ -28,11 +31,18 @@ const SECTIONS = [
 export function LessonPage() {
   const { slug } = useParams<{ slug: string }>();
   const lesson = slug ? getLesson(slug) : undefined;
+  const { lang } = useShell();
+  const lt = useLessonText(lang);
+  const ht = useHomeText(lang);
+  const en = lang === 'en' && lesson ? lessonEn(lesson.slug) : undefined;
+  const title = en?.title ?? lesson?.title ?? '';
+  const summary = en?.summary ?? lesson?.summary ?? '';
+  const categoryLabel = lesson ? (ht.categories[lesson.category]?.label ?? CATEGORY_MAP.get(lesson.category)?.label ?? '') : '';
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!lesson) return;
-    document.title = `${lesson.title} — Security Visualizer`;
+    document.title = `${title} — Security Visualizer`;
     const primary = document.querySelector('link[rel="canonical"]');
     const link = (primary as HTMLLinkElement | null) ?? document.createElement('link');
     link.rel = 'canonical';
@@ -59,7 +69,7 @@ export function LessonPage() {
         .querySelector('meta[property="og:image"]')
         ?.setAttribute('content', `${SITE_URL}/og/home.png`);
     };
-  }, [lesson]);
+  }, [lesson, title]);
 
   if (!lesson) {
     return (
@@ -74,7 +84,6 @@ export function LessonPage() {
     );
   }
 
-  const category = CATEGORY_MAP.get(lesson.category);
   const index = LESSONS.findIndex((item) => item.slug === lesson.slug);
   const prev = index > 0 ? LESSONS[index - 1] : null;
   const next = index >= 0 && index < LESSONS.length - 1 ? LESSONS[index + 1] : null;
@@ -82,21 +91,21 @@ export function LessonPage() {
 
   return (
     <article className="lesson">
-      <nav className="breadcrumb" aria-label="パンくず">
-        <Link to="/">教材一覧</Link>
+      <nav className="breadcrumb" aria-label={lang === 'en' ? 'Breadcrumb' : 'パンくず'}>
+        <Link to="/">{lang === 'en' ? 'Lessons' : '教材一覧'}</Link>
         <span aria-hidden="true">/</span>
-        <Link to={`/?category=${lesson.category}`}>{category?.label}</Link>
+        <Link to={`/?category=${lesson.category}`}>{categoryLabel}</Link>
         <span aria-hidden="true">/</span>
-        <span aria-current="page">{lesson.title}</span>
+        <span aria-current="page">{title}</span>
       </nav>
 
       <header className="lesson__head">
-        <h1 className="lesson__title">{lesson.title}</h1>
-        <p className="lesson__summary">{lesson.summary}</p>
+        <h1 className="lesson__title">{title}</h1>
+        <p className="lesson__summary">{summary}</p>
         <p className="lesson__meta">
-          <span>{category?.label}</span>
+          <span>{categoryLabel}</span>
           <span aria-hidden="true">·</span>
-          <span>読了目安 {lesson.minutes} 分</span>
+          <span>{lt.minutes(lesson.minutes)}</span>
           <span aria-hidden="true">·</span>
           <button
             type="button"
@@ -108,14 +117,24 @@ export function LessonPage() {
               window.setTimeout(() => setCopied(false), 2400);
             }}
           >
-            {copied ? 'URL をコピーしました' : 'この教材の URL をコピー'}
+            {copied
+              ? lang === 'en'
+                ? 'URL copied'
+                : 'URL をコピーしました'
+              : lang === 'en'
+                ? 'Copy link to this lesson'
+                : 'この教材の URL をコピー'}
           </button>
           <span className="visually-hidden" role="status">
-            {copied ? '教材の URL をクリップボードにコピーしました' : ''}
+            {copied
+              ? lang === 'en'
+                ? 'Lesson URL copied to the clipboard'
+                : '教材の URL をクリップボードにコピーしました'
+              : ''}
           </span>
         </p>
-        <ul className="lesson__tags" aria-label="タグ">
-          {lesson.tags.map((tag) => (
+        <ul className="lesson__tags" aria-label={lang === 'en' ? 'Tags' : 'タグ'}>
+          {(en?.tags ?? lesson.tags).map((tag) => (
             <li key={tag} className="tag">
               {tag}
             </li>
@@ -123,15 +142,18 @@ export function LessonPage() {
         </ul>
         <div className="lesson__safety">
           <p>
-            <strong>この教材の範囲:</strong>{' '}
-            外部への攻撃・診断・スキャンは行いません。図解とブラウザ内の模擬操作だけで、成立条件と対策を比較します。
+            <strong>{lang === 'en' ? 'Scope of this lesson:' : 'この教材の範囲:'}</strong>{' '}
+            {lang === 'en'
+              ? 'No real attacks, scans or diagnostics are performed. Only diagrams and in-browser simulations are used to compare trigger conditions and controls.'
+              : '外部への攻撃・診断・スキャンは行いません。図解とブラウザ内の模擬操作だけで、成立条件と対策を比較します。'}
           </p>
         </div>
+        {lang === 'en' && lt.partial ? <p className="lesson__notice">{lt.partial}</p> : null}
       </header>
 
       <div className="lesson__layout">
-        <nav className="toc" aria-label="この教材の目次">
-          <p className="toc__title">目次</p>
+        <nav className="toc" aria-label={lt.tocAria}>
+          <p className="toc__title">{lt.toc}</p>
           <ol>
             {SECTIONS.map((section) => (
               <li key={section.id}>

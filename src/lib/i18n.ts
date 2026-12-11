@@ -1,8 +1,8 @@
 /**
  * UI シェルの多言語化（日本語 / 英語）。
  *
- * 範囲: ヘッダー、ヒーロー、主要ボタン、テーマ切替、フッター、404。
- * 教材本文・リスク判定の質問文は日本語（用語の正確さを優先）。段階的な拡大を前提にする。
+ * 範囲: ヘッダー、ヒーロー、ホームの一覧、教材ページの見出し・注意、フッター、404。
+ * 教材本文・リスク判定の質問文は日本語（用語の正確さを優先）。段階的に英訳を広げる。
  */
 export type Lang = 'ja' | 'en';
 
@@ -92,12 +92,176 @@ export function useShellText(lang: Lang): ShellText {
   return SHELL_TEXT[lang];
 }
 
+export interface HomeText {
+  heroLine1: string;
+  heroLine2: string;
+  heroLead: string;
+  heroMeta: (lessons: number, categories: number) => string;
+  entriesLabel: string;
+  entryFinderTitle: string;
+  entryFinderText: string;
+  entryRiskTitle: string;
+  entryRiskText: string;
+  catalogTitle: string;
+  count: (n: number, query: string) => string;
+  searchLabel: string;
+  searchPlaceholder: string;
+  clear: string;
+  filterLabel: string;
+  all: string;
+  emptyTitle: string;
+  emptyBody: string;
+  reset: string;
+  minutes: (n: number) => string;
+  read: (n: number) => string;
+  categories: Record<string, { label: string; short: string; description: string }>;
+}
+
+export const HOME_TEXT: Record<Lang, HomeText> = {
+  ja: {
+    heroLine1: '仕組みが分かると、',
+    heroLine2: '対策は選べる。',
+    heroLead:
+      'XSS、CSRF、SQLインジェクション、TLS、CORS、JWT。名前は知っていても、「どこで何が起きるのか」は見えにくいままです。この教材は、攻撃と防御を図解とブラウザ内の模擬操作で並べ、対策前後を同じ条件で比べられるようにしました。',
+    heroMeta: (lessons, categories) =>
+      `${lessons} 本の教材、${categories} つのカテゴリ。攻撃コードは実行せず、結果だけを図で示します。読み方は教材の方針にまとめています。`,
+    entriesLabel: '診断とリスクの入口',
+    entryFinderTitle: '診断の指摘から探す',
+    entryFinderText: '「Secure 未設定」「CWE-79」などの指摘名から、対応する教材へ逆引きできます。',
+    entryRiskTitle: '構成から優先度を整理する',
+    entryRiskText: '公開範囲・認証・機密性を答えると、成立条件と残存リスクから対応の順番を整理します。',
+    catalogTitle: '教材を探す',
+    count: (n, query) => `${n} 件${query ? ` 「${query}」` : ''}`,
+    searchLabel: 'キーワード検索',
+    searchPlaceholder: '例: CSRF、TLS、SameSite、JWT（/ キーで移動）',
+    clear: 'クリア',
+    filterLabel: 'カテゴリで絞り込む',
+    all: 'すべて',
+    emptyTitle: '該当する教材がありません。',
+    emptyBody: 'キーワードを短くするか、カテゴリを「すべて」に戻してください。',
+    reset: '条件をリセット',
+    minutes: (n) => `${n} 分`,
+    read: (n) => `${n} 分で読む`,
+    categories: {
+      network: { label: '通信の保護', short: '通信', description: 'HTTP と HTTPS、TLS の役割、盗聴と改ざんの起きる場所を扱います。' },
+      crypto: { label: '暗号技術', short: '暗号', description: '共通鍵・公開鍵・電子署名・ハッシュの違いを、実際の計算で確かめます。' },
+      browser: { label: 'ブラウザの防御', short: 'ブラウザ', description: '同一オリジンポリシー、CORS、CSP、iframe による埋め込み制限を扱います。' },
+      cookie: { label: 'Cookie と状態', short: 'Cookie', description: 'Secure・HttpOnly・SameSite が、どの場面で Cookie を守るのかを整理します。' },
+      appsec: { label: 'Web アプリの脆弱性', short: '脆弱性', description: 'XSS・CSRF・SQLインジェクション・SSRF の成立条件と、対策の考え方を扱います。' },
+      auth: { label: '認証と認可', short: '認証', description: 'セッション、JWT、OAuth 2.0 と PKCE、オブジェクト単位の認可を扱います。' },
+    },
+  },
+  en: {
+    heroLine1: 'Understand the mechanism,',
+    heroLine2: 'and you can choose the control.',
+    heroLead:
+      'XSS, CSRF, SQL injection, TLS, CORS, JWT — the names are familiar, but where each failure actually happens is not. Each lesson pairs the attack and the defence with a diagram and an in-browser simulation, so you can compare before and after under the same conditions.',
+    heroMeta: (lessons, categories) =>
+      `${lessons} lessons across ${categories} categories. No attack code is executed; only the outcome is shown. See the About page for how to read them.`,
+    entriesLabel: 'Finding and risk entry points',
+    entryFinderTitle: 'Start from a finding',
+    entryFinderText:
+      'Look up a lesson by finding name such as "Secure not set" or "CWE-79" and jump to the matching explanation.',
+    entryRiskTitle: 'Rank work from your architecture',
+    entryRiskText:
+      'Answer exposure, authentication and data sensitivity questions to order remediation by trigger conditions and residual risk.',
+    catalogTitle: 'Explore lessons',
+    count: (n, query) => `${n} lesson${n === 1 ? '' : 's'}${query ? ` for "${query}"` : ''}`,
+    searchLabel: 'Keyword search',
+    searchPlaceholder: 'e.g. CSRF, TLS, SameSite, JWT (press / to focus)',
+    clear: 'Clear',
+    filterLabel: 'Filter by category',
+    all: 'All',
+    emptyTitle: 'No lessons match.',
+    emptyBody: 'Try a shorter keyword, or reset the category to All.',
+    reset: 'Reset filters',
+    minutes: (n) => `${n} min`,
+    read: (n) => `${n} min read`,
+    categories: {
+      network: {
+        label: 'Transport protection',
+        short: 'Transport',
+        description: 'HTTP versus HTTPS, what TLS does, and where interception and tampering happen.',
+      },
+      crypto: {
+        label: 'Cryptography',
+        short: 'Crypto',
+        description: 'Symmetric and public-key encryption, signatures and hashes, checked with real computation.',
+      },
+      browser: {
+        label: 'Browser defences',
+        short: 'Browser',
+        description: 'Same-origin policy, CORS, CSP and iframe embedding restrictions.',
+      },
+      cookie: {
+        label: 'Cookies and state',
+        short: 'Cookie',
+        description: 'When Secure, HttpOnly and SameSite actually protect a cookie.',
+      },
+      appsec: {
+        label: 'Web application vulnerabilities',
+        short: 'AppSec',
+        description: 'Trigger conditions and controls for XSS, CSRF, SQL injection and SSRF.',
+      },
+      auth: {
+        label: 'Authentication and authorization',
+        short: 'Auth',
+        description: 'Sessions, JWT, OAuth 2.0 with PKCE, and object-level authorization.',
+      },
+    },
+  },
+};
+
+export interface LessonText {
+  toc: string;
+  tocAria: string;
+  partial: string;
+  minutes: (n: number) => string;
+  prev: string;
+  next: string;
+  backToLessons: string;
+}
+
+export const LESSON_TEXT: Record<Lang, LessonText> = {
+  ja: {
+    toc: '目次',
+    tocAria: 'この教材の目次',
+    partial: '',
+    minutes: (n) => `約 ${n} 分`,
+    prev: '前の教材',
+    next: '次の教材',
+    backToLessons: '教材一覧へ',
+  },
+  en: {
+    toc: 'Contents',
+    tocAria: 'Contents of this lesson',
+    partial:
+      'This English page shows the title and summary. The detailed sections below are still in Japanese while translation is in progress.',
+    minutes: (n) => `About ${n} min`,
+    prev: 'Previous lesson',
+    next: 'Next lesson',
+    backToLessons: 'All lessons',
+  },
+};
+
+export function useHomeText(lang: Lang): HomeText {
+  return HOME_TEXT[lang];
+}
+
+export function useLessonText(lang: Lang): LessonText {
+  return LESSON_TEXT[lang];
+}
+
 export function readLang(): Lang {
   try {
-    return localStorage.getItem(LANG_STORAGE_KEY) === 'en' ? 'en' : 'ja';
+    const stored = localStorage.getItem(LANG_STORAGE_KEY);
+    if (stored === 'en' || stored === 'ja') return stored;
   } catch {
-    return 'ja';
+    /* localStorage が使えない環境では自動判定だけを使う */
   }
+  const languages = typeof navigator === 'undefined' ? [] : navigator.languages ?? [navigator.language];
+  const primary = (languages[0] ?? 'ja').toLowerCase();
+  return primary.startsWith('ja') ? 'ja' : 'en';
 }
 
 export function writeLang(lang: Lang): void {
