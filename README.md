@@ -100,7 +100,7 @@ node scripts/design-cli.mjs compare before.json after.json --json
 
 ### 表示言語
 
-日本語を既定とし、ヘッダーの `JP` / `EN` で UI シェル（ナビゲーション・テーマ・フッター・ヒーロー・404）を英語に切り替えられます。選択はブラウザ内に保存します。教材本文・リスク判定の質問文・実務ツールの解説は、用語の正確さを優先して日本語のみです。翻訳の追加は `src/lib/i18n.ts` に集約しています。
+英語表示の範囲は、UI シェル（ナビゲーション・テーマ・フッター・ヒーロー・404）、ホーム、教材のタイトルと要約、About、Practice、クイズ、事故ケースです。教材本文は翻訳が済んだものだけ英語になり、リスク判定の質問文と実務ツールの本文は子 Issue（#52・#49・#50・#47）で順次対応します。翻訳キーは `src/lib/i18n.ts` などに集約しています。
 
 ![実務で使う入口](docs/practice.png)
 ## 表示言語（日本語 / English）
@@ -111,7 +111,7 @@ URL は / が日本語、/en/ が英語です。URL の言語が最優先で、�
 
 - ナビゲーション、ホーム（ヒーロー・入口・教材一覧・検索語の一致）、教材のタイトルと要約、About、Practice（ツール名と説明）、実務ツールのタイトルと説明
 - 教材本文（セクションの文章・図・シミュレーション・コード例）は、翻訳が済んだ教材だけ英語で表示します。未翻訳の教材は日本語のまま表示し、「本文は翻訳中」の注記を出します
-- 2026-12-11 時点の翻訳済み教材は [HTTP/TLS](https://practical-security.dev/#/lessons/http-tls)、[CSP](https://practical-security.dev/#/lessons/csp-clickjacking)、[XSS](https://practical-security.dev/#/lessons/xss)、[CSRF](https://practical-security.dev/#/lessons/csrf)、[SQL インジェクション](https://practical-security.dev/#/lessons/sql-injection) の 5 本です。残りは Issue #45 で管理しています
+- 2026-12-11 時点の翻訳済み教材は [HTTP/TLS](https://tonbiattack.github.io/security-visualizer/en/lessons/http-tls/)、[CSP](https://tonbiattack.github.io/security-visualizer/en/lessons/csp-clickjacking/)、[XSS](https://tonbiattack.github.io/security-visualizer/en/lessons/xss/)、[CSRF](https://tonbiattack.github.io/security-visualizer/en/lessons/csrf/)、[SQL インジェクション](https://tonbiattack.github.io/security-visualizer/en/lessons/sql-injection/) の 5 本です。残りは Issue #45 で管理しています。クイズと事故ケースは 2026-12-11 に英語化しました
 
 教材本文を翻訳する場合:
 

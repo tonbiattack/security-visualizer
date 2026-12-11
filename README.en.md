@@ -47,7 +47,7 @@ Everything runs in the browser. There is no scanning, exploitation or probing of
 
 ## Language
 
-The UI shell, home page, lesson titles and summaries, About and the practice hub are available in Japanese and English. The bodies of five lessons (HTTP/TLS, CSP and clickjacking, XSS, CSRF, SQL injection) are translated; the others still show Japanese text with a note that the translation is in progress.
+The UI shell, home page, lesson titles and summaries, About, the practice hub, quiz and incident cases are available in Japanese and English. The bodies of five lessons (HTTP/TLS, CSP and clickjacking, XSS, CSRF, SQL injection) are translated; the others still show Japanese text with a note that the translation is in progress.
 
 - URL: `/en/` is English, `/` is Japanese. The URL wins over a saved preference, which wins over the browser language.
 - Switching language keeps you on the same lesson or tool.
