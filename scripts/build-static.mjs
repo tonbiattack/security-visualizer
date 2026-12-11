@@ -78,7 +78,7 @@ if (!fs.existsSync(distDir)) {
   throw new Error('dist が見つかりません。vite build の後に実行してください。');
 }
 
-const lessons = readLessons(root);
+const lessons = await readLessons(root);
 for (const lesson of lessons) {
   const target = path.join(distDir, 'lessons', lesson.slug, 'index.html');
   fs.mkdirSync(path.dirname(target), { recursive: true });
