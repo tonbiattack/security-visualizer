@@ -36,13 +36,18 @@ export interface RiskAssessment {
   basis: string;
 }
 
-export const LEVEL_META: Record<RiskLevel, { label: string; tone: 'bad' | 'warn' | 'info' | 'ok' }> = {
-  'fix-now': { label: '優先的に修正', tone: 'bad' },
-  recommended: { label: '修正を推奨', tone: 'warn' },
-  review: { label: '影響範囲を確認', tone: 'info' },
-  investigate: { label: '要追加調査', tone: 'warn' },
-  'likely-na': { label: '条件上は非該当の可能性', tone: 'ok' },
+export const LEVEL_META: Record<RiskLevel, { label: string; labelEn: string; tone: 'bad' | 'warn' | 'info' | 'ok' }> = {
+  'fix-now': { label: '優先的に修正', labelEn: 'Fix first', tone: 'bad' },
+  recommended: { label: '修正を推奨', labelEn: 'Recommended fix', tone: 'warn' },
+  review: { label: '影響範囲を確認', labelEn: 'Check the impact', tone: 'info' },
+  investigate: { label: '要追加調査', labelEn: 'Needs investigation', tone: 'warn' },
+  'likely-na': { label: '条件上は非該当の可能性', labelEn: 'Possibly not applicable', tone: 'ok' },
 };
+
+/** 表示言語に応じた判定ラベル。判定 ID は言語で変わらない。 */
+export function levelLabel(level: RiskLevel, lang: 'ja' | 'en' = 'ja'): string {
+  return lang === 'en' ? LEVEL_META[level].labelEn : LEVEL_META[level].label;
+}
 
 /** 未回答は「不明」として扱う（リスクを下げる根拠にしない）。 */
 export function answerOf(answers: RiskAnswers, id: string): string {

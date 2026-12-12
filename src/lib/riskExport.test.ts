@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createRiskExport, RISK_EXPORT_VERSION, riskExportToJson, riskExportToMarkdown } from './riskExport';
+import { LEVEL_META } from './risk';
 
 describe('リスク判定のエクスポート', () => {
   it('回答のあるテーマだけを出力する', () => {
@@ -46,5 +47,28 @@ describe('リスク判定のエクスポート', () => {
 
     expect(topic.level).toBe('investigate');
     expect(topic.residualRisk.length).toBeGreaterThan(0);
+  });
+
+  it('英語では判定ラベルと見出しだけを英語にし、判定 ID は変えない', () => {
+    const answers = { csrf: { changes: 'yes', cookieAuth: 'yes', token: 'no', sameSite: 'no' } };
+    const ja = createRiskExport(answers, new Date('2026-12-10T00:00:00Z'), 'ja');
+    const en = createRiskExport(answers, new Date('2026-12-10T00:00:00Z'), 'en');
+
+    expect(en.lang).toBe('en');
+    expect(en.topics[0].level).toBe(ja.topics[0].level);
+    expect(en.topics[0].title).toBe(ja.topics[0].title);
+    expect(en.topics[0].levelLabel).toBe(LEVEL_META[en.topics[0].level as keyof typeof LEVEL_META].labelEn);
+    expect(ja.topics[0].levelLabel).toBe(LEVEL_META[ja.topics[0].level as keyof typeof LEVEL_META].label);
+    expect(en.disclaimer).toContain('not a formal assessment');
+
+    const markdown = riskExportToMarkdown(en);
+    expect(markdown).toContain('# Risk assessment summary');
+    expect(markdown).toContain(`(${en.topics[0].level})`);
+    expect(markdown).not.toContain('判定の理由');
+  });
+
+  it('英語の空エクスポートは英語の案内を返す', () => {
+    const data = createRiskExport({}, new Date('2026-12-10T00:00:00Z'), 'en');
+    expect(riskExportToMarkdown(data)).toContain('No topics have answers yet');
   });
 });

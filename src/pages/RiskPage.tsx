@@ -11,6 +11,7 @@ import {
 } from '../lib/risk';
 import { NoteList, Segmented, Verdict } from '../components/controls';
 import { createRiskExport, riskExportToJson, riskExportToMarkdown } from '../lib/riskExport';
+import { useShell } from '../lib/lang';
 
 const TOPIC_SHORT: Record<RiskTopicId, string> = {
   'cookie-flags': 'Cookie',
@@ -41,6 +42,7 @@ const EXPOSURE_OPTIONS: { value: Exposure; label: string }[] = [
 ];
 
 export function RiskPage() {
+  const { lang } = useShell();
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTopic = searchParams.get('topic');
   const [topicId, setTopicId] = useState<RiskTopicId>(() =>
@@ -84,7 +86,7 @@ export function RiskPage() {
   }
 
   function copyExport(format: 'md' | 'json') {
-    const data = createRiskExport(answersByTopic);
+    const data = createRiskExport(answersByTopic, new Date(), lang);
     const text = format === 'md' ? riskExportToMarkdown(data) : riskExportToJson(data);
     navigator.clipboard
       .writeText(text)
@@ -96,7 +98,7 @@ export function RiskPage() {
   }
 
   function downloadExport() {
-    const data = createRiskExport(answersByTopic);
+    const data = createRiskExport(answersByTopic, new Date(), lang);
     const blob = new Blob([riskExportToJson(data)], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
