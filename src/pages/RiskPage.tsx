@@ -151,7 +151,7 @@ export function RiskPage() {
   return (
     <div className="risk">
       <header className="risk__head">
-        <h1 className="risk__title">{lang === 'en' ? (<>What should this design fix<br className="title-break" />first?</>) : (<>この構成で、<br className="title-break" />まず何を直すか。</>)}</h1>
+        <h1 className="risk__title">{lang === 'en' ? (<>What should this design fix<br className="title-break" /> first?</>) : (<>この構成で、<br className="title-break" />まず何を直すか。</>)}</h1>
         <p className="risk__lead">{lang === 'en' ? 'Answer the exposure, authentication, data sensitivity and existing controls, and this screen ranks what to fix first from the conditions and the residual risk. It is a rule-based learning aid, not a formal risk score.' : '公開範囲・認証方式・データの機密性・既存の対策を答えると、成立条件と残存リスクから対応の優先度を整理します。判定はルールベースの簡易評価で、正式なリスクスコアではありません。'}</p>
         <p className="risk__note">{lang === 'en' ? 'Even an intranet or a local-only service is evaluated as reachable through compromised devices, insiders or configuration changes. Unknown never lowers the risk; it is treated as pending confirmation.' : '公開範囲が「社内網」「ローカルのみ」でも、端末侵害・内部不正・設定変更からの到達を想定します。「不明」はリスクを下げる根拠にせず、確認待ちとして扱います。'}</p>
       </header>
@@ -209,7 +209,11 @@ export function RiskPage() {
         </div>
 
         <div className="risk__verdict" aria-live="polite">
-          <Verdict tone={meta.tone} title={`${levelText} — ${assessment.title}`}>
+<Verdict
+  tone={meta.tone}
+  title={`${levelText} — ${assessment.title}`}
+  tag={lang === 'en' ? { ok: 'Safe', bad: 'Danger', warn: 'Caution', info: 'Info' }[meta.tone] : undefined}
+>
             <p>{assessment.residualRisk}</p>
             {answeredCount === 0 ? (
               <p className="risk__verdict-hint">{lang === 'en' ? 'Answer the questions and this verdict updates as you go. Answers are never saved or sent.' : '質問に答えると、この判定がその場で更新されます。回答は保存・送信しません。'}</p>

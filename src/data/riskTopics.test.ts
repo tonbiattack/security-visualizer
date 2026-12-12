@@ -274,4 +274,15 @@ describe('リスク判定', () => {
     expect(topic('hsts').titleEn).toBe('HSTS (force HTTPS)');
     expect(topic('hsts').questionsEn).toHaveLength(topic('hsts').questions.length);
   });
+  it('CSRF: 英語でも同じ level で、理由と対策が英語になる', () => {
+    const answers = { stateChanging: 'yes', cookieAuth: 'yes', tokenCheck: 'no', samesiteOrOrigin: 'no' };
+    const ja = topic('csrf').decide(answers);
+    const en = topic('csrf').decide(answers, 'en');
+    expect(en.level).toBe(ja.level);
+    expect(en.reasons).toHaveLength(ja.reasons.length);
+    expect(en.title).toContain('state-changing');
+    expect(en.mitigations.join(' ')).toContain('SameSite');
+    expect(topic('csrf').questionsEn).toHaveLength(topic('csrf').questions.length);
+    expect(topic('csrf').titleEn).toBe('CSRF (cross-site request forgery)');
+  });
 });

@@ -79,13 +79,16 @@ export function Segmented<T extends string>({
 export function Verdict({
   tone,
   title,
+  tag,
   children,
 }: {
   tone: 'ok' | 'bad' | 'warn' | 'info';
   title: string;
+  /** 判定タグの文言（省略時は日本語） */
+  tag?: string;
   children: ReactNode;
 }) {
-  const label = tone === 'ok' ? '安全' : tone === 'bad' ? '危険' : tone === 'warn' ? '注意' : '情報';
+  const label = tag ?? (tone === 'ok' ? '安全' : tone === 'bad' ? '危険' : tone === 'warn' ? '注意' : '情報');
   return (
     <div className={`verdict verdict--${tone}`} role="status">
       <p className="verdict__head">
