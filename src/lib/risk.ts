@@ -15,6 +15,7 @@ export type RiskTopicId =
   | 'session-fixation'
   | 'open-redirect';
 export type RiskAnswers = Record<string, string>;
+export type UiLang = 'ja' | 'en';
 
 export interface RiskQuestion {
   id: string;
@@ -45,7 +46,7 @@ export const LEVEL_META: Record<RiskLevel, { label: string; labelEn: string; ton
 };
 
 /** 表示言語に応じた判定ラベル。判定 ID は言語で変わらない。 */
-export function levelLabel(level: RiskLevel, lang: 'ja' | 'en' = 'ja'): string {
+export function levelLabel(level: RiskLevel, lang: UiLang = 'ja'): string {
   return lang === 'en' ? LEVEL_META[level].labelEn : LEVEL_META[level].label;
 }
 
@@ -62,41 +63,68 @@ export function hasUnknown(answers: RiskAnswers, ids: string[]): boolean {
   return ids.some((id) => isUnknown(answers, id));
 }
 
+const EXPOSURE_NOTE: Record<UiLang, Record<string, string>> = {
+  ja: {
+    intranet: '社内網は安全な場所とみなさず、端末侵害・内部不正・持ち込み端末からの到達を想定しています。',
+    local: 'ローカル環境でも、同一端末の他プロセスや開発用ツールから到達し得る前提で評価しています。',
+    unknown: '公開範囲が不明なため、インターネット公開を想定した保守的な評価にしています。',
+    internet: 'インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。',
+  },
+  en: {
+    intranet: 'An intranet is not treated as safe: we assume attacker-controlled or compromised devices can reach it.',
+    local: 'Even a local service is evaluated as reachable from other processes and developer tools on the same machine.',
+    unknown: 'The exposure is unknown, so we evaluate conservatively as if the service were on the internet.',
+    internet: 'We assume the service is on the internet and never treat authentication alone as proof of safety.',
+  },
+};
+
 /** 公開範囲の回答から、前提として明示する注意書きを作る。 */
-export function exposureAssumption(answers: RiskAnswers): string {
+export function exposureAssumption(answers: RiskAnswers, lang: UiLang = 'ja'): string {
   const exposure = answerOf(answers, 'exposure');
-  if (exposure === 'intranet') {
-    return '社内網は安全な場所とみなさず、端末侵害・内部不正・持ち込み端末からの到達を想定しています。';
-  }
-  if (exposure === 'local') {
-    return 'ローカル環境でも、同一端末の他プロセスや開発用ツールから到達し得る前提で評価しています。';
-  }
-  if (exposure === 'unknown') {
-    return '公開範囲が不明なため、インターネット公開を想定した保守的な評価にしています。';
-  }
-  return 'インターネット公開を前提に、認証の有無だけで安全と判断せず評価しています。';
+  const notes = EXPOSURE_NOTE[lang];
+  if (exposure === 'intranet') return notes.intranet;
+  if (exposure === 'local') return notes.local;
+  if (exposure === 'unknown') return notes.unknown;
+  return notes.internet;
 }
 
-export function commonAssumptions(answers: RiskAnswers): string[] {
+export function commonAssumptions(answers: RiskAnswers, lang: UiLang = 'ja'): string[] {
   return [
-    exposureAssumption(answers),
-    '「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。',
-    'この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。',
+    exposureAssumption(answers, lang),
+    lang === 'en'
+      ? '"Unknown" never lowers the risk; it is treated as pending confirmation.'
+      : '「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。',
+    lang === 'en'
+      ? 'This is a learning aid, not a formal CVSS or risk score.'
+      : 'この判定は学習用の簡易評価であり、CVSS などの正式なスコアではありません。',
   ];
 }
 
-export function unknownNote(answers: RiskAnswers, ids: string[], labels: string[]): string[] {
+export function unknownNote(
+  answers: RiskAnswers,
+  ids: string[],
+  labels: string[],
+  lang: UiLang = 'ja',
+): string[] {
   const pending = ids
     .filter((id) => isUnknown(answers, id))
     .map((id) => labels[ids.indexOf(id)] ?? id);
   if (pending.length === 0) return [];
-  return [`未確認の項目があります: ${pending.join('、')}。確認できるまで保守的に評価しています。`];
+  return [
+    lang === 'en'
+      ? `These items are not confirmed yet: ${pending.join(', ')}. The evaluation stays conservative until they are.`
+      : `未確認の項目があります: ${pending.join('、')}。確認できるまで保守的に評価しています。`,
+  ];
 }
 
 export const MITIGATION_PRINCIPLE =
   'WAF・監視・レート制限などの補助的な対策は、検知と被害の低減には役立ちますが、根本原因を除去するものではありません。この判定では、原因を直接断つ対策（属性の付与・検証・権限の確認など）が確認できた場合だけ評価を下げます。';
 
+export const MITIGATION_PRINCIPLE_EN =
+  'WAFs, monitoring and rate limits help detect and limit damage, but they do not remove the root cause. This assessment lowers the rating only when a fix that removes the cause (setting an attribute, validating input, checking authorization) is confirmed.';
+
 export const STANDARD_MITIGATION_NOTE =
   '修正の要否は組織のリスク受容の基準と承認に従ってください。この画面は判断の材料を示すもので、対応免除を自動的に決めるものではありません。';
 
-
+export const STANDARD_MITIGATION_NOTE_EN =
+  'Whether to fix is still an organizational risk-acceptance decision. This screen only shows the material for that decision; it never grants an automatic exemption.';

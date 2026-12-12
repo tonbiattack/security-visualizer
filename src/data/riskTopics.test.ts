@@ -262,6 +262,16 @@ describe('リスク判定', () => {
     };
     expect(topic('csrf').decide(answers).level).toBe('investigate');
   });
+
+  it('HSTS: 英語でも同じ level・同じ件数で、見出しと理由が英語になる', () => {
+    const ja = topic('hsts').decide({ plainHttpReachable: 'yes', hsts: 'no' });
+    const en = topic('hsts').decide({ plainHttpReachable: 'yes', hsts: 'no' }, 'en');
+    expect(en.level).toBe(ja.level);
+    expect(en.reasons).toHaveLength(ja.reasons.length);
+    expect(en.title).toContain('plain text');
+    expect(en.reasons[0]).toContain('HTTP');
+    expect(en.mitigations.join(' ')).toContain('HSTS');
+    expect(topic('hsts').titleEn).toBe('HSTS (force HTTPS)');
+    expect(topic('hsts').questionsEn).toHaveLength(topic('hsts').questions.length);
+  });
 });
-
-

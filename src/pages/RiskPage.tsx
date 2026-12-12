@@ -4,7 +4,9 @@ import { RISK_TOPICS } from '../data/riskTopics';
 import {
   LEVEL_META,
   MITIGATION_PRINCIPLE,
+  MITIGATION_PRINCIPLE_EN,
   STANDARD_MITIGATION_NOTE,
+  STANDARD_MITIGATION_NOTE_EN,
   type Exposure,
   type RiskAnswers,
   type RiskTopicId,
@@ -40,6 +42,33 @@ const EXPOSURE_OPTIONS: { value: Exposure; label: string }[] = [
   { value: 'local', label: 'ローカルのみ' },
   { value: 'unknown', label: '不明' },
 ];
+const BOOLEAN_OPTIONS_EN = [
+  { value: 'yes', label: 'Yes' },
+  { value: 'no', label: 'No' },
+  { value: 'unknown', label: 'Unknown' },
+];
+
+const EXPOSURE_OPTIONS_EN: { value: Exposure; label: string }[] = [
+  { value: 'internet', label: 'Internet' },
+  { value: 'intranet', label: 'Intranet' },
+  { value: 'local', label: 'Local only' },
+  { value: 'unknown', label: 'Unknown' },
+];
+
+const TOPIC_SHORT_EN: Record<RiskTopicId, string> = {
+  'cookie-flags': 'Cookie',
+  csrf: 'CSRF',
+  cors: 'CORS',
+  hsts: 'HSTS',
+  csp: 'CSP',
+  idor: 'IDOR',
+  'sql-injection': 'SQLi',
+  traversal: 'Traversal',
+  command: 'Command',
+  'error-leak': 'Error leak',
+  'session-fixation': 'Session fixation',
+  'open-redirect': 'Open redirect',
+};
 
 export function RiskPage() {
   const { lang } = useShell();
@@ -70,8 +99,12 @@ export function RiskPage() {
 
   const topic = useMemo(() => RISK_TOPICS.find((item) => item.id === topicId) ?? RISK_TOPICS[0], [topicId]);
   const answers = answersByTopic[topicId] ?? {};
-  const assessment = topic.decide(answers);
+  const assessment = topic.decide(answers, lang);
   const meta = LEVEL_META[assessment.level];
+  const levelText = lang === 'en' ? meta.labelEn : meta.label;
+  const questions = lang === 'en' ? topic.questionsEn ?? topic.questions : topic.questions;
+  const boolOptions = lang === 'en' ? BOOLEAN_OPTIONS_EN : BOOLEAN_OPTIONS;
+  const exposureOptions = lang === 'en' ? EXPOSURE_OPTIONS_EN : EXPOSURE_OPTIONS;
   const answeredCount = Object.values(answers).filter(Boolean).length;
 
   function setAnswer(questionId: string, value: string) {
@@ -118,18 +151,12 @@ export function RiskPage() {
   return (
     <div className="risk">
       <header className="risk__head">
-        <h1 className="risk__title">この構成で、<br className="title-break" />まず何を直すか。</h1>
-        <p className="risk__lead">
-          公開範囲・認証方式・データの機密性・既存の対策を答えると、成立条件と残存リスクから
-          対応の優先度を整理します。判定はルールベースの簡易評価で、正式なリスクスコアではありません。
-        </p>
-        <p className="risk__note">
-          公開範囲が「社内網」「ローカルのみ」でも、端末侵害・内部不正・設定変更からの到達を想定します。
-          「不明」はリスクを下げる根拠にせず、確認待ちとして扱います。
-        </p>
+        <h1 className="risk__title">{lang === 'en' ? (<>What should this design fix<br className="title-break" />first?</>) : (<>この構成で、<br className="title-break" />まず何を直すか。</>)}</h1>
+        <p className="risk__lead">{lang === 'en' ? 'Answer the exposure, authentication, data sensitivity and existing controls, and this screen ranks what to fix first from the conditions and the residual risk. It is a rule-based learning aid, not a formal risk score.' : '公開範囲・認証方式・データの機密性・既存の対策を答えると、成立条件と残存リスクから対応の優先度を整理します。判定はルールベースの簡易評価で、正式なリスクスコアではありません。'}</p>
+        <p className="risk__note">{lang === 'en' ? 'Even an intranet or a local-only service is evaluated as reachable through compromised devices, insiders or configuration changes. Unknown never lowers the risk; it is treated as pending confirmation.' : '公開範囲が「社内網」「ローカルのみ」でも、端末侵害・内部不正・設定変更からの到達を想定します。「不明」はリスクを下げる根拠にせず、確認待ちとして扱います。'}</p>
       </header>
 
-      <div className="chips" role="tablist" aria-label="判定するテーマ">
+      <div className="chips" role="tablist" aria-label={lang === 'en' ? 'Topics to assess' : '判定するテーマ'}>
         {RISK_TOPICS.map((item) => {
           const selected = item.id === topicId;
           return (
@@ -156,7 +183,7 @@ export function RiskPage() {
                 }
               }}
             >
-              {TOPIC_SHORT[item.id]}
+              {(lang === 'en' ? TOPIC_SHORT_EN : TOPIC_SHORT)[item.id]}
             </button>
           );
         })}
@@ -172,28 +199,26 @@ export function RiskPage() {
         <div className="risk__topic-head">
           <div>
             <h2 id="risk-topic-title" className="risk__topic-title">
-              {topic.title}
+              {lang === 'en' ? topic.titleEn ?? topic.title : topic.title}
             </h2>
-            <p className="risk__topic-sub">{topic.subtitle}</p>
+            <p className="risk__topic-sub">{lang === 'en' ? topic.subtitleEn ?? topic.subtitle : topic.subtitle}</p>
           </div>
           <Link className="btn btn--ghost" to={`/lessons/${topic.lessonSlug}`}>
-            教材: {topic.lessonTitle} <span aria-hidden="true">→</span>
+            {lang === 'en' ? 'Lesson' : '教材'}: {lang === 'en' ? topic.lessonTitleEn ?? topic.lessonTitle : topic.lessonTitle} <span aria-hidden="true">→</span>
           </Link>
         </div>
 
         <div className="risk__verdict" aria-live="polite">
-          <Verdict tone={meta.tone} title={`${meta.label} — ${assessment.title}`}>
+          <Verdict tone={meta.tone} title={`${levelText} — ${assessment.title}`}>
             <p>{assessment.residualRisk}</p>
             {answeredCount === 0 ? (
-              <p className="risk__verdict-hint">
-                質問に答えると、この判定がその場で更新されます。回答は保存・送信しません。
-              </p>
+              <p className="risk__verdict-hint">{lang === 'en' ? 'Answer the questions and this verdict updates as you go. Answers are never saved or sent.' : '質問に答えると、この判定がその場で更新されます。回答は保存・送信しません。'}</p>
             ) : null}
           </Verdict>
         </div>
 
         <div className="risk__questions">
-          {topic.questions.map((question) => (
+          {questions.map((question) => (
             <div key={question.id} className="risk__question">
               <Segmented
                 label={question.label}
@@ -203,8 +228,8 @@ export function RiskPage() {
                   question.kind === 'choice'
                     ? (question.options ?? [])
                     : question.kind === 'exposure'
-                      ? EXPOSURE_OPTIONS
-                      : BOOLEAN_OPTIONS
+                      ? exposureOptions
+                      : boolOptions
                 }
                 onChange={(value) => setAnswer(question.id, value)}
               />
@@ -215,44 +240,42 @@ export function RiskPage() {
 
         <div className="risk__actions">
           <button type="button" className="btn btn--ghost" onClick={reset}>
-            このテーマの回答をリセット
+{lang === 'en' ? 'Reset the answers for this topic' : 'このテーマの回答をリセット'}
           </button>
-          <span className="risk__actions-note">回答はブラウザ内だけで扱い、保存・送信しません。</span>
+          <span className="risk__actions-note">{lang === 'en' ? 'Answers stay in your browser and are never saved or sent.' : '回答はブラウザ内だけで扱い、保存・送信しません。'}</span>
         </div>
 
         {Object.keys(answersByTopic).length > 0 ? (
           <div className="risk__export">
-            <h3 className="risk__details-title">回答の持ち出し</h3>
-            <p className="field__hint">
-              回答のあるテーマをまとめて出力します。内容はブラウザ内で組み立て、送信しません。
-              正式な診断結果ではない旨もあわせて出力します。
-            </p>
+            <h3 className="risk__details-title">{lang === 'en' ? 'Export your answers' : '回答の持ち出し'}</h3>
+            <p className="field__hint">{lang === 'en' ? 'Exports every topic that has answers. The file is built in your browser and never sent, and it states that this is not a formal assessment.' : '回答のあるテーマをまとめて出力します。内容はブラウザ内で組み立て、送信しません。正式な診断結果ではない旨もあわせて出力します。'}</p>
+
             <div className="risk__export-actions">
               <button type="button" className="btn btn--ghost" onClick={() => copyExport('md')}>
-                {copiedFormat === 'md' ? 'コピーしました' : 'Markdown をコピー'}
+                {copiedFormat === 'md' ? (lang === 'en' ? 'Copied' : 'コピーしました') : lang === 'en' ? 'Copy Markdown' : 'Markdown をコピー'}
               </button>
               <button type="button" className="btn btn--ghost" onClick={() => copyExport('json')}>
-                {copiedFormat === 'json' ? 'コピーしました' : 'JSON をコピー'}
+                {copiedFormat === 'json' ? (lang === 'en' ? 'Copied' : 'コピーしました') : lang === 'en' ? 'Copy JSON' : 'JSON をコピー'}
               </button>
               <button type="button" className="btn btn--ghost" onClick={downloadExport}>
-                JSON をダウンロード
+                {lang === 'en' ? 'Download JSON' : 'JSON をダウンロード'}
               </button>
             </div>
           </div>
         ) : null}
 
         <div className="risk__details">
-          <h3 className="risk__details-title">判定の内訳</h3>
+          <h3 className="risk__details-title">{lang === 'en' ? 'What the verdict is based on' : '判定の内訳'}</h3>
           <div className="risk__grid">
-            <NoteList label="判定の理由" items={assessment.reasons} />
-            <NoteList label="前提" items={assessment.assumptions} />
-            <NoteList label="次に確認すること" items={assessment.nextChecks} />
-            <NoteList label="推奨する対策" items={assessment.mitigations} />
+            <NoteList label={lang === 'en' ? 'Why' : '判定の理由'} items={assessment.reasons} />
+            <NoteList label={lang === 'en' ? 'Assumptions' : '前提'} items={assessment.assumptions} />
+            <NoteList label={lang === 'en' ? 'Check next' : '次に確認すること'} items={assessment.nextChecks} />
+            <NoteList label={lang === 'en' ? 'Recommended mitigations' : '推奨する対策'} items={assessment.mitigations} />
           </div>
 
           <p className="risk__basis">{assessment.basis}</p>
-          <p className="risk__basis">{MITIGATION_PRINCIPLE}</p>
-          <p className="risk__basis">{STANDARD_MITIGATION_NOTE}</p>
+          <p className="risk__basis">{lang === 'en' ? MITIGATION_PRINCIPLE_EN : MITIGATION_PRINCIPLE}</p>
+          <p className="risk__basis">{lang === 'en' ? STANDARD_MITIGATION_NOTE_EN : STANDARD_MITIGATION_NOTE}</p>
         </div>
       </section>
     </div>
