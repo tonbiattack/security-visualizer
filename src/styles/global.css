@@ -1004,6 +1004,11 @@ html {
   box-shadow: var(--shadow);
 }
 
+.flow:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
 .flow__canvas {
   padding: 18px 18px 6px;
   border-bottom: 1px solid var(--rule);
@@ -1113,6 +1118,29 @@ html {
   gap: 8px;
   padding: 12px 18px;
   flex-wrap: wrap;
+}
+
+.flow__speed {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  color: var(--ink-3);
+}
+
+.flow__speed select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  padding: 4px 6px;
+}
+
+.flow__hint {
+  font-size: 0.68rem;
+  color: var(--ink-3);
+  letter-spacing: 0.02em;
 }
 
 .flow__progress {
@@ -2605,6 +2633,10 @@ kbd {
 @media (max-width: 760px) {
   .title-break {
     display: inline;
+  }
+
+  .flow__hint {
+    display: none;
   }
 
   .findings,

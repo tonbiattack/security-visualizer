@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { FLOW_SPEEDS, setFlowSpeed, useFlowSpeed } from '../lib/flowSpeed';
+import { useShell } from '../lib/lang';
 import type { Actor, LessonStep } from '../types';
 
 interface Node {
@@ -37,23 +39,65 @@ export interface FlowDiagramProps {
   autoPlay?: boolean;
 }
 
+/** 同一ページに複数の図解がある場合、最後に触れたものだけが ←→ に反応する。 */
+let activeDiagram: object | null = null;
+
 export function FlowDiagram({ steps, caption, autoPlay = false }: FlowDiagramProps) {
+  const { lang } = useShell();
+  const isEn = lang === 'en';
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(autoPlay);
+  const speed = useFlowSpeed();
+  const t = isEn
+    ? { play: 'Play', pause: 'Pause', replay: 'Replay', prev: 'Previous step', next: 'Next step', reset: 'Reset', speed: 'Speed', hint: '← → to move steps', danger: 'Danger', diagram: 'Diagram: use the left and right arrow keys to move between steps' }
+    : { play: '再生', pause: '一時停止', replay: '最初から再生', prev: '前の手順', next: '次の手順', reset: 'リセット', speed: '再生速度', hint: '← → で手順を移動', danger: '危険', diagram: '図解: ← → キーで手順を移動できます' };
+  const idRef = useRef({});
   const active = steps[index];
   const last = steps.length - 1;
 
   useEffect(() => {
     if (!playing) return;
-    const id = window.setInterval(() => {
-      setIndex((i) => Math.min(i + 1, steps.length - 1));
-    }, 1800);
+    const id = window.setInterval(
+      () => {
+        setIndex((i) => Math.min(i + 1, steps.length - 1));
+      },
+      1800 / speed,
+    );
     return () => window.clearInterval(id);
-  }, [playing, steps.length]);
+  }, [playing, steps.length, speed]);
 
   useEffect(() => {
     if (playing && index === last) setPlaying(false);
   }, [playing, index, last]);
+
+  useEffect(() => {
+    if (!activeDiagram) activeDiagram = idRef.current;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (activeDiagram !== idRef.current) return;
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target?.closest('input, textarea, select, [contenteditable="true"]') ||
+        target?.isContentEditable
+      ) {
+        return;
+      }
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        setPlaying(false);
+        setIndex((i) => Math.min(steps.length - 1, i + 1));
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        setPlaying(false);
+        setIndex((i) => Math.max(0, i - 1));
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      if (activeDiagram === idRef.current) activeDiagram = null;
+    };
+  }, [steps.length]);
 
   const from = NODES[active.from];
   const to = active.to ? NODES[active.to] : null;
@@ -63,7 +107,17 @@ export function FlowDiagram({ steps, caption, autoPlay = false }: FlowDiagramPro
     : { x: from.x, y: from.y, label: `${from.label} 内の処理` };
 
   return (
-    <figure className="flow">
+    <figure
+      className="flow"
+      tabIndex={0}
+      aria-label={t.diagram}
+      onFocus={() => {
+        activeDiagram = idRef.current;
+      }}
+      onPointerEnter={() => {
+        activeDiagram = idRef.current;
+      }}
+    >
       <div className="flow__canvas">
         <svg
           viewBox="0 0 700 260"
@@ -152,7 +206,7 @@ export function FlowDiagram({ steps, caption, autoPlay = false }: FlowDiagramPro
           }}
           aria-pressed={playing}
         >
-          {playing ? '一時停止' : index === last ? '最初から再生' : '再生'}
+          {playing ? t.pause : index === last ? t.replay : t.play}
         </button>
         <button
           type="button"
@@ -163,7 +217,7 @@ export function FlowDiagram({ steps, caption, autoPlay = false }: FlowDiagramPro
           }}
           disabled={index === 0}
         >
-          前の手順
+          {t.prev}
         </button>
         <button
           type="button"
@@ -174,7 +228,7 @@ export function FlowDiagram({ steps, caption, autoPlay = false }: FlowDiagramPro
           }}
           disabled={index === last}
         >
-          次の手順
+          {t.next}
         </button>
         <button
           type="button"
@@ -184,8 +238,25 @@ export function FlowDiagram({ steps, caption, autoPlay = false }: FlowDiagramPro
             setIndex(0);
           }}
         >
-          リセット
+          {t.reset}
         </button>
+        <label className="flow__speed">
+          <span className="flow__speed-label">{t.speed}</span>
+          <select
+            value={speed}
+            onChange={(event) => setFlowSpeed(Number(event.target.value) as (typeof FLOW_SPEEDS)[number])}
+            aria-label={t.speed}
+          >
+            {FLOW_SPEEDS.map((value) => (
+              <option key={value} value={value}>
+                {value}×
+              </option>
+            ))}
+          </select>
+        </label>
+        <span className="flow__hint" aria-hidden="true">
+          {t.hint}
+        </span>
         <span className="flow__progress" aria-hidden="true">
           {index + 1} / {steps.length}
         </span>
@@ -209,7 +280,7 @@ export function FlowDiagram({ steps, caption, autoPlay = false }: FlowDiagramPro
               <span className="flow__step-no">{String(i + 1).padStart(2, '0')}</span>
               <span className="flow__step-body">
                 <span className="flow__step-label">
-                  {step.tone === 'bad' ? <span className="flow__badge-bad">危険</span> : null}
+                  {step.tone === 'bad' ? <span className="flow__badge-bad">{t.danger}</span> : null}
                   {step.label}
                 </span>
                 <span className="flow__step-detail">{step.detail}</span>
@@ -223,3 +294,6 @@ export function FlowDiagram({ steps, caption, autoPlay = false }: FlowDiagramPro
     </figure>
   );
 }
+
+
+

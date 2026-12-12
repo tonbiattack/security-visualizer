@@ -214,12 +214,12 @@ export function AboutPage() {
         <p className="about__hint">
           {en ? (
             <>
-              Press <kbd>/</kbd> to jump to search. Diagram playback, step navigation and code copying all work
-              from the keyboard.
+              Press <kbd>/</kbd> to jump to search. Move between diagram steps with <kbd>←</kbd> <kbd>→</kbd>;
+              playback, playback speed and code copying all work from the keyboard.
             </>
           ) : (
             <>
-              キーボードの <kbd>/</kbd> で検索欄へ移動できます。図解の再生・停止、前後の手順、コードのコピーは
+              キーボードの <kbd>/</kbd> で検索欄へ移動できます。図解は <kbd>←</kbd> <kbd>→</kbd> で手順を移動でき、再生・停止、再生速度の変更、コードのコピーもキーボードで操作できます。
               すべてキーボードで操作できます。
             </>
           )}
@@ -304,3 +304,4 @@ export function AboutPage() {
     </article>
   );
 }
+

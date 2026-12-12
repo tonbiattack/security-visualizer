@@ -37,6 +37,34 @@ test.describe('教材ページ', () => {
     await expect(flow.getByText('1 / 6')).toBeVisible();
   });
 
+  test('図解の再生速度を選べ、別の教材へ移動しても維持される', async ({ page }) => {
+    await page.goto('/#/lessons/csrf');
+    const flow = page.locator('.flow');
+    const speed = flow.getByRole('combobox', { name: '再生速度' });
+    await expect(speed).toHaveValue('1');
+    await speed.selectOption('2');
+    await expect(speed).toHaveValue('2');
+
+    await page.goto('/#/lessons/xss');
+    await expect(page.locator('.flow').getByRole('combobox', { name: '再生速度' })).toHaveValue('2');
+
+    await page.reload();
+    await expect(page.locator('.flow').getByRole('combobox', { name: '再生速度' })).toHaveValue('2');
+  });
+
+  test('←→ キーで図解の手順を移動できる', async ({ page }) => {
+    await page.goto('/#/lessons/csrf');
+    const flow = page.locator('.flow');
+    await expect(flow.getByText('1 / 6')).toBeVisible();
+    await flow.click({ position: { x: 20, y: 20 } });
+    await page.keyboard.press('ArrowRight');
+    await expect(flow.getByText('2 / 6')).toBeVisible();
+    await page.keyboard.press('ArrowRight');
+    await expect(flow.getByText('3 / 6')).toBeVisible();
+    await page.keyboard.press('ArrowLeft');
+    await expect(flow.getByText('2 / 6')).toBeVisible();
+  });
+
   test('前後の教材へ移動できる', async ({ page }) => {
     await page.goto('/#/lessons/csrf');
     const pager = page.getByRole('navigation', { name: '前後の教材' });
@@ -70,3 +98,4 @@ test.describe('教材ページ', () => {
     await expect(page.getByText(/外部への遷移を拒否しました/)).toBeVisible();
   });
 });
+
