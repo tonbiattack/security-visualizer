@@ -71,6 +71,16 @@ test.describe('表示言語', () => {
     await page.goto('/#/practice');
     await expect(page.getByRole('link', { name: 'Design review', exact: true })).toBeVisible();
     await expect(page.getByText('Architecture simulator')).toBeVisible();
+
+    await page.goto('/#/review');
+    await expect(page.getByRole('heading', { level: 1, name: 'Design review checklist' })).toBeVisible();
+    await expect(page.getByText(/Your input stays in the browser and is never sent/)).toBeVisible();
+    await expect(page.getByText('Suggested owner').first()).toBeVisible();
+
+    await page.goto('/#/compare');
+    await expect(page.getByRole('heading', { level: 1, name: 'Before / after residual risk' })).toBeVisible();
+    await expect(page.getByText('The two states to compare')).toBeVisible();
+    await expect(page.getByText('Root cause removed').first()).toBeVisible();
   });
 });
 

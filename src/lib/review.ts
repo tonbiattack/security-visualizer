@@ -1,8 +1,9 @@
 import { LESSONS } from '../data/lessons';
+import { LESSON_EN } from '../data/lessonsI18n';
 import { OWNERSHIP_MAP } from '../data/practice/roles';
 import { simulateArchitecture } from '../data/practice/architecture';
 import { RISK_TOPICS } from '../data/risk';
-import { ROLE_ORDER, type ArchInput, type RoleId } from './practice';
+import { ROLE_ORDER, type ArchFinding, type ArchInput, type RoleId } from './practice';
 import { MITIGATION_PRINCIPLE, STANDARD_MITIGATION_NOTE } from './risk';
 
 /**
@@ -80,6 +81,50 @@ export const DB_LABEL: Record<DbPrivilege, string> = {
   unknown: '不明',
 };
 
+export const PM_LABELS_EN: Record<keyof DesignProfile, string> = {
+  exposure: 'Exposure',
+  auth: 'Authentication',
+  personalData: 'Personal data',
+  externalCalls: 'Outbound requests',
+  adminPath: 'Admin features',
+  network: 'Network separation',
+  waf: 'WAF',
+  dbPrivilege: 'DB privileges',
+  tls: 'TLS',
+};
+export const TRI_LABEL_EN: Record<Tri, string> = { yes: 'Yes', no: 'No', unknown: 'Unknown' };
+export const AUTH_LABEL_EN: Record<AuthLevel, string> = {
+  none: 'No authentication',
+  password: 'Password only',
+  mfa: 'Multi-factor authentication',
+  oauth: 'External ID (OAuth/OIDC)',
+  unknown: 'Unknown',
+};
+export const EXPOSURE_LABEL_EN: Record<ExposureLevel, string> = {
+  internet: 'Internet-facing',
+  intranet: 'Intranet only',
+  local: 'Local only',
+  unknown: 'Unknown',
+};
+export const NETWORK_LABEL_EN: Record<NetworkLevel, string> = {
+  flat: 'Flat (no separation)',
+  segmented: 'Segmented',
+  isolated: 'Strongly isolated (no pivot)',
+  unknown: 'Unknown',
+};
+export const DB_LABEL_EN: Record<DbPrivilege, string> = {
+  shared: 'Shared app-wide privileges',
+  'least-privilege': 'Least privilege per use',
+  unknown: 'Unknown',
+};
+export const REVIEW_CATEGORY_LABEL_EN: Record<ReviewItem['category'], string> = {
+  exposure: 'Exposure',
+  auth: 'Authentication and authorization',
+  data: 'Data',
+  network: 'Network',
+  application: 'Application',
+  operations: 'Operations and detection',
+};
 export const PROFILE_DEFAULT: DesignProfile = {
   exposure: 'internet',
   auth: 'password',
@@ -221,10 +266,11 @@ export function validateProfile(value: unknown): ProfileValidation {
   return { ok: errors.length === 0, errors, profile };
 }
 
-export function unknownsOf(profile: DesignProfile): string[] {
+export function unknownsOf(profile: DesignProfile, lang: 'ja' | 'en' = 'ja'): string[] {
+  const labels = lang === 'en' ? PM_LABELS_EN : PM_LABELS;
   const unknowns: string[] = [];
-  for (const key of Object.keys(PM_LABELS) as (keyof DesignProfile)[]) {
-    if (profile[key] === 'unknown') unknowns.push(PM_LABELS[key]);
+  for (const key of Object.keys(labels) as (keyof DesignProfile)[]) {
+    if (profile[key] === 'unknown') unknowns.push(labels[key]);
   }
   return unknowns;
 }
@@ -237,10 +283,106 @@ function item(draft: DraftItem): ReviewItem {
   return { ...draft, role: draft.role ?? roleForLesson(draft.lessons[0] ?? '') };
 }
 
+interface EnItemText {
+  title: string;
+  reason: string;
+  impact: string;
+  howToCheck: string;
+}
+
+const EN_ITEM_TEXT: Record<string, EnItemText> = {
+  'exposure-intranet': {
+    title: 'Reachability from the intranet or local machine',
+    reason:
+      'An intranet or a local machine is not a safe place: compromised devices, insiders, and BYOD devices can still reach the service.',
+    impact: 'Underestimating the exposure leaves missing authentication or authorization directly exploitable.',
+    howToCheck: 'List devices on the same network, developer tools, and VPN paths that can reach the service.',
+  },
+  'auth-none': {
+    title: 'Operations without authentication and their exposure',
+    reason: 'Without authentication, anyone who can reach the service can operate it.',
+    impact: 'Mistaking how much reading, updating, or deleting is allowed leads to data leaks or tampering.',
+    howToCheck: 'List the operations callable without authentication and confirm each one is truly necessary.',
+  },
+  'data-personal': {
+    title: 'Storing, displaying, and logging personal data',
+    reason:
+      'When personal data is handled, decide during design what is stored and where it appears in screens and logs.',
+    impact: 'Unnecessary storage and log output amplify the impact of a breach.',
+    howToCheck:
+      'Inventory stored fields, displayed fields, and logged fields; define masking and retention periods.',
+  },
+  'external-calls': {
+    title: 'Destinations of outbound requests and how input is handled',
+    reason:
+      'When external URLs or APIs are used, letting input become the destination directly opens the door to SSRF.',
+    impact: 'Reaching internal networks or cloud metadata can leak credentials.',
+    howToCheck:
+      'Check whether destinations can be fixed with an allowlist, and whether redirects and internal IPs are rejected.',
+  },
+  'authz-admin': {
+    title: 'Authorization for admin features and powerful operations',
+    reason: 'Admin features and powerful operations need per-operation authorization, not just authentication.',
+    impact: 'Missing authorization checks let regular users perform admin actions or reach other users’ data.',
+    howToCheck:
+      'List who may do what on which resource for every operation, and enforce it on the server side.',
+  },
+  'network-flat': {
+    title: 'Network separation and lateral movement after compromise',
+    reason: 'On a flat network, one compromise spreads easily to other services and databases.',
+    impact: 'The blast radius grows, and shared credentials chain the damage further.',
+    howToCheck: 'Check whether paths to the DB and admin systems can be narrowed, and service credentials separated.',
+  },
+  tls: {
+    title: 'Encryption in transit (TLS)',
+    reason: 'Traffic without TLS is exposed to interception and tampering on the path.',
+    impact: 'Credentials and personal data may travel in plain text.',
+    howToCheck: 'Confirm every path uses HTTPS and that plain HTTP listeners are closed.',
+  },
+  'db-privilege': {
+    title: 'Least privilege for the database',
+    reason:
+      'When the application connects with shared, powerful credentials, a single flaw can reach every table.',
+    impact: 'If SQL injection or an authorization flaw exists, the readable and writable scope grows.',
+    howToCheck: 'Split into roles by use, and minimize read, update, and delete privileges.',
+  },
+  'waf-only': {
+    title: 'Root-cause fixes that do not depend on the WAF',
+    reason: 'A WAF helps detect and reduce damage, but it does not remove the cause itself.',
+    impact: 'Inputs or configuration that slip past the WAF leave the underlying vulnerability in place.',
+    howToCheck:
+      'Check whether root-cause measures such as input validation, output escaping, and authorization exist separately.',
+  },
+};
+
+const EN_ARCH_IMPACT =
+  'Publishing without checking whether the defense is in place can leave the intended protection ineffective and widen the damage.';
+const EN_ARCH_FALLBACK_CHECK = 'Review input validation and how output is handled.';
+
+function localizeItems(items: ReviewItem[], archEn: ArchFinding[]): ReviewItem[] {
+  const byTopic = new Map(archEn.map((finding) => [finding.topicId, finding]));
+  return items.map((item) => {
+    if (item.id.startsWith('arch-')) {
+      const finding = byTopic.get(item.id.slice('arch-'.length));
+      if (!finding) return item;
+      const checks = finding.checks.slice(0, 2);
+      return {
+        ...item,
+        title: `${finding.title} — what to check`,
+        reason: finding.reason,
+        impact: EN_ARCH_IMPACT,
+        howToCheck: checks.join(' / ') || EN_ARCH_FALLBACK_CHECK,
+      };
+    }
+    const text = EN_ITEM_TEXT[item.id];
+    return text ? { ...item, ...text } : item;
+  });
+}
+
 /** 教材の idea を借りて、入力に応じた確認事項を組み立てる。 */
-export function reviewDesign(profileInput: DesignProfile): ReviewResult {
+export function reviewDesign(profileInput: DesignProfile, lang: 'ja' | 'en' = 'ja'): ReviewResult {
   const profile = normalizeProfile(profileInput);
-  const arch = simulateArchitecture(toArchInput(profile));
+  const arch = simulateArchitecture(toArchInput(profile), lang);
   const items: ReviewItem[] = [];
   const seen = new Set<string>();
   const push = (draft: DraftItem) => {
@@ -386,26 +528,36 @@ export function reviewDesign(profileInput: DesignProfile): ReviewResult {
     });
   }
 
+  const en = lang === 'en';
   const severityOrder: Record<ReviewItem['severity'], number> = { must: 0, should: 1, consider: 2 };
   const sorted = items.sort((a, b) => severityOrder[a.severity] - severityOrder[b.severity]);
-  const unknowns = unknownsOf(profile);
+  const unknowns = unknownsOf(profile, lang);
 
   return {
     rulesVersion: RULES_VERSION,
-    items: sorted,
-    assumptions: [
-      `公開範囲: ${EXPOSURE_LABEL[profile.exposure]}、認証: ${AUTH_LABEL[profile.auth]}、分離: ${NETWORK_LABEL[profile.network]}。`,
-      '「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。',
-      MITIGATION_PRINCIPLE,
-      STANDARD_MITIGATION_NOTE,
-    ],
+    items: en ? localizeItems(sorted, simulateArchitecture(toArchInput(profile), 'en')) : sorted,
+    assumptions: en
+      ? [
+          `Exposure: ${EXPOSURE_LABEL_EN[profile.exposure]}, authentication: ${AUTH_LABEL_EN[profile.auth]}, separation: ${NETWORK_LABEL_EN[profile.network]}.`,
+          '“Unknown” is treated as pending confirmation, never as a reason to lower risk.',
+          'Mitigations are effective only when they address the cause; a control that only detects or monitors does not make a risk disappear.',
+          'Standard mitigations listed by OWASP or the vendor are not a waiver for your specific design.',
+        ]
+      : [
+          `公開範囲: ${EXPOSURE_LABEL[profile.exposure]}、認証: ${AUTH_LABEL[profile.auth]}、分離: ${NETWORK_LABEL[profile.network]}。`,
+          '「不明」はリスクを下げる根拠にせず、確認待ちとして扱っています。',
+          MITIGATION_PRINCIPLE,
+          STANDARD_MITIGATION_NOTE,
+        ],
     unknowns,
-    limits:
-      '入力された前提だけを使う学習用のチェックリストです。実際の設定・コード・通信を確認した結果ではなく、正式な診断や対応免除の代わりではありません。',
+    limits: en
+      ? 'A learning checklist that uses only the assumptions you entered. It is not the result of checking real configuration, code, or traffic, and it is not a formal assessment or a waiver.'
+      : '入力された前提だけを使う学習用のチェックリストです。実際の設定・コード・通信を確認した結果ではなく、正式な診断や対応免除の代わりではありません。',
   };
 }
 
-export function lessonLabel(slug: string): string {
+export function lessonLabel(slug: string, lang: 'ja' | 'en' = 'ja'): string {
+  if (lang === 'en') return LESSON_EN[slug]?.title ?? lessonTitle(slug);
   return lessonTitle(slug);
 }
 
@@ -419,29 +571,44 @@ export const REVIEW_CATEGORY_LABEL: Record<ReviewItem['category'], string> = {
 };
 
 /** チェックリストを共有・保存しやすい Markdown にする。 */
-export function reviewToMarkdown(result: ReviewResult): string {
+export function reviewToMarkdown(result: ReviewResult, lang: 'ja' | 'en' = 'ja'): string {
+  const en = lang === 'en';
   const lines: string[] = [];
-  lines.push('# 設計レビューチェックリスト');
+  lines.push(en ? '# Design review checklist' : '# 設計レビューチェックリスト');
   lines.push('');
-  lines.push(`ルール版: ${result.rulesVersion}`);
+  lines.push(`${en ? 'Rules version' : 'ルール版'}: ${result.rulesVersion}`);
   lines.push('');
-  const categories = Object.keys(REVIEW_CATEGORY_LABEL) as ReviewItem['category'][];
+  const labels = en ? REVIEW_CATEGORY_LABEL_EN : REVIEW_CATEGORY_LABEL;
+  const categories = Object.keys(labels) as ReviewItem['category'][];
   for (const category of categories) {
     const items = result.items.filter((item) => item.category === category);
     if (!items.length) continue;
-    lines.push(`## ${REVIEW_CATEGORY_LABEL[category]}`);
+    lines.push(`## ${labels[category]}`);
     for (const item of items) {
-      const mark = item.severity === 'must' ? '[必須]' : item.severity === 'should' ? '[推奨]' : '[検討]';
+      const mark = en
+        ? item.severity === 'must'
+          ? '[Must]'
+          : item.severity === 'should'
+            ? '[Should]'
+            : '[Consider]'
+        : item.severity === 'must'
+          ? '[必須]'
+          : item.severity === 'should'
+            ? '[推奨]'
+            : '[検討]';
       lines.push(`- ${mark} **${item.title}**: ${item.reason}`);
-      lines.push(`  - 確認: ${item.howToCheck}`);
+      lines.push(`  - ${en ? 'Check' : '確認'}: ${item.howToCheck}`);
     }
     lines.push('');
   }
-  lines.push('## 前提');
+  lines.push(en ? '## Assumptions' : '## 前提');
   result.assumptions.forEach((line) => lines.push(`- ${line}`));
   lines.push('');
-  if (result.unknowns.length) lines.push(`未確認の入力: ${result.unknowns.join('、')}`);
+  if (result.unknowns.length) {
+    lines.push(en ? `Unconfirmed inputs: ${result.unknowns.join(', ')}` : `未確認の入力: ${result.unknowns.join('、')}`);
+  }
   lines.push('');
   lines.push(result.limits);
   return lines.join('\n');
 }
+

@@ -47,7 +47,7 @@ Everything runs in the browser. There is no scanning, exploitation or probing of
 
 ## Language
 
-The UI shell, home page, lesson titles and summaries, About, the practice hub, the risk check, the cross-cutting search, OWASP mapping, fix ownership, quiz and incident cases are available in Japanese and English. The bodies of five lessons (HTTP/TLS, CSP and clickjacking, XSS, CSRF, SQL injection) are translated; the others still show Japanese text with a note that the translation is in progress. The remaining practice-tool bodies are tracked in issues #47 and #50; the cross-cutting search excludes Japanese-only glossary terms in English mode.
+The UI shell, home page, lesson titles and summaries, About, every practice tool (architecture simulator, defenses, attack chains, triage, diagram builder, design review, before/after comparison), the risk check, the cross-cutting search, OWASP mapping, fix ownership, quiz and incident cases are available in Japanese and English. The bodies of five lessons (HTTP/TLS, CSP and clickjacking, XSS, CSRF, SQL injection) are translated; the others still show Japanese text with a note that the translation is in progress (tracked in #45). The cross-cutting search excludes Japanese-only glossary terms in English mode.
 
 - URL: `/en/` is English, `/` is Japanese. The URL wins over a saved preference, which wins over the browser language.
 - Switching language keeps you on the same lesson or tool.

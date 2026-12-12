@@ -111,7 +111,7 @@
 
 - 言語別 URL を正とする。`/` は日本語、`/en/` は英語。優先順位は URL → localStorage（`sv-lang`）→ `navigator.language`（CJK は ja、それ以外は en）。
 - 同じ画面を保ったまま切り替える（ヘッダーの `JP` / `EN`）。切り替えで教材・画面がリセットされない。
-- 英語表示の範囲: UI シェル、ホーム、教材のタイトルと要約、About、Practice、クイズ、事故ケース、翻訳済みの教材本文（5 本）。
-- リスク判定の質問・実務ツール本文・CLI/JSON 出力は子 Issue（#52・#49・#50・#47）で段階的に対応する。
+- 英語表示の範囲: UI シェル、ホーム、教材のタイトルと要約、About、Practice の全ツール（構成シミュレーター・防御策・連鎖・切り分け・ビルダー・設計レビュー・比較）、リスク判定、横断検索・OWASP・持ち主、クイズ、事故ケース、翻訳済みの教材本文（5 本）。
+- 残りの教材本文は Issue #45 で段階的に翻訳する。CLI/JSON 出力の英語化は必要になった時点で扱う。
 - 静的生成: `/en/`、`/en/lessons/<slug>/`、`/en/<route>/`。`html lang`・canonical・`hreflang`（ja/en/x-default）・OGP locale を日英で出し、サイトマップに相互参照を載せる（`scripts/build-static.mjs`）。
 - 文言は `src/lib/i18n.ts` と各機能の TEXT オブジェクトに集約し、`useShell()` と `lang` 引数で参照する。
