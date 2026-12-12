@@ -44,7 +44,18 @@ export function extractCweIds(query: string): string[] {
   return [...found];
 }
 
-function scoreFinding(finding: Finding, query: string, cweIds: string[]): number {
+export interface FindingEnText {
+  title: string;
+  summary: string;
+  aliases: string[];
+}
+
+function scoreFinding(
+  finding: Finding,
+  query: string,
+  cweIds: string[],
+  en?: FindingEnText,
+): number {
   if (cweIds.length > 0) {
     const matched = finding.cwes.some((item) => cweIds.includes(item.id));
     if (!matched) return 0;
@@ -58,17 +69,27 @@ function scoreFinding(finding: Finding, query: string, cweIds: string[]): number
   const english = normalize(finding.english);
   const aliases = finding.aliases.map(normalize);
   const keywords = finding.keywords.map(normalize);
+  const titleEn = en ? normalize(en.title) : '';
+  const summaryEn = en ? normalize(en.summary) : '';
+  const aliasesEn = en ? en.aliases.map(normalize) : [];
 
   let score = 0;
   if (title === needle) score = Math.max(score, 120);
+  if (titleEn === needle) score = Math.max(score, 115);
   if (english === needle) score = Math.max(score, 110);
-  if (aliases.includes(needle)) score = Math.max(score, 100);
+  if (aliases.includes(needle) || aliasesEn.includes(needle)) score = Math.max(score, 100);
   if (keywords.includes(needle)) score = Math.max(score, 80);
-  if (title.startsWith(needle) || english.startsWith(needle)) score = Math.max(score, 70);
-  if (title.includes(needle) || english.includes(needle)) score = Math.max(score, 60);
-  if (aliases.some((alias) => alias.includes(needle))) score = Math.max(score, 50);
+  if (title.startsWith(needle) || english.startsWith(needle) || titleEn.startsWith(needle)) {
+    score = Math.max(score, 70);
+  }
+  if (title.includes(needle) || english.includes(needle) || titleEn.includes(needle)) {
+    score = Math.max(score, 60);
+  }
+  if (aliases.some((alias) => alias.includes(needle)) || aliasesEn.some((alias) => alias.includes(needle))) {
+    score = Math.max(score, 50);
+  }
   if (keywords.some((keyword) => keyword.includes(needle))) score = Math.max(score, 40);
-  if (normalize(finding.summary).includes(needle)) score = Math.max(score, 20);
+  if (normalize(finding.summary).includes(needle) || summaryEn.includes(needle)) score = Math.max(score, 20);
   return score;
 }
 
@@ -76,14 +97,19 @@ function scoreFinding(finding: Finding, query: string, cweIds: string[]): number
  * 指摘名・別名・関連語・CWE 番号で教材を逆引きする。
  * 空クエリでは全件を返す。CWE を含むクエリは CWE 一致だけを対象にする。
  */
-export function searchFindings(findings: Finding[], query: string): Finding[] {
+export function searchFindings(
+  findings: Finding[],
+  query: string,
+  en?: Record<string, FindingEnText>,
+): Finding[] {
   const trimmed = query.trim();
   if (!trimmed) return findings;
 
   const cweIds = extractCweIds(trimmed);
   return findings
-    .map((finding) => ({ finding, score: scoreFinding(finding, trimmed, cweIds) }))
+    .map((finding) => ({ finding, score: scoreFinding(finding, trimmed, cweIds, en?.[finding.id]) }))
     .filter((entry) => entry.score > 0)
     .sort((a, b) => b.score - a.score || a.finding.title.localeCompare(b.finding.title, 'ja'))
     .map((entry) => entry.finding);
 }
+
