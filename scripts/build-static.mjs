@@ -123,6 +123,7 @@ const ROUTES = [
 ];
 
 function stubPage(route, lang, title, description) {
+  const up = route.split('/').map(() => '..').join('/') + '/';
   const en = lang === 'en';
   const url = en ? `${SITE}/en/${route}/` : `${SITE}/${route}/`;
   const jaUrl = `${SITE}/${route}/`;
@@ -142,15 +143,15 @@ ${alternates(jaUrl, enUrl)}
 <meta property="og:description" content="${escapeHtml(description)}">
 <meta property="og:url" content="${url}">
 <meta property="og:locale" content="${en ? 'en_US' : 'ja_JP'}">
-<script>location.replace('../#/${route}')</script>
+<script>location.replace('${up}#/${route}')</script>
 <style>body{margin:0;padding:48px 24px;background:#f4f1ea;color:#1e1f22;font-family:"Yu Mincho",serif;line-height:1.85}main{max-width:720px;margin:0 auto}a{color:#b3261e}</style>
 </head>
 <body>
 <main>
-<p><a href="../">Security Visualizer</a></p>
+<p><a href="${up}">Security Visualizer</a></p>
 <h1>${escapeHtml(title)}</h1>
 <p>${escapeHtml(description)}</p>
-<p><a href="../#/${route}">${en ? 'Open' : '開く'}</a></p>
+<p><a href="${up}#/${route}">${en ? 'Open' : '開く'}</a></p>
 </main>
 </body>
 </html>
@@ -219,3 +220,4 @@ const translated = lessons.filter((lesson) => lesson.en.translated).length;
 console.log(
   `static pages: ${lessons.length} lessons × 2 languages (${translated} with translated bodies), sitemap ${pairs.length * 2} URLs`,
 );
+
