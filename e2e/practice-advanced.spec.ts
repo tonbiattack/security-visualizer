@@ -73,3 +73,4 @@ test.describe('表示言語', () => {
     await expect(page.getByText('Architecture simulator')).toBeVisible();
   });
 });
+

@@ -1,0 +1,185 @@
+import type { RoleId } from '../../lib/practice';
+
+/** 対策の持ち主の英語表示（日本語の正本は roles.ts）。 */
+export const ROLE_EN: Record<RoleId, { label: string; scope: string }> = {
+  app: {
+    label: 'Application development',
+    scope: 'Controls decided in code: parsing input, escaping output, authorization checks, and how cryptography is used.',
+  },
+  infra: {
+    label: 'Platform and cloud',
+    scope: 'Servers, TLS termination, WAF, cloud configuration and certificate deployment.',
+  },
+  network: {
+    label: 'Network',
+    scope: 'Routing, segmentation, egress control and firewalls.',
+  },
+  ops: {
+    label: 'Operations and monitoring',
+    scope: 'Logs, monitoring, alerts, update operations and incident response.',
+  },
+  security: {
+    label: 'Security',
+    scope: 'Policy, design review, assessment and material for risk acceptance. Implementation stays with the owner.',
+  },
+  idp: {
+    label: 'Identity platform',
+    scope: 'IdP, OAuth clients, token issuance and session management.',
+  },
+};
+
+export interface OwnershipEn {
+  measure: string;
+  confirm: string;
+  verify: string;
+}
+
+export const OWNERSHIP_EN: Record<string, OwnershipEn[]> = {
+  'http-tls': [
+    {
+      measure: 'Make HTTPS the default and close the HTTP listener (including HSTS)',
+      confirm: 'Owner of the domain and certificates; whoever configures the CDN or load balancer',
+      verify: 'HTTP is consolidated into HTTPS and HSTS is present in responses',
+    },
+  ],
+  'crypto-encryption': [
+    {
+      measure: 'Choose the cipher and key derivation per use case and generate a fresh IV each time',
+      confirm: 'Owner of the key store (KMS or secret manager)',
+      verify: 'IVs are random and never reused, and no key is embedded in code',
+    },
+  ],
+  'crypto-signature-hash': [
+    {
+      measure: 'Store passwords with a salted slow hash and compare in constant time',
+      confirm: 'Owner of the identity platform',
+      verify: 'Hash choice and salt storage, and login response time stays constant',
+    },
+  ],
+  'cookie-attributes': [
+    {
+      measure: 'Set Secure / HttpOnly / SameSite explicitly on authentication cookies',
+      confirm: 'The app that issues cookies and the TLS termination owner',
+      verify: 'Set-Cookie attributes, and that the cookie is not sent over HTTP',
+    },
+  ],
+  'same-origin-cors': [
+    {
+      measure: 'Manage allowed CORS origins as an exact-match list',
+      confirm: 'Owner of the front end that calls the API',
+      verify: 'Requests with a non-matching Origin are rejected, and credentials are not combined with a wildcard',
+    },
+  ],
+  'csp-clickjacking': [
+    {
+      measure: 'Send CSP and frame-ancestors as response headers',
+      confirm: 'The app returning HTML and the reverse proxy that adds headers',
+      verify: 'The headers appear in real responses and are not left in Report-Only',
+    },
+  ],
+  xss: [
+    {
+      measure: 'Escape for each output context and avoid dangerous insertion APIs',
+      confirm: 'Implementers of templates and the front end',
+      verify: 'No direct insertion such as innerHTML remains, and CSP is used together',
+    },
+  ],
+  csrf: [
+    {
+      measure: 'Combine tokens, Origin checks and SameSite for state changes',
+      confirm: 'Issuer of the session cookie',
+      verify: 'Every state-changing endpoint verifies, and tokens are unguessable',
+    },
+  ],
+  'sql-injection': [
+    {
+      measure: 'Pass values through placeholders and keep database privileges minimal',
+      confirm: 'Database administrator',
+      verify: 'No string-concatenated queries remain, and the DB user has minimal privileges',
+    },
+  ],
+  ssrf: [
+    {
+      measure: 'Restrict destinations with an allowlist and separate egress',
+      confirm: 'Cloud network administrator and egress proxy owner',
+      verify: 'Internal addresses and metadata endpoints cannot be reached',
+    },
+  ],
+  'session-idor': [
+    {
+      measure: 'Decide owner and sharing scope on the server for every resource',
+      confirm: 'Owner of the data model and permission design',
+      verify: "Another user's identifier returns 403/404 and never crosses tenants",
+    },
+  ],
+  jwt: [
+    {
+      measure: 'Fix the algorithm and verify signature and claims (aud / iss / exp)',
+      confirm: 'Both the token issuer and the verifying party',
+      verify: 'alg none is rejected and expired or tampered tokens fail',
+    },
+  ],
+  'oauth-pkce': [
+    {
+      measure: 'Use PKCE and state, and verify redirect_uri by exact match',
+      confirm: 'IdP configurer and client registration owner',
+      verify: 'A state mismatch stops the flow and authorization codes cannot be reused',
+    },
+  ],
+  'defense-in-depth': [
+    {
+      measure: 'Design a layer that removes the cause (app) separately from detection and reduction (WAF etc.)',
+      confirm: 'Design review owner and operators of each layer',
+      verify: 'The app still defends with the WAF removed, and detection works',
+    },
+  ],
+  'reverse-proxy-tls': [
+    {
+      measure: 'Trust only known proxies and do not believe Forwarded headers unconditionally',
+      confirm: 'Owner of the load balancer / reverse proxy',
+      verify: 'Spoofing X-Forwarded-Proto from outside does not change the HTTPS decision',
+    },
+  ],
+  'dependency-risk': [
+    {
+      measure: 'Check where the vulnerable dependency is used and reachable, then update to a fixed version',
+      confirm: 'Owner of the dependency update policy and SBOM',
+      verify: 'Re-run the reproduction after the update and keep a record of the reachable path',
+    },
+  ],
+  'directory-traversal': [
+    {
+      measure: 'Compare the resolved path against the allowed directory',
+      confirm: 'Owner of file layout and permissions',
+      verify: '../ and encoded variants are rejected',
+    },
+  ],
+  'command-injection': [
+    {
+      measure: 'Pass an argument array without a shell, and validate arguments with an allowlist',
+      confirm: 'Owner of the execution environment (container or host)',
+      verify: 'No shell execution remains, and the runtime user has minimal privileges',
+    },
+  ],
+  'error-information-leak': [
+    {
+      measure: 'Separate user-facing responses from internal logs and trace with a correlation ID',
+      confirm: 'Owner of the log platform and monitoring',
+      verify: 'User responses contain no stack traces and logs carry a correlation ID',
+    },
+  ],
+  'session-fixation': [
+    {
+      measure: 'Regenerate the session ID on successful authentication and invalidate the old one',
+      confirm: 'Implementer of session management',
+      verify: 'The pre-login ID no longer works after login',
+    },
+  ],
+  'open-redirect': [
+    {
+      measure: 'Restrict destinations to fixed paths or an allowlist',
+      confirm: 'Owner who defined the redirect specification',
+      verify: 'External URLs and values starting with // are rejected',
+    },
+  ],
+};

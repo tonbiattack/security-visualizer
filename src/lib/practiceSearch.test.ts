@@ -41,3 +41,26 @@ describe('横断検索', () => {
     }
   });
 });
+describe('横断検索（英語）', () => {
+  it('英語の語で教材と逆引きが見つかる', () => {
+    const results = practiceSearch('cross-site scripting');
+    expect(results.some((entry) => entry.kind === 'lesson' && entry.href === '/lessons/xss')).toBe(true);
+    expect(results.some((entry) => entry.kind === 'finding')).toBe(true);
+  });
+
+  it('英語のスキャナ名でも逆引きが引ける', () => {
+    const results = practiceSearch('Secure flag missing');
+    expect(results.some((entry) => entry.kind === 'finding' && entry.titleEn?.includes('Secure'))).toBe(true);
+  });
+
+  it('OWASP カテゴリに英語の見出しと説明がある', () => {
+    const results = practiceSearch('Injection', 'owasp');
+    expect(results.length).toBeGreaterThan(0);
+    for (const entry of SEARCH_INDEX.filter((item) => item.kind === 'owasp')) {
+      expect(entry.titleEn).toBeTruthy();
+      expect(entry.detailEn).toBeTruthy();
+      expect(entry.titleEn).not.toMatch(/[\u3040-\u30ff\u4e00-\u9fff]/);
+      expect(entry.detailEn).not.toMatch(/[\u3040-\u30ff\u4e00-\u9fff]/);
+    }
+  });
+});
