@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { RISK_TOPICS } from './riskTopics';
 import type { RiskAnswers, RiskTopicId } from '../lib/risk';
@@ -284,5 +286,50 @@ describe('リスク判定', () => {
     expect(en.mitigations.join(' ')).toContain('SameSite');
     expect(topic('csrf').questionsEn).toHaveLength(topic('csrf').questions.length);
     expect(topic('csrf').titleEn).toBe('CSRF (cross-site request forgery)');
+  });
+  it('IDOR: 英語でも同じ level で、理由が英語になる', () => {
+    const answers = { objectIdsInUrl: 'yes', authzCheck: 'no', sensitiveData: 'yes' };
+    const ja = topic('idor').decide(answers);
+    const en = topic('idor').decide(answers, 'en');
+    expect(en.level).toBe(ja.level);
+    expect(en.reasons).toHaveLength(ja.reasons.length);
+    expect(en.title).toContain("another user's data");
+    expect(topic('idor').questionsEn).toHaveLength(topic('idor').questions.length);
+  });
+
+  it('全12テーマが英語のメタデータと質問を持つ', () => {
+    for (const t of RISK_TOPICS) {
+      expect(t.titleEn, t.id).toBeTruthy();
+      expect(t.subtitleEn, t.id).toBeTruthy();
+      expect(t.lessonTitleEn, t.id).toBeTruthy();
+      expect(t.questionsEn, t.id).toHaveLength(t.questions.length);
+      for (const q of t.questionsEn!) {
+        expect(q.label.trim(), `${t.id}/${q.id}`).not.toBe('');
+        if (q.kind === 'choice') {
+          const jaQ = t.questions.find((item) => item.id === q.id);
+          expect(q.options, `${t.id}/${q.id}`).toHaveLength(jaQ?.options?.length ?? 0);
+          for (const o of q.options!) expect(o.label.trim()).not.toBe('');
+          expect(q.options!.map((o) => o.value)).toEqual(jaQ?.options?.map((o) => o.value));
+        }
+      }
+      expect(t.questionsEn!.map((q) => q.id)).toEqual(t.questions.map((q) => q.id));
+    }
+  });
+
+  it('全テーマ・全ケースで英語判定の level と件数が日本語と一致する', () => {
+    const rows: { topic: string; answers: Record<string, string> }[] = JSON.parse(
+      readFileSync(resolve(process.cwd(), 'src/data/__fixtures__/risk-decisions.json'), 'utf8'),
+    );
+    for (const row of rows) {
+      const t = RISK_TOPICS.find((item) => item.id === row.topic);
+      if (!t) throw new Error(`topic not found: ${row.topic}`);
+      const ja = t.decide(row.answers);
+      const en = t.decide(row.answers, 'en');
+      expect(en.level, `${row.topic}/${row.answers}`).toBe(ja.level);
+      expect(en.reasons, `${row.topic}/${row.answers}`).toHaveLength(ja.reasons.length);
+      expect(en.mitigations).toHaveLength(ja.mitigations.length);
+      expect(en.assumptions).toHaveLength(ja.assumptions.length);
+      expect(en.residualRisk.trim()).not.toBe('');
+    }
   });
 });
