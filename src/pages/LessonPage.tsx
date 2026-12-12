@@ -13,7 +13,9 @@ import { SITE_URL, copyText, lessonImageUrl, lessonUrl } from '../lib/share';
 import {
   LAST_REVIEWED,
   REVIEW_SCOPE,
+  REVIEW_SCOPE_EN,
   VOLATILE_LESSONS,
+  VOLATILE_LESSONS_EN,
   formatDate,
   isReviewDue,
   nextReviewDate,
@@ -345,12 +347,15 @@ export function LessonPage() {
             {isReviewDue() ? (
               <p className="review-note review-note--due">{c.reviewDue}</p>
             ) : null}
-            {VOLATILE_LESSONS[lesson.slug] ? (
+            {(lang === 'en' ? VOLATILE_LESSONS_EN : VOLATILE_LESSONS)[lesson.slug] ? (
               <p className="review-note">
-                <strong>{c.volatile}</strong> {VOLATILE_LESSONS[lesson.slug]}
+                <strong>{c.volatile}</strong>{' '}
+                {(lang === 'en' ? VOLATILE_LESSONS_EN : VOLATILE_LESSONS)[lesson.slug]}
               </p>
             ) : null}
-            <p className="review-note review-note--scope">{REVIEW_SCOPE}</p>
+            <p className="review-note review-note--scope">
+              {lang === 'en' ? REVIEW_SCOPE_EN : REVIEW_SCOPE}
+            </p>
             <ReferenceList references={shown.references} />
           </section>
 

@@ -16,6 +16,8 @@ export async function challengeFor(verifier: string): Promise<string> {
   return base64UrlFromBytes(new Uint8Array(digest))
 }
 
+export type Lang = 'ja' | 'en'
+
 export interface OAuthInput {
   /** PKCE（code_challenge / code_verifier）を使うか。 */
   usePkce: boolean
@@ -47,7 +49,8 @@ export interface OAuthOutcome {
  * 認可コードフローの教材用モデル。
  * トークン交換の可否だけを扱い、実際の通信は行わない。
  */
-export function evaluateOAuth(input: OAuthInput): OAuthOutcome {
+export function evaluateOAuth(input: OAuthInput, lang: Lang = 'ja'): OAuthOutcome {
+  const en = lang === 'en'
   const notes: string[] = []
   const codeIntercepted = input.attackerHasCode
   const pkceVerified = input.usePkce && !(codeIntercepted && input.attackerHasVerifier)
@@ -56,14 +59,24 @@ export function evaluateOAuth(input: OAuthInput): OAuthOutcome {
 
   if (!input.strictRedirect) {
     notes.push(
-      'redirect_uri を完全一致で検証していないと、認可コードが攻撃者の用意した転送先へ渡ります。',
+      en
+        ? 'Without an exact redirect_uri check, the authorization code is delivered to a destination the attacker controls.'
+        : 'redirect_uri を完全一致で検証していないと、認可コードが攻撃者の用意した転送先へ渡ります。',
     )
   }
   if (!input.useStateParam) {
-    notes.push('state を照合しないと、攻撃者の認可コードを被害者のセッションに結び付けられます（ログイン CSRF）。')
+    notes.push(
+      en
+        ? 'Without state verification, the attacker’s authorization code can be bound to the victim’s session (login CSRF).'
+        : 'state を照合しないと、攻撃者の認可コードを被害者のセッションに結び付けられます（ログイン CSRF）。',
+    )
   }
   if (input.usePkce && codeIntercepted && input.attackerHasVerifier) {
-    notes.push('code_verifier まで漏れていると、PKCE は認可コードの横取りを防げません。')
+    notes.push(
+      en
+        ? 'If the code_verifier leaks as well, PKCE cannot stop the intercepted authorization code.'
+        : 'code_verifier まで漏れていると、PKCE は認可コードの横取りを防げません。',
+    )
   }
 
   let tokenIssuedTo: OAuthOutcome['tokenIssuedTo'] = 'client'
@@ -71,27 +84,43 @@ export function evaluateOAuth(input: OAuthInput): OAuthOutcome {
   if (codeIntercepted) {
     if (!input.usePkce) {
       tokenIssuedTo = 'attacker'
-      notes.push('PKCE が無いため、横取りした認可コードをそのままトークンに交換できました。')
+      notes.push(
+        en
+          ? 'With no PKCE, the intercepted authorization code was exchanged for a token as-is.'
+          : 'PKCE が無いため、横取りした認可コードをそのままトークンに交換できました。',
+      )
     } else if (input.attackerHasVerifier) {
       tokenIssuedTo = 'attacker'
     } else {
       tokenIssuedTo = 'client'
-      notes.push('トークン交換には code_verifier が必要です。横取りしただけでは交換できません。')
+      notes.push(
+        en
+          ? 'Exchanging the code requires the code_verifier. Interception alone is not enough.'
+          : 'トークン交換には code_verifier が必要です。横取りしただけでは交換できません。',
+      )
     }
   }
 
   let verdict: OAuthOutcome['verdict'] = 'ok'
-  let summary = '認可コードは正規のクライアントだけがトークンに交換できました。'
+  let summary = en
+    ? 'Only the legitimate client could exchange the authorization code for a token.'
+    : '認可コードは正規のクライアントだけがトークンに交換できました。'
 
   if (loginCsrf) {
     verdict = 'bad'
-    summary = '攻撃者の認可コードが被害者のセッションに結び付き、被害者は攻撃者のアカウントで操作してしまいます。'
+    summary = en
+      ? 'The attacker’s authorization code is bound to the victim’s session, so the victim acts in the attacker’s account.'
+      : '攻撃者の認可コードが被害者のセッションに結び付き、被害者は攻撃者のアカウントで操作してしまいます。'
   } else if (tokenIssuedTo === 'attacker') {
     verdict = 'bad'
-    summary = '攻撃者が認可コードをトークンに交換し、被害者の資源へアクセスできます。'
+    summary = en
+      ? 'The attacker exchanged the authorization code for a token and can reach the victim’s resources.'
+      : '攻撃者が認可コードをトークンに交換し、被害者の資源へアクセスできます。'
   } else if (!input.strictRedirect) {
     verdict = 'warn'
-    summary = 'トークンは守られていますが、転送先の検証が緩く、認可コードが漏れやすい状態です。'
+    summary = en
+      ? 'The token is protected, but the destination check is loose, so the authorization code leaks easily.'
+      : 'トークンは守られていますが、転送先の検証が緩く、認可コードが漏れやすい状態です。'
   }
 
   return {

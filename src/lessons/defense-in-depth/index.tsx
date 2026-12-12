@@ -1,118 +1,206 @@
 import { useState } from 'react';
 import { DemoFrame } from '../../components/DemoFrame';
 import { KeyValue, Segmented, Switch, Verdict } from '../../components/controls';
+import { useShell } from '../../lib/lang';
 import type { Lesson } from '../../types';
 
 type AttackId = 'xss' | 'sqli' | 'traversal' | 'command';
 
-const ATTACKS: { id: AttackId; label: string; input: string; fixedByApp: string; wafSignature: string }[] = [
+const ATTACKS: {
+  id: AttackId;
+  label: string;
+  labelEn: string;
+  input: string;
+  fixedByApp: string;
+  fixedByAppEn: string;
+  wafSignature: string;
+  wafSignatureEn: string;
+}[] = [
   {
     id: 'xss',
     label: 'XSS',
+    labelEn: 'XSS',
     input: '<img src=x onerror=alert(1)>',
     fixedByApp: '出力時のエスケープ',
+    fixedByAppEn: 'escaping at output time',
     wafSignature: '`<script` や `onerror=` のパターン',
+    wafSignatureEn: 'patterns such as `<script` or `onerror=`',
   },
   {
     id: 'sqli',
     label: 'SQLi',
+    labelEn: 'SQLi',
     input: "' OR 1=1 --",
     fixedByApp: 'プレースホルダ',
+    fixedByAppEn: 'placeholders',
     wafSignature: '`UNION SELECT` や `OR 1=1` のパターン',
+    wafSignatureEn: 'patterns such as `UNION SELECT` or `OR 1=1`',
   },
   {
     id: 'traversal',
     label: 'トラバーサル',
+    labelEn: 'Traversal',
     input: '../../../etc/passwd',
     fixedByApp: '解決後のパス確認',
+    fixedByAppEn: 'checking the resolved path',
     wafSignature: '`../` の繰り返し',
+    wafSignatureEn: 'repeated `../`',
   },
   {
     id: 'command',
     label: 'コマンド注入',
+    labelEn: 'Command injection',
     input: 'photo.png; id',
     fixedByApp: '引数配列 + 許可リスト',
+    fixedByAppEn: 'argument arrays plus an allowlist',
     wafSignature: '`;` `|` `$(` のパターン',
+    wafSignatureEn: 'patterns such as `;`, `|`, `$(`',
   },
 ];
 
+const TEXT_JA = {
+  frameTitle: 'WAF とアプリ修正の効き方を分けて見る',
+  frameIntro:
+    '同じ攻撃でも、止める層が違います。WAF を有効にしたままアプリを直す場合と、WAF だけに頼る場合を比べます。',
+  footnote:
+    'WAF の判定はシグネチャ一致の模擬です。実際の WAF 製品の挙動や回避可能性を再現するものではありません。',
+  attackLabel: '攻撃の種類',
+  inputLabel: '送信される入力',
+  fixLabel: 'アプリ側の根本対策を入れる',
+  fixHint: (example: string) => `例: ${example}。入力の意味を正しく扱う修正。`,
+  wafLabel: 'WAF を有効にする',
+  wafHint: (example: string) => `例: ${example} に一致したら遮断。`,
+  layersAria: '通過する層',
+  browser: 'ブラウザ',
+  waf: 'WAF / API Gateway',
+  bff: 'BFF',
+  app: 'アプリ',
+  db: 'DB',
+  exploitedTitle: 'WAF を通過し、アプリでも止まらず成立しました',
+  bothTitle: 'WAF とアプリの両方で止まりました',
+  wafOnlyTitle: 'WAF のシグネチャで止まりました（アプリは未修正）',
+  appOnlyTitle: 'アプリ側の根本対策で止まりました（WAF なし）',
+  wafRow: 'WAF の判定',
+  wafBlocked: '遮断（シグネチャ一致）',
+  wafPassed: '通過',
+  appRow: 'アプリの判定',
+  appSafe: '安全に処理',
+  appRaw: 'そのまま解釈',
+  resultRow: '最終結果',
+  exploited: '攻撃が成立',
+  notExploited: '攻撃は成立しない',
+  wafNote:
+    'WAF は「知っているパターン」を止めるだけで、未知の変種やエンコードの工夫は通過し得ます。根本対策が入るまで、優先度は下がりません。',
+};
+
+const TEXT_EN: typeof TEXT_JA = {
+  frameTitle: 'Separate what the WAF stops from what the app fix stops',
+  frameIntro:
+    'The same attack can be stopped at different layers. Compare fixing the app with the WAF still on against relying on the WAF alone.',
+  footnote:
+    'The WAF verdict is a simulation of signature matching. It does not reproduce a real product’s behavior or bypassability.',
+  attackLabel: 'Attack type',
+  inputLabel: 'Input sent',
+  fixLabel: 'Apply the root-cause fix in the app',
+  fixHint: (example: string) => `For example: ${example}. A fix that treats the input’s meaning correctly.`,
+  wafLabel: 'Enable the WAF',
+  wafHint: (example: string) => `For example: block when it matches ${example}.`,
+  layersAria: 'Layers the request passes',
+  browser: 'Browser',
+  waf: 'WAF / API gateway',
+  bff: 'BFF',
+  app: 'App',
+  db: 'DB',
+  exploitedTitle: 'It passed the WAF and the app did not stop it',
+  bothTitle: 'Both the WAF and the app stopped it',
+  wafOnlyTitle: 'The WAF signature stopped it (the app is unfixed)',
+  appOnlyTitle: 'The app-side root fix stopped it (no WAF)',
+  wafRow: 'WAF verdict',
+  wafBlocked: 'Blocked (signature match)',
+  wafPassed: 'Passed',
+  appRow: 'App verdict',
+  appSafe: 'Handled safely',
+  appRaw: 'Interpreted as-is',
+  resultRow: 'Final result',
+  exploited: 'The attack succeeds',
+  notExploited: 'The attack does not succeed',
+  wafNote:
+    'A WAF only stops patterns it knows; unknown variants and encoding tricks can pass. Until the root fix lands, the priority does not drop.',
+};
+
 function WafDemo() {
+  const { lang } = useShell();
+  const t = lang === 'en' ? TEXT_EN : TEXT_JA;
   const [attackId, setAttackId] = useState<AttackId>('sqli');
   const [appFixed, setAppFixed] = useState(false);
   const [wafOn, setWafOn] = useState(true);
   const attack = ATTACKS.find((item) => item.id === attackId) ?? ATTACKS[0];
+  const label = (item: (typeof ATTACKS)[number]) => (lang === 'en' ? item.labelEn : item.label);
+  const fixedByApp = lang === 'en' ? attack.fixedByAppEn : attack.fixedByApp;
+  const wafSignature = lang === 'en' ? attack.wafSignatureEn : attack.wafSignature;
 
   const wafBlocked = wafOn;
   const appBlocked = appFixed;
   const exploited = !wafBlocked && !appBlocked;
 
   return (
-    <DemoFrame
-      title="WAF とアプリ修正の効き方を分けて見る"
-      intro="同じ攻撃でも、止める層が違います。WAF を有効にしたままアプリを直す場合と、WAF だけに頼る場合を比べます。"
-      footnote="WAF の判定はシグネチャ一致の模擬です。実際の WAF 製品の挙動や回避可能性を再現するものではありません。"
-    >
+    <DemoFrame title={t.frameTitle} intro={t.frameIntro} footnote={t.footnote}>
       <div className="demo-grid">
         <Segmented
-          label="攻撃の種類"
+          label={t.attackLabel}
           value={attackId}
-          options={ATTACKS.map((item) => ({ value: item.id, label: item.label }))}
+          options={ATTACKS.map((item) => ({ value: item.id, label: label(item) }))}
           onChange={(value) => setAttackId(value as AttackId)}
         />
         <div className="result-box">
-          <p className="result-box__label">送信される入力</p>
+          <p className="result-box__label">{t.inputLabel}</p>
           <pre className="mono">{attack.input}</pre>
         </div>
         <div className="panel">
           <Switch
-            label="アプリ側の根本対策を入れる"
-            hint={`例: ${attack.fixedByApp}。入力の意味を正しく扱う修正。`}
+            label={t.fixLabel}
+            hint={t.fixHint(fixedByApp)}
             checked={appFixed}
             onChange={setAppFixed}
           />
           <Switch
-            label="WAF を有効にする"
-            hint={`例: ${attack.wafSignature} に一致したら遮断。`}
+            label={t.wafLabel}
+            hint={t.wafHint(wafSignature)}
             checked={wafOn}
             onChange={setWafOn}
           />
         </div>
-        <div className="steps-inline" aria-label="通過する層">
-          <span className="tag">ブラウザ</span>
+        <div className="steps-inline" aria-label={t.layersAria}>
+          <span className="tag">{t.browser}</span>
           <span aria-hidden="true">→</span>
-          <span className={`tag${wafBlocked ? ' tag--bad' : ''}`}>WAF / API Gateway</span>
+          <span className={`tag${wafBlocked ? ' tag--bad' : ''}`}>{t.waf}</span>
           <span aria-hidden="true">→</span>
-          <span className="tag">BFF</span>
+          <span className="tag">{t.bff}</span>
           <span aria-hidden="true">→</span>
-          <span className={`tag${appBlocked ? '' : ' tag--bad'}`}>アプリ</span>
+          <span className={`tag${appBlocked ? '' : ' tag--bad'}`}>{t.app}</span>
           <span aria-hidden="true">→</span>
-          <span className="tag">DB</span>
+          <span className="tag">{t.db}</span>
         </div>
         <Verdict
           tone={exploited ? 'bad' : 'ok'}
           title={
             exploited
-              ? 'WAF を通過し、アプリでも止まらず成立しました'
+              ? t.exploitedTitle
               : wafBlocked && appBlocked
-                ? 'WAF とアプリの両方で止まりました'
+                ? t.bothTitle
                 : wafBlocked
-                  ? 'WAF のシグネチャで止まりました（アプリは未修正）'
-                  : 'アプリ側の根本対策で止まりました（WAF なし）'
+                  ? t.wafOnlyTitle
+                  : t.appOnlyTitle
           }
         >
           <KeyValue
             rows={[
-              ['WAF の判定', wafBlocked ? '遮断（シグネチャ一致）' : '通過'],
-              ['アプリの判定', appBlocked ? '安全に処理' : 'そのまま解釈'],
-              ['最終結果', exploited ? '攻撃が成立' : '攻撃は成立しない'],
+              [t.wafRow, wafBlocked ? t.wafBlocked : t.wafPassed],
+              [t.appRow, appBlocked ? t.appSafe : t.appRaw],
+              [t.resultRow, exploited ? t.exploited : t.notExploited],
             ]}
           />
-          {!appBlocked ? (
-            <p className="muted">
-              WAF は「知っているパターン」を止めるだけで、未知の変種やエンコードの工夫は通過し得ます。
-              根本対策が入るまで、優先度は下がりません。
-            </p>
-          ) : null}
+          {!appBlocked ? <p className="muted">{t.wafNote}</p> : null}
         </Verdict>
       </div>
     </DemoFrame>
@@ -189,12 +277,81 @@ app.get('/search', (req, res) => {
   ],
   references: [
     { title: 'Web Application Firewall', url: 'https://owasp.org/www-community/Web_Application_Firewall', source: 'OWASP' },
-    { title: 'WAF を導入してもウェブアプリケーションの脆弱性はなくなりません', url: 'https://www.ipa.go.jp/security/vuln/waf.html', source: 'その他' },
+    { title: 'WAF を導入してもウェブアプリケーションの脆弱性はなくなりません', titleEn: 'A WAF does not remove web application vulnerabilities', url: 'https://www.ipa.go.jp/security/vuln/waf.html', source: 'その他' },
     { title: 'Defense in Depth', url: 'https://csrc.nist.gov/glossary/term/defense_in_depth', source: 'その他' },
   ],
   related: ['sql-injection', 'same-origin-cors'],
   issue: 12,
   minutes: 11,
+};
+
+export const lessonEn: Lesson = {
+  ...lesson,
+  title: 'WAF and defense in depth — separating the layers',
+  summary:
+    'A WAF stops known patterns as an extra layer. Place the app-side root fix and the WAF with distinct roles.',
+  tags: ['WAF', 'Defense in depth', 'API gateway', 'Design'],
+  overview: [
+    'A WAF (Web Application Firewall) blocks requests that match known attack patterns. Deploying one feels like protection, but attacks still get through.',
+    'Blocking `OR 1=1` for SQL injection still lets through different syntax or input embedded in app-specific parameters. A WAF depends on signatures and tuning, and does not know the app’s design.',
+    'App-side fixes (placeholders, escaping, path checks, argument arrays) treat the input’s meaning correctly and remove the cause. The two are not replacements; they are layers.',
+  ],
+  conditions: [
+    'Deploying a WAF pushes app-side vulnerability work down the priority list.',
+    'WAF logs are ignored, so the pattern of blocks and passes is unknown.',
+    'It is undecided what is validated at the API gateway, the BFF and the app.',
+    'WAF rules are excluded broadly "to avoid business impact", making it effectively pass-through.',
+    'Internal traffic (BFF to app) bypasses the WAF and is fully trusted.',
+  ],
+  impact: [
+    'Inputs that bypass the WAF exploit the app-side vulnerability directly.',
+    'WAF exclusions add parameters an attacker can use.',
+    'Fuzzy layer responsibilities leave inputs validated nowhere.',
+    'WAF false positives stop legitimate work, leading to it being switched off.',
+  ],
+  mechanism: {
+    caption: 'Where a request can be stopped as it passes through the layers',
+    steps: [
+      { from: 'user', to: 'client', label: 'Send input', detail: 'A form or an API call.' },
+      { from: 'client', to: 'network', label: 'WAF / API gateway', detail: 'Decides by signature and rate. Some requests pass.', tone: 'info' },
+      { from: 'network', to: 'server', label: 'BFF shapes it', detail: 'Authentication and input shape checks. Meaning checks stay limited.' },
+      { from: 'server', to: 'server', label: 'The app interprets it', detail: 'Treats it as SQL, a path or a shell. This is the root cause.', tone: 'bad' },
+      { from: 'server', to: 'network', label: 'WAF logs', detail: 'Records of blocks and passes, the material for tuning.' },
+      { from: 'server', to: 'server', label: 'The root fix neutralizes it', detail: 'With placeholders, input never becomes syntax.', tone: 'ok' },
+    ],
+  },
+  demo: {
+    Component: WafDemo,
+    title: 'Compare which layer stops the attack',
+    intro: 'For four attack types, toggle the WAF block and the app-side root fix independently.',
+  },
+  badCode: {
+    lang: 'javascript',
+    title: 'Leaving it to the WAF while the app still concatenates',
+    code: `// The API behind the WAF (the WAF is assumed to block known patterns)
+app.get('/search', (req, res) => {
+  const q = req.query.q;
+  // Input that passed the WAF becomes SQL syntax as-is
+  db.query(\`SELECT * FROM items WHERE name LIKE '%\${q}%'\`);
+});`,
+    note: 'Syntax the WAF rules miss, or encoding tricks, pass through. The app-side cause remains.',
+  },
+  goodCode: {
+    lang: 'javascript',
+    title: 'Remove the cause in the app and keep the WAF as detection',
+    code: `app.get('/search', (req, res) => {
+  const q = String(req.query.q ?? '');
+  // Pass the input as a value, never as SQL syntax
+  db.query('SELECT * FROM items WHERE name LIKE $1', [\`%\${q}%\`]);
+});`,
+    note: 'Keep the WAF for logs and blocking as a backup. The root fix lets you survive WAF bypasses and false positives.',
+  },
+  limits: [
+    'WAF products and rules differ widely. The "block" here simulates signature matching; verify against the real product separately.',
+    'A WAF can only inspect encrypted traffic where it terminates. The termination point defines its coverage.',
+    'Trusting internal traffic ignores insider threats and compromised hosts.',
+    'This lesson sends no requests; it simulates the verdict at each layer.',
+  ],
 };
 
 export default lesson;

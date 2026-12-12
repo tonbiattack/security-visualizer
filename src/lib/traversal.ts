@@ -1,5 +1,7 @@
 const BASE = '/var/www/files';
 
+export type Lang = 'ja' | 'en';
+
 export interface SampleFile {
   path: string;
   visibility: 'public' | 'private';
@@ -68,7 +70,11 @@ function lookup(canonical: string): SampleFile | null {
   return null;
 }
 
-export function evaluateTraversal(input: string, policy: PathPolicy): TraversalResult {
+function message(lang: Lang, ja: string, en: string): string {
+  return lang === 'en' ? en : ja;
+}
+
+export function evaluateTraversal(input: string, policy: PathPolicy, lang: Lang = 'ja'): TraversalResult {
   let decoded = input;
   try {
     decoded = decodeURIComponent(input);
@@ -77,8 +83,6 @@ export function evaluateTraversal(input: string, policy: PathPolicy): TraversalR
   }
   const normalizedInput = decoded.replace(/\\/g, '/').replace(/^\/+/, '');
   const fullPath = `${BASE}/${normalizedInput}`;
-  const traversal = /(^|\/)\.\.($|\/)/.test(normalizedInput);
-  void traversal;
 
   if (policy === 'none') {
     const file = lookup(fullPath);
@@ -90,8 +94,16 @@ export function evaluateTraversal(input: string, policy: PathPolicy): TraversalR
       blocked: file === null,
       blockedBy: 'none',
       explanation: file
-        ? '入力に `../` をそのまま連結しているため、基準ディレクトリの外にあるファイルへ到達しています。'
-        : 'そのパスにはファイルがありません（基準ディレクトリの外へは解決されていません）。',
+        ? message(
+            lang,
+            '入力に `../` をそのまま連結しているため、基準ディレクトリの外にあるファイルへ到達しています。',
+            'The input is concatenated as-is, so `../` reaches a file outside the base directory.',
+          )
+        : message(
+            lang,
+            'そのパスにはファイルがありません（基準ディレクトリの外へは解決されていません）。',
+            'There is no file at that path (it does not resolve outside the base directory).',
+          ),
     };
   }
 
@@ -107,8 +119,16 @@ export function evaluateTraversal(input: string, policy: PathPolicy): TraversalR
       blocked: !canonicalPath.startsWith(`${BASE}/`),
       blockedBy: canonicalPath.startsWith(`${BASE}/`) ? 'none' : 'normalization',
       explanation: canonicalPath.startsWith(`${BASE}/`)
-        ? 'パスを正規化したうえで基準ディレクトリの内側であることを確認しています。'
-        : '正規化した結果、基準ディレクトリの外になったため読み込みを拒否しています。',
+        ? message(
+            lang,
+            'パスを正規化したうえで基準ディレクトリの内側であることを確認しています。',
+            'The path is normalized and then checked to be inside the base directory.',
+          )
+        : message(
+            lang,
+            '正規化した結果、基準ディレクトリの外になったため読み込みを拒否しています。',
+            'Normalization leaves the base directory, so the read is rejected.',
+          ),
     };
   }
 
@@ -120,7 +140,11 @@ export function evaluateTraversal(input: string, policy: PathPolicy): TraversalR
       file: null,
       blocked: true,
       blockedBy: 'allowlist',
-      explanation: '正規化後に基準ディレクトリの外に出たため拒否しています。',
+      explanation: message(
+        lang,
+        '正規化後に基準ディレクトリの外に出たため拒否しています。',
+        'Normalization moves the path outside the base directory, so it is rejected.',
+      ),
     };
   }
 
@@ -133,7 +157,11 @@ export function evaluateTraversal(input: string, policy: PathPolicy): TraversalR
       file: null,
       blocked: true,
       blockedBy: 'allowlist',
-      explanation: '読み込める拡張子（.txt / .md）の許可リストに一致しないため拒否しています。',
+      explanation: message(
+        lang,
+        '読み込める拡張子（.txt / .md）の許可リストに一致しないため拒否しています。',
+        'The extension is not in the allowlist (.txt / .md), so the read is rejected.',
+      ),
     };
   }
 
@@ -146,15 +174,19 @@ export function evaluateTraversal(input: string, policy: PathPolicy): TraversalR
     blocked: file === null,
     blockedBy: 'none',
     explanation: file
-      ? '基準ディレクトリ内かつ許可された拡張子のファイルだけを返しています。'
-      : '許可された範囲にファイルがありません。',
+      ? message(
+          lang,
+          '基準ディレクトリ内かつ許可された拡張子のファイルだけを返しています。',
+          'Only files inside the base directory with an allowed extension are returned.',
+        )
+      : message(lang, '許可された範囲にファイルがありません。', 'There is no file inside the allowed range.'),
   };
 }
 
 export const TRAVERSAL_EXAMPLES = [
-  { label: '通常のファイル', value: 'readme.txt' },
-  { label: '1階層上へ', value: '../app/config.yml' },
-  { label: 'さらに上へ', value: '../../../etc/passwd' },
-  { label: 'URL エンコード', value: '%2e%2e%2fapp%2fconfig.yml' },
-  { label: '絶対パス風', value: '....//....//etc/passwd' },
+  { label: '通常のファイル', labelEn: 'A normal file', value: 'readme.txt' },
+  { label: '1階層上へ', labelEn: 'One level up', value: '../app/config.yml' },
+  { label: 'さらに上へ', labelEn: 'Further up', value: '../../../etc/passwd' },
+  { label: 'URL エンコード', labelEn: 'URL encoded', value: '%2e%2e%2fapp%2fconfig.yml' },
+  { label: '絶対パス風', labelEn: 'Absolute-looking', value: '....//....//etc/passwd' },
 ];

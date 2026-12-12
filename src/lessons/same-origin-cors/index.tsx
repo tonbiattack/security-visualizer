@@ -3,15 +3,94 @@ import { DemoFrame } from '../../components/DemoFrame'
 import { KeyValue, Segmented, Switch, Verdict } from '../../components/controls'
 import { REQUEST_KINDS, evaluateCors } from '../../lib/cors'
 import type { AllowOrigin, RequestKind } from '../../lib/cors'
+import { useShell } from '../../lib/lang'
 import type { Lesson } from '../../types'
 
-const ALLOW_ORIGIN_LABEL: Record<AllowOrigin, string> = {
+const ALLOW_ORIGIN_JA: Record<AllowOrigin, string> = {
   none: '何も返さない',
   origin: '呼び出し元のオリジンを返す',
   wildcard: '*（すべて許可）',
 }
 
+const ALLOW_ORIGIN_EN: Record<AllowOrigin, string> = {
+  none: 'Return nothing',
+  origin: 'Return the caller origin',
+  wildcard: '* (allow all)',
+}
+
+const TEXT_JA = {
+  frameTitle: 'CORS の設定と結果を確かめる',
+  frameIntro:
+    'API 側の CORS 設定と、呼び出し側のリクエスト種別を切り替えます。「送信されたか」と「応答を読めたか」が別物である点に注目してください。',
+  footnote:
+    'ブラウザの CORS 判定を単純化したモデルです。実際の判定は Fetch 標準の詳細な手順に従います。',
+  credentialsHint: 'Cookie などの認証情報を伴う応答を許可する',
+  sendCredentials: 'リクエストに認証情報を付ける',
+  sendCredentialsHint: "fetch(url, { credentials: 'include' }) に相当",
+  requestLabel: '呼び出し側のリクエスト',
+  preflightLabel: 'プリフライト（OPTIONS）',
+  preflightYes: '発生する',
+  preflightNo: '発生しない（単純リクエスト）',
+  sentLabel: 'リクエストは送信されたか',
+  sent: '送信された',
+  notSent: '送信されなかった',
+  readableLabel: '応答を JavaScript から読めるか',
+  readable: '読める',
+  notReadable: '読めない（遮断）',
+  headersLabel: '返されるヘッダー',
+  noHeaders: '（CORS ヘッダーを返さない）',
+  noneBody:
+    '応答に許可ヘッダーが無いため、クロスオリジンの応答は読めません。ただし単純リクエストは送信されています。',
+  readableBody:
+    '応答が読める設定です。許可するオリジンと、返す情報の範囲をサーバー側で絞ってください。',
+  mismatchBody: '設定の組み合わせがブラウザの要件を満たしていません（* と認証情報の併用など）。',
+  allowOriginRow: '許可オリジン',
+  credentialsRow: '認証情報',
+  credentialsOn: '応答に Allow-Credentials: true',
+  credentialsOff: '指定なし',
+  pointRow: '要点',
+  point: 'CORS は応答の読み取りを制御する仕組みで、リクエストの送信自体は止めません。',
+  notesLabel: '観察ポイント',
+}
+
+const TEXT_EN: typeof TEXT_JA = {
+  frameTitle: 'Check the CORS settings and the result',
+  frameIntro:
+    'Switch the API-side CORS settings and the request type on the caller side. Note that "was it sent" and "could the response be read" are different questions.',
+  footnote: 'A simplified model of browser CORS checks. Real checks follow the Fetch standard.',
+  credentialsHint: 'Allow responses that carry credentials such as cookies',
+  sendCredentials: 'Attach credentials to the request',
+  sendCredentialsHint: "Equivalent to fetch(url, { credentials: 'include' })",
+  requestLabel: 'Request from the caller',
+  preflightLabel: 'Preflight (OPTIONS)',
+  preflightYes: 'Happens',
+  preflightNo: 'Does not happen (simple request)',
+  sentLabel: 'Was the request sent',
+  sent: 'Sent',
+  notSent: 'Not sent',
+  readableLabel: 'Can JavaScript read the response',
+  readable: 'Readable',
+  notReadable: 'Not readable (blocked)',
+  headersLabel: 'Headers returned',
+  noHeaders: '(no CORS headers returned)',
+  noneBody:
+    'Without an allow header, the cross-origin response cannot be read. The simple request is still sent.',
+  readableBody:
+    'The response is readable. Narrow the allowed origins and the data returned on the server side.',
+  mismatchBody: 'The combination does not meet the browser requirements (such as * with credentials).',
+  allowOriginRow: 'Allowed origin',
+  credentialsRow: 'Credentials',
+  credentialsOn: 'Allow-Credentials: true in the response',
+  credentialsOff: 'Not specified',
+  pointRow: 'Key point',
+  point: 'CORS controls reading the response; it does not stop the request from being sent.',
+  notesLabel: 'What to watch',
+}
+
 function CorsDemo() {
+  const { lang } = useShell()
+  const t = lang === 'en' ? TEXT_EN : TEXT_JA
+  const allowOriginLabels = lang === 'en' ? ALLOW_ORIGIN_EN : ALLOW_ORIGIN_JA
   const [allowOrigin, setAllowOrigin] = useState<AllowOrigin>('none')
   const [allowCredentials, setAllowCredentials] = useState(false)
   const [kind, setKind] = useState<RequestKind>('simple-get')
@@ -25,37 +104,34 @@ function CorsDemo() {
       allowHeaders: ['Content-Type', 'X-Api-Key'],
     },
     { kind, withCredentials },
+    lang,
   )
 
   const tone = result.verdict === 'blocked' ? 'bad' : result.verdict
 
   return (
-    <DemoFrame
-      title="CORS の設定と結果を確かめる"
-      intro="API 側の CORS 設定と、呼び出し側のリクエスト種別を切り替えます。「送信されたか」と「応答を読めたか」が別物である点に注目してください。"
-      footnote="ブラウザの CORS 判定を単純化したモデルです。実際の判定は Fetch 標準の詳細な手順に従います。"
-    >
+    <DemoFrame title={t.frameTitle} intro={t.frameIntro} footnote={t.footnote}>
       <div className="demo-grid">
         <Segmented<AllowOrigin>
           label="Access-Control-Allow-Origin"
           value={allowOrigin}
           onChange={setAllowOrigin}
           options={[
-            { value: 'none', label: '返さない', detail: 'ヘッダー無し' },
-            { value: 'origin', label: 'オリジンを返す', detail: 'https://app.example.com' },
-            { value: 'wildcard', label: '*', detail: 'すべてのオリジン' },
+            { value: 'none', label: lang === 'en' ? 'Return nothing' : '返さない', detail: lang === 'en' ? 'No header' : 'ヘッダー無し' },
+            { value: 'origin', label: lang === 'en' ? 'Return the origin' : 'オリジンを返す', detail: 'https://app.example.com' },
+            { value: 'wildcard', label: '*', detail: lang === 'en' ? 'Every origin' : 'すべてのオリジン' },
           ]}
         />
         <div style={{ display: 'grid', gap: 12 }}>
           <Switch
             label="Allow-Credentials: true"
-            hint="Cookie などの認証情報を伴う応答を許可する"
+            hint={t.credentialsHint}
             checked={allowCredentials}
             onChange={setAllowCredentials}
           />
           <Switch
-            label="リクエストに認証情報を付ける"
-            hint="fetch(url, { credentials: 'include' }) に相当"
+            label={t.sendCredentials}
+            hint={t.sendCredentialsHint}
             checked={withCredentials}
             onChange={setWithCredentials}
           />
@@ -63,29 +139,33 @@ function CorsDemo() {
       </div>
 
       <Segmented<RequestKind>
-        label="呼び出し側のリクエスト"
+        label={t.requestLabel}
         value={kind}
         onChange={setKind}
-        options={REQUEST_KINDS.map((item) => ({ value: item.id, label: item.label, detail: item.detail }))}
+        options={REQUEST_KINDS.map((item) => ({
+          value: item.id,
+          label: lang === 'en' ? item.labelEn : item.label,
+          detail: lang === 'en' ? item.detailEn : item.detail,
+        }))}
       />
 
       <div className="demo-grid">
         <div className="result-box">
-          <span className="result-box__label">プリフライト（OPTIONS）</span>
-          {result.preflight ? '発生する' : '発生しない（単純リクエスト）'}
+          <span className="result-box__label">{t.preflightLabel}</span>
+          {result.preflight ? t.preflightYes : t.preflightNo}
         </div>
         <div className={`result-box ${result.requestSent ? 'result-box--bad' : 'result-box--ok'}`}>
-          <span className="result-box__label">リクエストは送信されたか</span>
-          {result.requestSent ? '送信された' : '送信されなかった'}
+          <span className="result-box__label">{t.sentLabel}</span>
+          {result.requestSent ? t.sent : t.notSent}
         </div>
         <div className={`result-box ${result.readable ? 'result-box--ok' : 'result-box--bad'}`}>
-          <span className="result-box__label">応答を JavaScript から読めるか</span>
-          {result.readable ? '読める' : '読めない（遮断）'}
+          <span className="result-box__label">{t.readableLabel}</span>
+          {result.readable ? t.readable : t.notReadable}
         </div>
       </div>
 
       <div className="result-box">
-        <span className="result-box__label">返されるヘッダー</span>
+        <span className="result-box__label">{t.headersLabel}</span>
         {result.responseHeaders.length > 0 ? (
           <ul style={{ margin: 0, paddingLeft: '1.1em' }}>
             {result.responseHeaders.map((header) => (
@@ -93,30 +173,30 @@ function CorsDemo() {
             ))}
           </ul>
         ) : (
-          '（CORS ヘッダーを返さない）'
+          t.noHeaders
         )}
       </div>
 
       <Verdict tone={tone} title={result.summary}>
         <p>
           {allowOrigin === 'none'
-            ? '応答に許可ヘッダーが無いため、クロスオリジンの応答は読めません。ただし単純リクエストは送信されています。'
+            ? t.noneBody
             : result.readable
-              ? '応答が読める設定です。許可するオリジンと、返す情報の範囲をサーバー側で絞ってください。'
-              : '設定の組み合わせがブラウザの要件を満たしていません（* と認証情報の併用など）。'}
+              ? t.readableBody
+              : t.mismatchBody}
         </p>
       </Verdict>
 
       <KeyValue
         rows={[
-          ['許可オリジン', ALLOW_ORIGIN_LABEL[allowOrigin]],
-          ['認証情報', allowCredentials ? '応答に Allow-Credentials: true' : '指定なし'],
-          ['要点', 'CORS は応答の読み取りを制御する仕組みで、リクエストの送信自体は止めません。'],
+          [t.allowOriginRow, allowOriginLabels[allowOrigin]],
+          [t.credentialsRow, allowCredentials ? t.credentialsOn : t.credentialsOff],
+          [t.pointRow, t.point],
         ]}
       />
 
       <div className="notes">
-        <p className="notes__label">観察ポイント</p>
+        <p className="notes__label">{t.notesLabel}</p>
         <ul>
           {result.notes.map((note) => (
             <li key={note}>{note}</li>
@@ -225,13 +305,111 @@ app.post('/api/accounts/:id/delete', requireAuth, requireCsrf, (req, res) => {
   ],
   references: [
     { title: 'Cross-Origin Resource Sharing (CORS)', url: 'https://developer.mozilla.org/ja/docs/Web/HTTP/CORS', source: 'MDN' },
-    { title: '同一オリジンポリシー', url: 'https://developer.mozilla.org/ja/docs/Web/Security/Same-origin_policy', source: 'MDN' },
+    { title: '同一オリジンポリシー', titleEn: 'Same-origin policy', url: 'https://developer.mozilla.org/ja/docs/Web/Security/Same-origin_policy', source: 'MDN' },
     { title: 'Fetch Standard', url: 'https://fetch.spec.whatwg.org/', source: 'WHATWG' },
     { title: 'REST Security Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html', source: 'OWASP' },
   ],
   related: ['csp-clickjacking', 'csrf'],
   issue: 6,
   minutes: 9,
+}
+
+export const lessonEn: Lesson = {
+  ...lesson,
+  title: 'Same-origin policy and CORS — unreadable, yet delivered',
+  summary:
+    'Switch the origin boundary, simple requests and preflights, and Allow-Origin with credentials to see what CORS actually controls.',
+  tags: ['SOP', 'CORS', 'Preflight', 'Origins', 'Fetch'],
+  overview: [
+    'A browser prevents a document loaded from another origin (scheme, host and port) from freely reading the original page’s data. That is the same-origin policy (SOP). Without it, JavaScript from any site could read the contents of open tabs and authenticated API responses.',
+    'CORS is how a server deliberately relaxes that restriction. Only origins the server allows with Access-Control-Allow-Origin receive the response in JavaScript. Crucially, CORS does not stop the request from being sent: simple requests go out without a preflight and the server processes them. What the browser blocks is reading the response.',
+    'So APIs that change state must enforce authorization and CSRF protection on the server rather than relying on CORS. Misconfigured CORS (* with credentials, reflecting any Origin) allows data to be read.',
+  ],
+  conditions: [
+    'Access-Control-Allow-Origin: * is set on an API that uses credentials.',
+    'The Origin header is reflected without validation.',
+    'CORS is misunderstood as "protection against cross-site attacks", so server-side authorization is skipped.',
+    'An API changes state through a simple request (such as deleting via GET).',
+    'Allowed methods and headers are returned as * or far too broadly.',
+  ],
+  impact: [
+    'A malicious site calls the API with the user’s logged-in session and reads the response.',
+    'Reflecting the Origin passes sensitive data to unexpected sites.',
+    'An API that skips authorization because of CORS is unprotected against direct access.',
+    'Wrongly accepting preflights allows actions through custom headers.',
+  ],
+  mechanism: {
+    caption: 'A cross-origin request from a malicious site. Even if the response cannot be read, the server has already acted.',
+    steps: [
+      { from: 'user', to: 'attacker', label: 'Open the trap site', detail: 'The user visits a page prepared by the attacker.', tone: 'bad' },
+      { from: 'attacker', to: 'client', label: 'Run a script', detail: 'JavaScript on the trap page sends a cross-origin request to the target API.', tone: 'bad' },
+      { from: 'client', to: 'server', label: 'Sent with cookies', detail: 'A simple request goes out without a preflight, session cookie attached.', tone: 'bad' },
+      { from: 'server', to: 'client', label: 'Process and respond', detail: 'The server processes the request. Without CORS headers the response becomes subject to blocking.', tone: 'info' },
+      { from: 'client', to: 'client', label: 'SOP blocks the read', detail: 'The browser withholds the response from JavaScript. The attacker cannot read it.', tone: 'ok' },
+      { from: 'attacker', to: null, label: 'The action already happened', detail: 'Transfers, deletions and setting changes already ran. CSRF protection is still needed.', tone: 'bad' },
+    ],
+  },
+  demo: {
+    Component: CorsDemo,
+    title: 'Switch the CORS settings',
+    intro: 'Change the allowed origin, credentials and request type to see the preflight and whether the request is sent and readable.',
+  },
+  badCode: {
+    lang: 'javascript',
+    title: 'Reflecting Origin unconditionally and allowing credentials',
+    code: `app.use((req, res, next) => {
+  // 1. Return the received Origin as-is = any site can read it
+  res.setHeader('Access-Control-Allow-Origin', req.headers.origin)
+  // 2. Allow credentials too
+  res.setHeader('Access-Control-Allow-Credentials', 'true')
+  res.setHeader('Access-Control-Allow-Headers', '*')
+  next()
+})
+
+// 3. Accepting a state-changing action over GET
+app.get('/api/delete', (req, res) => {
+  deleteAccount(req.query.id)
+  res.json({ ok: true })
+})`,
+    note: 'Any site can call the API with the user’s cookie and even read the response. State changes over GET run without a preflight.',
+  },
+  goodCode: {
+    lang: 'javascript',
+    title: 'Match an allowlist and authorize on the server',
+    code: `const ALLOWED_ORIGINS = new Set(['https://app.example.com', 'https://admin.example.com'])
+
+app.use((req, res, next) => {
+  const origin = req.headers.origin
+  if (origin && ALLOWED_ORIGINS.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin)
+    res.setHeader('Access-Control-Allow-Credentials', 'true')
+    // Separate caches: the response differs per Origin for the same URL
+    res.setHeader('Vary', 'Origin')
+  }
+  if (req.method === 'OPTIONS') {
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH')
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Csrf-Token')
+    return res.sendStatus(204)
+  }
+  next()
+})
+
+// State changes are protected by POST/PATCH + CSRF token + server-side authorization
+app.post('/api/accounts/:id/delete', requireAuth, requireCsrf, (req, res) => {
+  if (req.user.id !== req.params.id && req.user.role !== 'admin') {
+    return res.sendStatus(403)
+  }
+  deleteAccount(req.params.id)
+  res.json({ ok: true })
+})`,
+    note: 'CORS only controls reading the response. Who may do what is decided by server-side authorization.',
+  },
+  limits: [
+    'The model here simplifies details of the Fetch standard (simple header ranges, preflight caching, redirect handling).',
+    'CORS is enforced by browsers. Non-browser clients such as curl and scrapers are unaffected.',
+    'CORS alone is not CSRF protection. Combine SameSite cookies, CSRF tokens and Origin checks.',
+    'Port numbers are part of the origin. http and https, and example.com and www.example.com, are different origins.',
+  ],
 }
 
 export default lesson

@@ -2,9 +2,108 @@ import { useEffect, useState } from 'react'
 import { DemoFrame } from '../../components/DemoFrame'
 import { KeyValue, Switch, Verdict } from '../../components/controls'
 import { challengeFor, evaluateOAuth, newVerifier } from '../../lib/oauth'
+import { useShell } from '../../lib/lang'
 import type { Lesson } from '../../types'
 
+const TEXT_JA = {
+  frameTitle: '認可コードを横取りされてみる',
+  frameIntro:
+    '認可コードフローで、攻撃者がコードを盗めた場合にトークン交換が通るかを確認します。PKCE・state・redirect_uri の検証を切り替えて比べます。',
+  footnote: '認可サーバーや外部サービスには接続しません。PKCE の challenge はブラウザ内で計算します。',
+  pkceLabel: 'PKCE を使う',
+  pkceHint: 'code_verifier と code_challenge でコードを縛る',
+  stateLabel: 'state を照合する',
+  stateHint: '戻ってきた state が自分が発行した値か確認する',
+  redirectLabel: 'redirect_uri を完全一致で検証する',
+  redirectHint: '事前登録した URL 以外への転送を拒否する',
+  hasCodeLabel: '攻撃者が認可コードを横取りした',
+  hasCodeHint: 'ログや Referer、リダイレクトの不備などで漏れる',
+  hasVerifierLabel: '攻撃者が code_verifier も知っている',
+  hasVerifierHint: '端末のマルウェアや XSS などで一緒に漏れた場合',
+  injectLabel: '攻撃者が自分のコードを差し込む',
+  injectHint: 'ログイン CSRF。被害者が攻撃者のアカウントで操作してしまう',
+  verifierLabel: 'code_verifier（クライアントが保持）',
+  challengeLabel: 'code_challenge（認可リクエストに付与）',
+  computing: '計算中…',
+  regenerate: 'verifier を再生成する',
+  badTitle: '攻撃が成立する',
+  okTitle: '攻撃は成立しない',
+  codeDestination: '認可コードの行き先',
+  tokenDestination: 'トークンの発行先',
+  attacker: '攻撃者',
+  client: '正規のクライアント',
+  none: 'なし',
+  pkceVerified: 'PKCE の検証',
+  success: '成功',
+  failure: '失敗',
+  unused: '未使用',
+  stateRow: 'state の照合',
+  present: 'あり',
+  absent: 'なし',
+  loginCsrf: 'ログイン CSRF',
+  holds: '成立',
+  notHolds: '不成立',
+  conditionsLabel: 'この条件での補足',
+  rolesLabel: '認可コードフローの登場人物',
+  roles: [
+    'リソース所有者: 利用者。認可サーバーでログインし、クライアントに許可を与える。',
+    'クライアント: 利用者の代わりに API を使うアプリ。client_id と redirect_uri を登録済み。',
+    '認可サーバー: 認可コードを発行し、トークン交換を受け付ける。',
+    'リソースサーバー: アクセストークンを受け取り、API の応答を返す。',
+  ],
+}
+
+const TEXT_EN: typeof TEXT_JA = {
+  frameTitle: 'Have the authorization code intercepted',
+  frameIntro:
+    'In the authorization code flow, see whether the token exchange succeeds when an attacker steals the code. Toggle PKCE, state and redirect_uri checks and compare.',
+  footnote: 'No authorization server or external service is contacted. The PKCE challenge is computed in the browser.',
+  pkceLabel: 'Use PKCE',
+  pkceHint: 'Tie the code to a code_verifier and code_challenge',
+  stateLabel: 'Verify state',
+  stateHint: 'Check that the returned state is the value you issued',
+  redirectLabel: 'Verify redirect_uri exactly',
+  redirectHint: 'Reject forwarding to anything but the pre-registered URL',
+  hasCodeLabel: 'The attacker intercepted the authorization code',
+  hasCodeHint: 'Leaks through logs, the Referer header or a loose redirect',
+  hasVerifierLabel: 'The attacker also knows the code_verifier',
+  hasVerifierHint: 'Leaked together via malware on the device or XSS',
+  injectLabel: 'The attacker injects their own code',
+  injectHint: 'Login CSRF: the victim acts in the attacker’s account',
+  verifierLabel: 'code_verifier (kept by the client)',
+  challengeLabel: 'code_challenge (sent with the authorization request)',
+  computing: 'Computing…',
+  regenerate: 'Regenerate the verifier',
+  badTitle: 'The attack succeeds',
+  okTitle: 'The attack does not succeed',
+  codeDestination: 'Where the code goes',
+  tokenDestination: 'Who receives the token',
+  attacker: 'The attacker',
+  client: 'The legitimate client',
+  none: 'None',
+  pkceVerified: 'PKCE check',
+  success: 'Success',
+  failure: 'Failure',
+  unused: 'Not used',
+  stateRow: 'state check',
+  present: 'Present',
+  absent: 'Absent',
+  loginCsrf: 'Login CSRF',
+  holds: 'Succeeds',
+  notHolds: 'Does not succeed',
+  conditionsLabel: 'Notes for these conditions',
+  rolesLabel: 'Cast of the authorization code flow',
+  roles: [
+    'Resource owner: the user. Logs in at the authorization server and grants the client access.',
+    'Client: the app acting for the user. Its client_id and redirect_uri are registered.',
+    'Authorization server: issues authorization codes and accepts token exchanges.',
+    'Resource server: accepts access tokens and returns API responses.',
+  ],
+}
+
 function OAuthDemo() {
+  const { lang } = useShell()
+  const t = lang === 'en' ? TEXT_EN : TEXT_JA
   const [usePkce, setUsePkce] = useState(false)
   const [useStateParam, setUseStateParam] = useState(false)
   const [strictRedirect, setStrictRedirect] = useState(true)
@@ -25,41 +124,40 @@ function OAuthDemo() {
     }
   }, [verifier])
 
-  const outcome = evaluateOAuth({
-    usePkce,
-    useStateParam,
-    strictRedirect,
-    attackerHasCode,
-    attackerHasVerifier,
-    attackerInjectsCode,
-  })
+  const outcome = evaluateOAuth(
+    {
+      usePkce,
+      useStateParam,
+      strictRedirect,
+      attackerHasCode,
+      attackerHasVerifier,
+      attackerInjectsCode,
+    },
+    lang,
+  )
 
   return (
-    <DemoFrame
-      title="認可コードを横取りされてみる"
-      intro="認可コードフローで、攻撃者がコードを盗めた場合にトークン交換が通るかを確認します。PKCE・state・redirect_uri の検証を切り替えて比べます。"
-      footnote="認可サーバーや外部サービスには接続しません。PKCE の challenge はブラウザ内で計算します。"
-    >
+    <DemoFrame title={t.frameTitle} intro={t.frameIntro} footnote={t.footnote}>
       <div className="demo-grid">
-        <Switch label="PKCE を使う" hint="code_verifier と code_challenge でコードを縛る" checked={usePkce} onChange={setUsePkce} />
-        <Switch label="state を照合する" hint="戻ってきた state が自分が発行した値か確認する" checked={useStateParam} onChange={setUseStateParam} />
+        <Switch label={t.pkceLabel} hint={t.pkceHint} checked={usePkce} onChange={setUsePkce} />
+        <Switch label={t.stateLabel} hint={t.stateHint} checked={useStateParam} onChange={setUseStateParam} />
         <Switch
-          label="redirect_uri を完全一致で検証する"
-          hint="事前登録した URL 以外への転送を拒否する"
+          label={t.redirectLabel}
+          hint={t.redirectHint}
           checked={strictRedirect}
           onChange={setStrictRedirect}
         />
-        <Switch label="攻撃者が認可コードを横取りした" hint="ログや Referer、リダイレクトの不備などで漏れる" checked={attackerHasCode} onChange={setAttackerHasCode} />
+        <Switch label={t.hasCodeLabel} hint={t.hasCodeHint} checked={attackerHasCode} onChange={setAttackerHasCode} />
         <Switch
-          label="攻撃者が code_verifier も知っている"
-          hint="端末のマルウェアや XSS などで一緒に漏れた場合"
+          label={t.hasVerifierLabel}
+          hint={t.hasVerifierHint}
           checked={attackerHasVerifier}
           onChange={setAttackerHasVerifier}
           disabled={!usePkce}
         />
         <Switch
-          label="攻撃者が自分のコードを差し込む"
-          hint="ログイン CSRF。被害者が攻撃者のアカウントで操作してしまう"
+          label={t.injectLabel}
+          hint={t.injectHint}
           checked={attackerInjectsCode}
           onChange={setAttackerInjectsCode}
         />
@@ -68,12 +166,12 @@ function OAuthDemo() {
       {usePkce && (
         <div className="demo-row">
           <div className="result-box">
-            <span className="result-box__label">code_verifier（クライアントが保持）</span>
+            <span className="result-box__label">{t.verifierLabel}</span>
             <code className="mono" style={{ wordBreak: 'break-all' }}>{verifier}</code>
           </div>
           <div className="result-box">
-            <span className="result-box__label">code_challenge（認可リクエストに付与）</span>
-            <code className="mono" style={{ wordBreak: 'break-all' }}>{challenge || '計算中…'}</code>
+            <span className="result-box__label">{t.challengeLabel}</span>
+            <code className="mono" style={{ wordBreak: 'break-all' }}>{challenge || t.computing}</code>
           </div>
         </div>
       )}
@@ -81,28 +179,42 @@ function OAuthDemo() {
       {usePkce && (
         <div className="steps-inline">
           <button type="button" className="btn btn--ghost" onClick={() => setVerifier(newVerifier())}>
-            verifier を再生成する
+            {t.regenerate}
           </button>
         </div>
       )}
 
-      <Verdict tone={outcome.verdict} title={outcome.verdict === 'bad' ? '攻撃が成立する' : '攻撃は成立しない'}>
+      <Verdict tone={outcome.verdict} title={outcome.verdict === 'bad' ? t.badTitle : t.okTitle}>
         <p>{outcome.summary}</p>
       </Verdict>
 
       <KeyValue
         rows={[
-          { key: '認可コードの行き先', value: outcome.codeDeliveredTo === 'attacker' ? '攻撃者' : '正規のクライアント' },
-          { key: 'トークンの発行先', value: outcome.tokenIssuedTo === 'attacker' ? '攻撃者' : outcome.tokenIssuedTo === 'client' ? '正規のクライアント' : 'なし' },
-          { key: 'PKCE の検証', value: usePkce ? (outcome.pkceVerified ? '成功' : '失敗') : '未使用' },
-          { key: 'state の照合', value: outcome.stateVerified ? 'あり' : 'なし' },
-          { key: 'ログイン CSRF', value: outcome.loginCsrf ? '成立' : '不成立' },
+          {
+            key: t.codeDestination,
+            value: outcome.codeDeliveredTo === 'attacker' ? t.attacker : t.client,
+          },
+          {
+            key: t.tokenDestination,
+            value:
+              outcome.tokenIssuedTo === 'attacker'
+                ? t.attacker
+                : outcome.tokenIssuedTo === 'client'
+                  ? t.client
+                  : t.none,
+          },
+          {
+            key: t.pkceVerified,
+            value: usePkce ? (outcome.pkceVerified ? t.success : t.failure) : t.unused,
+          },
+          { key: t.stateRow, value: outcome.stateVerified ? t.present : t.absent },
+          { key: t.loginCsrf, value: outcome.loginCsrf ? t.holds : t.notHolds },
         ]}
       />
 
       {outcome.notes.length > 0 && (
         <div className="notes">
-          <p className="notes__label">この条件での補足</p>
+          <p className="notes__label">{t.conditionsLabel}</p>
           <ul>
             {outcome.notes.map((note) => (
               <li key={note}>{note}</li>
@@ -112,12 +224,11 @@ function OAuthDemo() {
       )}
 
       <div className="notes">
-        <p className="notes__label">認可コードフローの登場人物</p>
+        <p className="notes__label">{t.rolesLabel}</p>
         <ul>
-          <li>リソース所有者: 利用者。認可サーバーでログインし、クライアントに許可を与える。</li>
-          <li>クライアント: 利用者の代わりに API を使うアプリ。client_id と redirect_uri を登録済み。</li>
-          <li>認可サーバー: 認可コードを発行し、トークン交換を受け付ける。</li>
-          <li>リソースサーバー: アクセストークンを受け取り、API の応答を返す。</li>
+          {t.roles.map((role) => (
+            <li key={role}>{role}</li>
+          ))}
         </ul>
       </div>
     </DemoFrame>
@@ -243,6 +354,118 @@ const response = await fetch('https://auth.example.com/token', {
   related: ['jwt', 'session-idor', 'same-origin-cors'],
   issue: 7,
   minutes: 11,
+}
+
+export const lessonEn: Lesson = {
+  ...lesson,
+  title: 'OAuth 2.0 and PKCE — making an intercepted code useless',
+  summary:
+    'Assume an attacker stole the authorization code in the authorization code flow, and compare how PKCE, state and redirect_uri checks stop the token exchange.',
+  tags: ['OAuth 2.0', 'PKCE', 'Authorization code', 'state', 'Redirects'],
+  overview: [
+    'In the OAuth 2.0 authorization code flow, the client receives an authorization code from the authorization server and exchanges it for an access token. The code is single-use and short-lived, but if it leaks in transit an attacker may exchange it.',
+    'PKCE (Proof Key for Code Exchange) counters this interception. The client generates a random code_verifier and sends its hash (code_challenge) with the authorization request. The token exchange requires the verifier, so stealing the code alone does not yield a token.',
+    'Also verify the state parameter on the response (login CSRF protection) and check redirect_uri against the pre-registered value exactly. These complement PKCE; they are not replacements.',
+  ],
+  conditions: [
+    'A public client (SPA or mobile app) uses the authorization code flow without PKCE.',
+    'redirect_uri is checked by prefix or substring, so the code can be sent to an attacker URL.',
+    'state is neither issued nor verified, and any returned code is accepted.',
+    'The authorization code stays in the URL and leaks through the Referer, history or logs.',
+    'The access token is stored unencrypted in localStorage and read by XSS.',
+  ],
+  impact: [
+    'The attacker obtains the user’s token and reads or writes data through the API.',
+    'Login CSRF makes the victim act in the attacker’s account, handing over entered data.',
+    'A loose redirect_uri sends the authorization code to an external domain.',
+    'A leaked refresh token keeps access alive for a long time.',
+  ],
+  mechanism: {
+    caption: 'From issuing the code to exchanging it. PKCE adds the verifier as a condition of the exchange.',
+    steps: [
+      { from: 'user', to: 'client', label: 'Start the login', detail: 'The client builds the authorization request (client_id, redirect_uri, state, code_challenge).' },
+      { from: 'client', to: 'server', label: 'Authorization request', detail: 'Redirect the user to the authorization server.' },
+      { from: 'user', to: 'server', label: 'Consent', detail: 'The user logs in and grants the client access.' },
+      { from: 'server', to: 'client', label: 'Return the code', detail: 'Send code and state back to the redirect_uri.' },
+      { from: 'client', to: 'server', label: 'Exchange for a token', detail: 'Send the code and, with PKCE, the code_verifier.' },
+      { from: 'server', to: 'server', label: 'Check them', detail: 'Compare the challenge and verifier hash, redirect_uri and state.' },
+      { from: 'server', to: 'client', label: 'Issue the token', detail: 'Return an access token only when everything matches.', tone: 'ok' },
+    ],
+  },
+  demo: {
+    Component: OAuthDemo,
+    title: 'Compare with and without PKCE and state',
+    intro: 'Toggle interception, verifier leakage and code injection to see where the token ends up.',
+  },
+  badCode: {
+    lang: 'javascript',
+    title: 'Accepting the code with neither PKCE nor state',
+    code: `// Authorization request: no state and no code_challenge
+const authUrl = new URL('https://auth.example.com/authorize')
+authUrl.searchParams.set('response_type', 'code')
+authUrl.searchParams.set('client_id', 'spa-client')
+authUrl.searchParams.set('redirect_uri', location.origin + '/callback')
+location.href = authUrl.toString()
+
+// Callback: exchange whatever code came back
+const code = new URLSearchParams(location.search).get('code')
+const response = await fetch('https://auth.example.com/token', {
+  method: 'POST',
+  body: new URLSearchParams({
+    grant_type: 'authorization_code',
+    code,
+    client_id: 'spa-client',
+    redirect_uri: location.origin + '/callback',
+  }),
+})`,
+    note: 'If the code is intercepted, the attacker can exchange it the same way. Without state, an injected code from someone else goes unnoticed.',
+  },
+  goodCode: {
+    lang: 'javascript',
+    title: 'Use PKCE and state, and handle redirect_uri strictly',
+    code: `// 1. Generate a verifier and send its challenge with the authorization request
+const verifier = base64Url(crypto.getRandomValues(new Uint8Array(32)))
+const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))
+const challenge = base64Url(new Uint8Array(digest))
+
+const state = base64Url(crypto.getRandomValues(new Uint8Array(16)))
+sessionStorage.setItem('pkce_verifier', verifier)
+sessionStorage.setItem('oauth_state', state)
+
+const authUrl = new URL('https://auth.example.com/authorize')
+authUrl.searchParams.set('response_type', 'code')
+authUrl.searchParams.set('client_id', 'spa-client')
+authUrl.searchParams.set('redirect_uri', location.origin + '/callback')
+authUrl.searchParams.set('code_challenge', challenge)
+authUrl.searchParams.set('code_challenge_method', 'S256')
+authUrl.searchParams.set('state', state)
+location.href = authUrl.toString()
+
+// 2. Callback: check state first, then exchange with the verifier
+const params = new URLSearchParams(location.search)
+if (params.get('state') !== sessionStorage.getItem('oauth_state')) {
+  throw new Error('state mismatch')       // reject login CSRF
+}
+
+const response = await fetch('https://auth.example.com/token', {
+  method: 'POST',
+  body: new URLSearchParams({
+    grant_type: 'authorization_code',
+    code: params.get('code') ?? '',
+    code_verifier: sessionStorage.getItem('pkce_verifier') ?? '',
+    client_id: 'spa-client',
+    redirect_uri: location.origin + '/callback',
+  }),
+})`,
+    note: 'The authorization server checks redirect_uri for an exact match. Keep the access token in memory, not in localStorage.',
+  },
+  limits: [
+    'This lesson simulates the authorization code flow and does not talk to a real authorization server.',
+    'PKCE stops code interception, but not a compromised client or a leaked verifier.',
+    'state protects against login CSRF; it does not prevent XSS or session hijacking.',
+    'In an SPA, an access token in localStorage is readable by XSS. Consider keeping it in memory and how to refresh it.',
+    'Validate redirect_uri by exact match against the registered value; avoid prefixes and wildcards.',
+  ],
 }
 
 export default lesson

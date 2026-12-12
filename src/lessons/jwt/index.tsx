@@ -2,9 +2,74 @@ import { useEffect, useState } from 'react'
 import { DemoFrame } from '../../components/DemoFrame'
 import { NoteList, Switch, Verdict } from '../../components/controls'
 import { decodeJwt, samplePayload, signJwt, toBase64Url, verifyJwt } from '../../lib/jwt'
+import { useShell } from '../../lib/lang'
 import type { Lesson } from '../../types'
 
+const TEXT_JA = {
+  frameTitle: 'トークンを改ざんして、検証を通せるか試す',
+  frameIntro:
+    'サーバーが発行した JWT の本文を書き換えたり、アルゴリズムを none にしたりして、署名の検証と有効期限の確認がどう働くかを見ます。',
+  footnote: '署名はブラウザ内の Web Crypto で計算します。実際の認証サーバーには接続しません。',
+  secretLabel: '署名鍵（サーバー側の秘密）',
+  secretHint: '鍵が変わると、同じ本文でも署名が一致しなくなります。',
+  tamperLabel: '本文の role を admin に書き換える',
+  tamperHint: '署名は元のまま。検証側が署名を確かめれば通らない',
+  expiredLabel: '有効期限を過去にする',
+  expiredHint: 'exp を現在時刻より前にする',
+  algNoneLabel: 'アルゴリズムを none にする',
+  algNoneHint: '署名なしのトークン。alg: none を受け入れる実装は危険',
+  tokenLabel: 'トークン',
+  header: 'ヘッダー',
+  payload: 'ペイロード',
+  signature: '署名',
+  none: '（なし）',
+  validTitle: '検証を通った',
+  invalidTitle: '検証で拒否された',
+  pendingTitle: '計算中',
+  pending: 'トークンを組み立てています。',
+  notesLabel: 'JWT を扱うときの前提',
+  notes: [
+    'ペイロードは暗号化ではなく、Base64URL で符号化されているだけです。誰でも読めます。',
+    '検証側は、許可するアルゴリズムをあらかじめ限定します。ヘッダーの alg を信用しません。',
+    '署名の検証と有効期限（exp）・発行者（iss）・対象者（aud）の確認を、すべて行います。',
+    '秘密鍵はクライアントに置きません。ブラウザで動くのは公開鍵による検証までです。',
+  ],
+}
+
+const TEXT_EN: typeof TEXT_JA = {
+  frameTitle: 'Tamper with a token and see if verification passes',
+  frameIntro:
+    'Rewrite the payload of a JWT the server issued, or set the algorithm to none, and watch signature and expiration checks at work.',
+  footnote: 'Signatures are computed in the browser with Web Crypto. No real auth server is contacted.',
+  secretLabel: 'Signing key (the server-side secret)',
+  secretHint: 'Change the key and the same payload no longer produces a matching signature.',
+  tamperLabel: 'Change the payload role to admin',
+  tamperHint: 'The signature stays as issued; any verifier that checks it rejects the token',
+  expiredLabel: 'Set the expiration in the past',
+  expiredHint: 'Put exp before the current time',
+  algNoneLabel: 'Set the algorithm to none',
+  algNoneHint: 'An unsigned token. Accepting alg: none is dangerous',
+  tokenLabel: 'Token',
+  header: 'Header',
+  payload: 'Payload',
+  signature: 'Signature',
+  none: '(none)',
+  validTitle: 'Verification passed',
+  invalidTitle: 'Rejected by verification',
+  pendingTitle: 'Computing',
+  pending: 'Building the token.',
+  notesLabel: 'Assumptions when handling JWTs',
+  notes: [
+    'The payload is not encrypted; it is only Base64URL-encoded. Anyone can read it.',
+    'The verifier restricts the allowed algorithms up front. It does not trust the header alg.',
+    'Verify the signature and also the expiration (exp), issuer (iss) and audience (aud).',
+    'Keep the private key off the client. In the browser, only public-key verification belongs there.',
+  ],
+}
+
 function JwtDemo() {
+  const { lang } = useShell()
+  const t = lang === 'en' ? TEXT_EN : TEXT_JA
   const [secret, setSecret] = useState('demo-secret')
   const [tamper, setTamper] = useState(false)
   const [expired, setExpired] = useState(false)
@@ -38,7 +103,7 @@ function JwtDemo() {
         nextToken = `${header}.${body}.`
       }
 
-      const result = await verifyJwt(nextToken, secret)
+      const result = await verifyJwt(nextToken, secret, lang)
       if (!cancelled) {
         setToken(nextToken)
         setVerification(result)
@@ -49,82 +114,55 @@ function JwtDemo() {
     return () => {
       cancelled = true
     }
-  }, [secret, tamper, expired, algNone])
+  }, [secret, tamper, expired, algNone, lang])
 
   const decoded = decodeJwt(token)
   const segments = decoded?.parts ?? ['', '', '']
 
   return (
-    <DemoFrame
-      title="トークンを改ざんして、検証を通せるか試す"
-      intro="サーバーが発行した JWT の本文を書き換えたり、アルゴリズムを none にしたりして、署名の検証と有効期限の確認がどう働くかを見ます。"
-      footnote="署名はブラウザ内の Web Crypto で計算します。実際の認証サーバーには接続しません。"
-    >
+    <DemoFrame title={t.frameTitle} intro={t.frameIntro} footnote={t.footnote}>
       <div className="field">
         <label className="field__label" htmlFor="jwt-secret">
-          署名鍵（サーバー側の秘密）
+          {t.secretLabel}
         </label>
         <input id="jwt-secret" type="text" value={secret} onChange={(event) => setSecret(event.target.value)} />
-        <p className="field__hint">鍵が変わると、同じ本文でも署名が一致しなくなります。</p>
+        <p className="field__hint">{t.secretHint}</p>
       </div>
 
       <div className="demo-grid">
-        <Switch
-          label="本文の role を admin に書き換える"
-          hint="署名は元のまま。検証側が署名を確かめれば通らない"
-          checked={tamper}
-          onChange={setTamper}
-        />
-        <Switch
-          label="有効期限を過去にする"
-          hint="exp を現在時刻より前にする"
-          checked={expired}
-          onChange={setExpired}
-        />
-        <Switch
-          label="アルゴリズムを none にする"
-          hint="署名なしのトークン。alg: none を受け入れる実装は危険"
-          checked={algNone}
-          onChange={setAlgNone}
-        />
+        <Switch label={t.tamperLabel} hint={t.tamperHint} checked={tamper} onChange={setTamper} />
+        <Switch label={t.expiredLabel} hint={t.expiredHint} checked={expired} onChange={setExpired} />
+        <Switch label={t.algNoneLabel} hint={t.algNoneHint} checked={algNone} onChange={setAlgNone} />
       </div>
 
       <div className="result-box">
-        <span className="result-box__label">トークン</span>
+        <span className="result-box__label">{t.tokenLabel}</span>
         <code className="mono" style={{ wordBreak: 'break-all' }}>{token}</code>
       </div>
 
       <div className="token-view">
         <div className="token-view__part token-view__part--header">
-          <span className="result-box__label">ヘッダー</span>
+          <span className="result-box__label">{t.header}</span>
           <pre className="mono">{JSON.stringify(decoded?.header ?? {}, null, 2)}</pre>
         </div>
         <div className="token-view__part token-view__part--payload">
-          <span className="result-box__label">ペイロード</span>
+          <span className="result-box__label">{t.payload}</span>
           <pre className="mono">{JSON.stringify(decoded?.payload ?? {}, null, 2)}</pre>
         </div>
         <div className="token-view__part token-view__part--signature">
-          <span className="result-box__label">署名</span>
-          <pre className="mono" style={{ wordBreak: 'break-all' }}>{segments[2] || '（なし）'}</pre>
+          <span className="result-box__label">{t.signature}</span>
+          <pre className="mono" style={{ wordBreak: 'break-all' }}>{segments[2] || t.none}</pre>
         </div>
       </div>
 
       <Verdict
         tone={verification ? (verification.valid ? 'ok' : 'bad') : 'info'}
-        title={verification ? (verification.valid ? '検証を通った' : '検証で拒否された') : '計算中'}
+        title={verification ? (verification.valid ? t.validTitle : t.invalidTitle) : t.pendingTitle}
       >
-        <p>{verification?.reason ?? 'トークンを組み立てています。'}</p>
+        <p>{verification?.reason ?? t.pending}</p>
       </Verdict>
 
-      <NoteList
-        label="JWT を扱うときの前提"
-        items={[
-          'ペイロードは暗号化ではなく、Base64URL で符号化されているだけです。誰でも読めます。',
-          '検証側は、許可するアルゴリズムをあらかじめ限定します。ヘッダーの alg を信用しません。',
-          '署名の検証と有効期限（exp）・発行者（iss）・対象者（aud）の確認を、すべて行います。',
-          '秘密鍵はクライアントに置きません。ブラウザで動くのは公開鍵による検証までです。',
-        ]}
-      />
+      <NoteList label={t.notesLabel} items={t.notes} />
     </DemoFrame>
   )
 }
@@ -230,6 +268,100 @@ app.get('/admin', async (req, res) => {
   related: ['oauth-pkce', 'session-idor', 'cookie-attributes'],
   issue: 7,
   minutes: 10,
+}
+
+export const lessonEn: Lesson = {
+  ...lesson,
+  title: 'JWT — a readable token that cannot be forged',
+  summary:
+    'Issue a real HMAC-signed JWT and try payload tampering, expiration and alg none to see how signature and claim verification differ.',
+  tags: ['JWT', 'HS256', 'Signatures', 'Claims', 'alg none'],
+  overview: [
+    'A JWT (JSON Web Token) has three parts separated by dots: header, payload and signature. The payload can carry a user ID, role and expiration, but it is only Base64URL-encoded, not encrypted. Anyone can read it.',
+    'The signature prevents tampering. The server signs with a secret key and the verifier checks with the same key (or a public key). Changing a single character of the payload makes the signature mismatch and verification fails.',
+    'Common mistakes are trusting the header alg (alg: none, HS/RS confusion) and checking only the signature while ignoring expiration and issuer. Pin the allowed algorithms, verify exp, iss and aud, and keep the secret key off the client.',
+  ],
+  conditions: [
+    'The payload is decoded and trusted without verifying the signature.',
+    'The alg from the token header is used directly as the verification algorithm.',
+    'The implementation accepts alg: none.',
+    'Expiration (exp), issuer (iss) and audience (aud) are not checked.',
+    'The signing key is embedded in client-side code or configuration.',
+  ],
+  impact: [
+    'A token with role rewritten to admin grants administrator privileges.',
+    'Expired tokens keep working, extending the damage of a leak.',
+    'A token issued for another service is reused (aud not verified).',
+    'If the signing key leaks, arbitrary tokens can be issued.',
+  ],
+  mechanism: {
+    caption: 'Issue, send and verify. The verifier checks both the signature and the claims.',
+    steps: [
+      { from: 'server', to: 'server', label: 'Build the header and payload', detail: 'Decide the algorithm and whose token is valid until when.' },
+      { from: 'server', to: 'server', label: 'Sign with the secret key', detail: 'For HS256, sign the header and payload with HMAC.' },
+      { from: 'server', to: 'client', label: 'Return the token', detail: 'Deliver it to the client, for example in an HttpOnly cookie.' },
+      { from: 'client', to: 'server', label: 'Attach it to requests', detail: 'Send it back, for example in the Authorization header.' },
+      { from: 'server', to: 'server', label: 'Verify the signature', detail: 'Recompute with the allowed algorithm and compare.', tone: 'info' },
+      { from: 'server', to: 'server', label: 'Verify the claims', detail: 'Check expiration, issuer and audience. Reject when past.' },
+      { from: 'server', to: 'server', label: 'Reject tampering', detail: 'A changed payload no longer matches the signature and is rejected.', tone: 'ok' },
+    ],
+  },
+  demo: {
+    Component: JwtDemo,
+    title: 'Try tampering and verification',
+    intro: 'Change the key, payload, expiration and algorithm to see how the verification result changes.',
+  },
+  badCode: {
+    lang: 'javascript',
+    title: 'Trusting alg and reading only the payload',
+    code: `app.get('/admin', (req, res) => {
+  const token = req.headers.authorization?.replace('Bearer ', '')
+  const [, payload] = token.split('.')
+
+  // Decoding the payload and trusting it as-is
+  const claims = JSON.parse(Buffer.from(payload, 'base64url').toString())
+
+  if (claims.role === 'admin') {
+    return res.json({ secret: 'Only administrators may see this' })
+  }
+  res.status(403).end()
+})`,
+    note: 'Anyone can rewrite the payload. Without signature verification, setting role to admin reaches administrator logic.',
+  },
+  goodCode: {
+    lang: 'javascript',
+    title: 'Pin the algorithm and verify signature and claims',
+    code: `import { jwtVerify } from 'jose'
+
+const secret = new TextEncoder().encode(process.env.JWT_SECRET)
+
+app.get('/admin', async (req, res) => {
+  const token = req.headers.authorization?.replace('Bearer ', '')
+  if (!token) return res.status(401).end()
+
+  try {
+    // Pin the allowed algorithm and verify signature, expiration, issuer and audience together
+    const { payload } = await jwtVerify(token, secret, {
+      algorithms: ['HS256'],
+      issuer: 'https://api.example.com',
+      audience: 'admin-console',
+    })
+
+    if (payload.role !== 'admin') return res.status(403).end()
+    res.json({ secret: 'Only administrators may see this' })
+  } catch {
+    res.status(401).end()   // reject any signature mismatch or expired token
+  }
+})`,
+    note: 'alg: none and tokens signed with another algorithm are rejected at the verification step because they are not in the allowlist.',
+  },
+  limits: [
+    'The signature here is HS256 (shared key). With public-key algorithms such as RS256, the private key never goes to the verifier.',
+    'The payload is not encrypted. Do not put personal data or secrets in it.',
+    'Where the token is stored matters. localStorage is readable by XSS. Combine HttpOnly cookies with CSRF protection.',
+    'Handle revocation (logout, role changes) with short lifetimes, refresh tokens and a revocation list.',
+    'Include key rotation and key ID (kid) selection in the design.',
+  ],
 }
 
 export default lesson

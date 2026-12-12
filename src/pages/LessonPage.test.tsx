@@ -29,10 +29,12 @@ describe('LessonPage', () => {
     expect(screen.queryByText(/still in Japanese while translation is in progress/)).not.toBeInTheDocument();
   });
 
-  it('未翻訳の教材は日本語の本文に翻訳中の注記を添える', () => {
-    renderLesson('jwt', 'en');
-    expect(screen.getByRole('heading', { level: 1, name: /JWT — a readable token/ })).toBeInTheDocument();
-    expect(screen.getByText(/still in Japanese while translation is in progress/)).toBeInTheDocument();
+  it('全教材が英語本文を持つため、翻訳中の注記は出さない', () => {
+    renderLesson('crypto-signature-hash', 'en');
+    expect(
+      screen.getByRole('heading', { level: 1, name: /Hashes and signatures/ }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/still in Japanese while translation is in progress/)).not.toBeInTheDocument();
   });
 
   it('教材のタイトルと概要を表示する', () => {

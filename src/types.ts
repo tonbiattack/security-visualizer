@@ -29,6 +29,8 @@ export interface CodeSample {
 
 export interface Reference {
   title: string;
+  /** 英語表示用のタイトル。未指定なら title を使う。 */
+  titleEn?: string;
   url: string;
   source: 'MDN' | 'OWASP' | 'RFC' | 'WHATWG' | 'W3C' | 'その他';
 }

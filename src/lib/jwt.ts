@@ -13,6 +13,8 @@ function fromBase64Url(input: string): string {
   return decodeURIComponent(escape(atob(padded + pad)));
 }
 
+export type Lang = 'ja' | 'en';
+
 export interface DecodedJwt {
   header: Record<string, unknown>;
   payload: Record<string, unknown>;
@@ -63,15 +65,39 @@ export interface VerifyResult {
   reason: string;
 }
 
-export async function verifyJwt(token: string, secret: string): Promise<VerifyResult> {
+export async function verifyJwt(
+  token: string,
+  secret: string,
+  lang: Lang = 'ja',
+): Promise<VerifyResult> {
   const decoded = decodeJwt(token);
-  if (!decoded) return { valid: false, reason: 'JWT の形式ではありません（ピリオド区切りで 3 部）。' };
+  if (!decoded) {
+    return {
+      valid: false,
+      reason:
+        lang === 'en'
+          ? 'Not a JWT (three dot-separated parts).'
+          : 'JWT の形式ではありません（ピリオド区切りで 3 部）。',
+    };
+  }
 
   if (decoded.header.alg === 'none') {
-    return { valid: false, reason: 'alg: none は署名なしを意味します。検証側は必ず許可アルゴリズムを限定します。' };
+    return {
+      valid: false,
+      reason:
+        lang === 'en'
+          ? 'alg: none means unsigned. The verifier must always restrict the allowed algorithms.'
+          : 'alg: none は署名なしを意味します。検証側は必ず許可アルゴリズムを限定します。',
+    };
   }
   if (decoded.header.alg !== 'HS256') {
-    return { valid: false, reason: `想定外のアルゴリズムです: ${String(decoded.header.alg)}` };
+    return {
+      valid: false,
+      reason:
+        lang === 'en'
+          ? `Unexpected algorithm: ${String(decoded.header.alg)}`
+          : `想定外のアルゴリズムです: ${String(decoded.header.alg)}`,
+    };
   }
 
   const [header, payload, signature] = decoded.parts;
@@ -82,15 +108,30 @@ export async function verifyJwt(token: string, secret: string): Promise<VerifyRe
     .replace(/=+$/, '');
 
   if (signature !== expected) {
-    return { valid: false, reason: '署名が一致しません。ヘッダーまたは本文が改ざんされています。' };
+    return {
+      valid: false,
+      reason:
+        lang === 'en'
+          ? 'The signature does not match. The header or payload was tampered with.'
+          : '署名が一致しません。ヘッダーまたは本文が改ざんされています。',
+    };
   }
 
   const exp = decoded.payload.exp;
   if (typeof exp === 'number' && exp * 1000 < Date.now()) {
-    return { valid: false, reason: '有効期限（exp）を過ぎています。' };
+    return {
+      valid: false,
+      reason: lang === 'en' ? 'The expiration (exp) has passed.' : '有効期限（exp）を過ぎています。',
+    };
   }
 
-  return { valid: true, reason: '署名と有効期限を確認できました。' };
+  return {
+    valid: true,
+    reason:
+      lang === 'en'
+        ? 'Signature and expiration verified.'
+        : '署名と有効期限を確認できました。',
+  };
 }
 
 export function samplePayload(overrides: Record<string, unknown> = {}): Record<string, unknown> {

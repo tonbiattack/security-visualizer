@@ -1,4 +1,5 @@
 import type { Reference } from '../types';
+import { useShell } from '../lib/lang';
 
 const SOURCE_LABEL: Record<Reference['source'], string> = {
   MDN: 'MDN',
@@ -10,16 +11,18 @@ const SOURCE_LABEL: Record<Reference['source'], string> = {
 };
 
 export function ReferenceList({ references }: { references: Reference[] }) {
+  const { lang } = useShell();
+  const en = lang === 'en';
   return (
     <ul className="refs">
       {references.map((reference) => (
         <li key={reference.url} className="refs__item">
           <span className={`refs__source refs__source--${reference.source}`}>
-            {SOURCE_LABEL[reference.source]}
+            {en && reference.source === 'その他' ? 'Other' : SOURCE_LABEL[reference.source]}
           </span>
           <a href={reference.url} target="_blank" rel="noopener noreferrer">
-            {reference.title}
-            <span className="visually-hidden">（新しいタブで開きます）</span>
+            {en && reference.titleEn ? reference.titleEn : reference.title}
+            <span className="visually-hidden">{en ? '(opens in a new tab)' : '（新しいタブで開きます）'}</span>
             <span aria-hidden="true" className="refs__ext">
               ↗
             </span>

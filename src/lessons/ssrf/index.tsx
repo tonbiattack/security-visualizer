@@ -2,34 +2,102 @@ import { useState } from 'react'
 import { DemoFrame } from '../../components/DemoFrame'
 import { KeyValue, Switch, Verdict } from '../../components/controls'
 import { TARGETS, evaluateFetch } from '../../lib/ssrf'
+import { useShell } from '../../lib/lang'
 import type { Lesson } from '../../types'
 
+const DEMO_JA = {
+  title: '画像 URL を取得する機能を悪用する',
+  intro:
+    '利用者が指定した URL から画像を取得する機能を想定します。取得先を選ぶか URL を自由に入力し、防御を切り替えて、サーバーがどこまで到達するかを確認します。',
+  footnote: '実際のネットワークへは接続しません。到達可否は教材用のモデルで判定しています。',
+  urlLabel: '利用者が指定する URL',
+  freeHint:
+    '自由に入力できます。169.254.169.254 や 10.x / 127.x などは内部として扱います。',
+  allowlistLabel: '接続先を許可リストで制限する',
+  allowlistHint: '公開ホストとして登録したものだけに接続を許す',
+  isolationLabel: 'サーバーを内部ネットワークから分離する',
+  isolationHint: '名前解決ができても、経路が無ければ到達できない',
+  badTitle: '内部ホストに到達してしまう',
+  blockedTitle: '接続の手前で止まった',
+  okTitle: '公開ホストへ接続した',
+  rowHost: 'ホスト名',
+  rowIp: '解決された IP',
+  rowInternal: '内部ネットワーク',
+  rowBlocked: '拒否された理由',
+  hostUnknown: '（解釈できません）',
+  internalYes: '該当する',
+  internalNo: '該当しない',
+  blockedAllowlist: '許可リストに無い',
+  blockedIsolation: '内部ネットワークへ経路が無い',
+  blockedScheme: 'http / https 以外',
+  none: '—',
+  notesLabel: 'SSRF で狙われる場所',
+  notes: [
+    'クラウドのメタデータサービス（169.254.169.254）に置かれた一時認証情報。',
+    'インターネットから直接は届かない社内 API・管理画面・データベースの管理ポート。',
+    '同じサーバー上の localhost で待ち受ける管理用エンドポイント。',
+    'URL の検証をすり抜ける表現（10 進表記の IP、リダイレクト、DNS リバインディングなど）。',
+  ],
+}
+
+const DEMO_EN: typeof DEMO_JA = {
+  title: 'Abusing an image-fetch feature',
+  intro:
+    'Imagine a feature that fetches an image from a URL the user supplies. Pick a target or type any URL, toggle the defenses and see how far the server can reach.',
+  footnote: 'No real network connection is made. Reachability is judged by a model built for the lesson.',
+  urlLabel: 'URL supplied by the user',
+  freeHint: 'Any value is accepted. 169.254.169.254, 10.x and 127.x are treated as internal.',
+  allowlistLabel: 'Restrict destinations with an allowlist',
+  allowlistHint: 'Allow connections only to hosts registered as public',
+  isolationLabel: 'Isolate the server from the internal network',
+  isolationHint: 'Even if the name resolves, there is no route to reach it',
+  badTitle: 'The internal host is reachable',
+  blockedTitle: 'Stopped before connecting',
+  okTitle: 'Connected to a public host',
+  rowHost: 'Host name',
+  rowIp: 'Resolved IP',
+  rowInternal: 'Internal network',
+  rowBlocked: 'Reason for rejection',
+  hostUnknown: '(cannot be parsed)',
+  internalYes: 'Yes',
+  internalNo: 'No',
+  blockedAllowlist: 'Not on the allowlist',
+  blockedIsolation: 'No route to the internal network',
+  blockedScheme: 'Not http / https',
+  none: '—',
+  notesLabel: 'What SSRF is used to reach',
+  notes: [
+    'Temporary credentials kept in the cloud metadata service (169.254.169.254).',
+    'Internal APIs, admin screens and database admin ports not reachable from the internet.',
+    'Admin endpoints listening on localhost on the same server.',
+    'Representations that slip past URL checks (decimal IPs, redirects, DNS rebinding and similar).',
+  ],
+}
+
 function SsrfDemo() {
+  const { lang } = useShell()
+  const t = lang === 'en' ? DEMO_EN : DEMO_JA
   const [url, setUrl] = useState(TARGETS[0].url)
   const [targetId, setTargetId] = useState(TARGETS[0].id)
   const [allowlist, setAllowlist] = useState(false)
   const [networkIsolation, setNetworkIsolation] = useState(false)
 
   const target = TARGETS.find((item) => item.url === url)
-  const outcome = evaluateFetch(url, { allowlist, networkIsolation })
+  const outcome = evaluateFetch(url, { allowlist, networkIsolation }, lang)
 
   const tone = outcome.verdict === 'bad' ? 'bad' : outcome.verdict === 'blocked' ? 'warn' : 'ok'
   const title =
     outcome.verdict === 'bad'
-      ? '内部ホストに到達してしまう'
+      ? t.badTitle
       : outcome.verdict === 'blocked'
-        ? '接続の手前で止まった'
-        : '公開ホストへ接続した'
+        ? t.blockedTitle
+        : t.okTitle
 
   return (
-    <DemoFrame
-      title="画像 URL を取得する機能を悪用する"
-      intro="利用者が指定した URL から画像を取得する機能を想定します。取得先を選ぶか URL を自由に入力し、防御を切り替えて、サーバーがどこまで到達するかを確認します。"
-      footnote="実際のネットワークへは接続しません。到達可否は教材用のモデルで判定しています。"
-    >
+    <DemoFrame title={t.title} intro={t.intro} footnote={t.footnote}>
       <div className="field">
         <label className="field__label" htmlFor="ssrf-target">
-          利用者が指定する URL
+          {t.urlLabel}
         </label>
         <select
           id="ssrf-target"
@@ -42,7 +110,7 @@ function SsrfDemo() {
         >
           {TARGETS.map((item) => (
             <option key={item.id} value={item.id}>
-              {item.label} — {item.url}
+              {lang === 'en' ? item.labelEn : item.label} — {item.url}
             </option>
           ))}
         </select>
@@ -55,20 +123,20 @@ function SsrfDemo() {
           autoComplete="off"
         />
         <p className="field__hint">
-          {target?.note ?? '自由に入力できます。169.254.169.254 や 10.x / 127.x などは内部として扱います。'}
+          {target ? (lang === 'en' ? target.noteEn : target.note) : t.freeHint}
         </p>
       </div>
 
       <div className="demo-grid">
         <Switch
-          label="接続先を許可リストで制限する"
-          hint="公開ホストとして登録したものだけに接続を許す"
+          label={t.allowlistLabel}
+          hint={t.allowlistHint}
           checked={allowlist}
           onChange={setAllowlist}
         />
         <Switch
-          label="サーバーを内部ネットワークから分離する"
-          hint="名前解決ができても、経路が無ければ到達できない"
+          label={t.isolationLabel}
+          hint={t.isolationHint}
           checked={networkIsolation}
           onChange={setNetworkIsolation}
         />
@@ -80,30 +148,29 @@ function SsrfDemo() {
 
       <KeyValue
         rows={[
-          { key: 'ホスト名', value: outcome.host || '（解釈できません）' },
-          { key: '解決された IP', value: outcome.ip ?? '—' },
-          { key: '内部ネットワーク', value: outcome.internal ? '該当する' : '該当しない' },
+          { key: t.rowHost, value: outcome.host || t.hostUnknown },
+          { key: t.rowIp, value: outcome.ip ?? '—' },
+          { key: t.rowInternal, value: outcome.internal ? t.internalYes : t.internalNo },
           {
-            key: '拒否された理由',
+            key: t.rowBlocked,
             value:
               outcome.blockedBy === 'allowlist'
-                ? '許可リストに無い'
+                ? t.blockedAllowlist
                 : outcome.blockedBy === 'network-isolation'
-                  ? '内部ネットワークへ経路が無い'
+                  ? t.blockedIsolation
                   : outcome.blockedBy === 'scheme'
-                    ? 'http / https 以外'
-                    : '—',
+                    ? t.blockedScheme
+                    : t.none,
           },
         ]}
       />
 
       <div className="notes">
-        <p className="notes__label">SSRF で狙われる場所</p>
+        <p className="notes__label">{t.notesLabel}</p>
         <ul>
-          <li>クラウドのメタデータサービス（169.254.169.254）に置かれた一時認証情報。</li>
-          <li>インターネットから直接は届かない社内 API・管理画面・データベースの管理ポート。</li>
-          <li>同じサーバー上の localhost で待ち受ける管理用エンドポイント。</li>
-          <li>URL の検証をすり抜ける表現（10 進表記の IP、リダイレクト、DNS リバインディングなど）。</li>
+          {t.notes.map((note) => (
+            <li key={note}>{note}</li>
+          ))}
         </ul>
       </div>
     </DemoFrame>
@@ -205,6 +272,94 @@ app.post('/avatar', async (req, res) => {
   related: ['csp-clickjacking', 'sql-injection'],
   issue: 5,
   minutes: 8,
+}
+
+export const lessonEn: Lesson = {
+  ...lesson,
+  title: 'SSRF — turning the server into a stepping stone into the internal network',
+  summary:
+    'A feature that fetches a user-supplied URL shows how reachability differs for public and internal hosts, and how an allowlist and network isolation change the result.',
+  tags: ['SSRF', 'Allowlists', 'Metadata', 'Network isolation', 'URL validation'],
+  overview: [
+    'SSRF (Server-Side Request Forgery) abuses a feature that fetches external URLs on the server to send requests to internal services the attacker cannot reach directly. Image fetching, URL previews, webhooks and file imports are all entry points where the server communicates on the user’s behalf.',
+    'The classic target is the cloud metadata service (169.254.169.254). If temporary credentials can be read, the attacker can act on cloud resources with that role. Internal APIs, admin screens and database admin ports are targets too.',
+    'Do not judge by the URL string alone. Restrict destinations with an allowlist, limit redirect following, check the resolved IP, and isolate the server from the internal network. Layered defenses are required.',
+  ],
+  conditions: [
+    'The server fetches a URL supplied by the user as-is.',
+    'Validation only inspects the string, such as "starts with http" or "does not contain localhost".',
+    'Redirects are followed automatically without validating the destination.',
+    'The fetched content is returned to the user as-is (reading internal data).',
+    'The server can reach the internal network and the metadata service.',
+  ],
+  impact: [
+    'Cloud temporary credentials are stolen and resources in the account are operated.',
+    'Internal APIs and admin screens are read, bypassing authentication.',
+    'Internal port scanning reveals the network layout.',
+    'When fetched content returns to the user, internal documents and configuration are exposed as-is.',
+  ],
+  mechanism: {
+    caption: 'The server fetching a user-supplied URL reaches internal hosts that are unreachable from outside.',
+    steps: [
+      { from: 'attacker', to: 'attacker', label: 'Prepare an internal URL', detail: 'Put a metadata or internal API URL into the image URL field.', tone: 'bad' },
+      { from: 'attacker', to: 'client', label: 'Use the legitimate feature', detail: 'Use a feature where the server fetches, such as an image import.' },
+      { from: 'client', to: 'server', label: 'Ask the server', detail: 'The URL reaches the server as part of the user request.' },
+      { from: 'server', to: 'server', label: 'The server fetches', detail: 'With its privileges and routes, it sends a request to the internal host.', tone: 'bad' },
+      { from: 'server', to: 'server', label: 'Receive the internal response', detail: 'Credentials or internal documents end up in the server response.', tone: 'bad' },
+      { from: 'server', to: 'attacker', label: 'Return the content', detail: 'The result comes back as an image or as an error.', tone: 'bad' },
+    ],
+  },
+  demo: {
+    Component: SsrfDemo,
+    title: 'Switch the destination and the defenses',
+    intro: 'Pick a public or internal host and compare reachability with and without the allowlist and network isolation.',
+  },
+  badCode: {
+    lang: 'javascript',
+    title: 'Fetching the user-supplied URL as-is',
+    code: `app.post('/avatar', async (req, res) => {
+  const { imageUrl } = req.body
+
+  // A string check alone cannot prevent reaching internal addresses
+  if (!imageUrl.startsWith('http')) {
+    return res.status(400).json({ error: 'invalid url' })
+  }
+
+  const response = await fetch(imageUrl)             // also follows redirects automatically
+  const buffer = Buffer.from(await response.arrayBuffer())
+  res.type(response.headers.get('content-type') ?? 'image/png').send(buffer)
+})`,
+    note: 'Passing "http://169.254.169.254/latest/meta-data/..." makes the server fetch internal metadata and return it.',
+  },
+  goodCode: {
+    lang: 'javascript',
+    title: 'Limit destinations with an allowlist and isolation',
+    code: `const ALLOWED_HOSTS = new Set(['api.example.com', 'cdn.example.net'])
+
+app.post('/avatar', async (req, res) => {
+  const url = new URL(req.body.imageUrl)
+  if (url.protocol !== 'https:' || !ALLOWED_HOSTS.has(url.hostname)) {
+    return res.status(400).json({ error: 'host not allowed' })
+  }
+
+  // Do not follow redirects. Do not return fetched content as-is either
+  const response = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(3000) })
+  if (!response.ok || !response.headers.get('content-type')?.startsWith('image/')) {
+    return res.status(502).json({ error: 'fetch failed' })
+  }
+
+  const buffer = Buffer.from(await response.arrayBuffer())
+  res.type('image/png').send(buffer)
+})`,
+    note: 'Check the resolved IP, not just the host name. Isolate the server from the internal network so the metadata service is unreachable.',
+  },
+  limits: [
+    'This lesson explains a fixed reachability model and makes no real network calls.',
+    'String checks (does it contain localhost or 169.254) are bypassed by decimal notation, IPv6, redirects and DNS rebinding.',
+    'An allowlist that does not check the resolved IP is bypassed by swapping the DNS response.',
+    'Returning fetched content as-is leaks internal data. Validate the content type and store it elsewhere if needed.',
+    'Review cloud-side settings too: the instance metadata version and least-privilege IAM.',
+  ],
 }
 
 export default lesson

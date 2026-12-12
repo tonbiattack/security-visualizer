@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { tokenize } from '../lib/highlight';
+import { useShell } from '../lib/lang';
 
 export interface CodeBlockProps {
   title: string;
@@ -9,7 +10,9 @@ export interface CodeBlockProps {
   note?: string;
 }
 
-export function CodeBlock({ title, code, lang = 'text', tone = 'neutral', note }: CodeBlockProps) {
+export function CodeBlock({ title, code, lang: language = 'text', tone = 'neutral', note }: CodeBlockProps) {
+  const { lang } = useShell();
+  const en = lang === 'en';
   const [state, setState] = useState<'idle' | 'copied' | 'error'>('idle');
   const timer = useRef<number | null>(null);
 
@@ -28,8 +31,18 @@ export function CodeBlock({ title, code, lang = 'text', tone = 'neutral', note }
     timer.current = window.setTimeout(() => setState('idle'), 2000);
   }
 
-  const toneLabel = tone === 'bad' ? '脆弱な例' : tone === 'good' ? '修正例' : 'コード';
-  const tokens = tokenize(code, lang);
+  const toneLabel = en
+    ? tone === 'bad'
+      ? 'Vulnerable example'
+      : tone === 'good'
+        ? 'Fixed example'
+        : 'Code'
+    : tone === 'bad'
+      ? '脆弱な例'
+      : tone === 'good'
+        ? '修正例'
+        : 'コード';
+  const tokens = tokenize(code, language);
 
   return (
     <div className={`code code--${tone}`}>
@@ -39,13 +52,13 @@ export function CodeBlock({ title, code, lang = 'text', tone = 'neutral', note }
           <span>{title}</span>
         </div>
         <div className="code__actions">
-          <span className="code__lang">{lang}</span>
-          <button type="button" className="code__copy" onClick={copy} aria-label={`${title} をコピー`}>
-            {state === 'copied' ? 'コピー済み' : 'コピー'}
+          <span className="code__lang">{language}</span>
+          <button type="button" className="code__copy" onClick={copy} aria-label={en ? `Copy ${title}` : `${title} をコピー`}>
+            {state === 'copied' ? (en ? 'Copied' : 'コピー済み') : en ? 'Copy' : 'コピー'}
           </button>
         </div>
       </div>
-      <pre className="code__pre" tabIndex={0} aria-label={`${title} のコード`}>
+      <pre className="code__pre" tabIndex={0} aria-label={en ? `${title} code` : `${title} のコード`}>
         <code>
           {tokens.map((token, index) => (
             <span key={index} className={`tok tok--${token.kind}`}>
@@ -56,7 +69,15 @@ export function CodeBlock({ title, code, lang = 'text', tone = 'neutral', note }
       </pre>
       {note ? <p className="code__note">{note}</p> : null}
       <p className="visually-hidden" role="status">
-        {state === 'copied' ? 'コードをコピーしました。' : state === 'error' ? 'コピーできませんでした。' : ''}
+        {state === 'copied'
+          ? en
+            ? 'Code copied.'
+            : 'コードをコピーしました。'
+          : state === 'error'
+            ? en
+              ? 'Could not copy.'
+              : 'コピーできませんでした。'
+            : ''}
       </p>
     </div>
   );

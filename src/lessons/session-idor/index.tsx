@@ -1,45 +1,114 @@
 import { useState } from 'react'
 import { DemoFrame } from '../../components/DemoFrame'
 import { KeyValue, Switch, Verdict } from '../../components/controls'
-import { RECORDS, USERS, authorizeDocument } from '../../lib/authz'
+import { RECORDS, RECORD_TITLES_EN, USERS, authorizeDocument } from '../../lib/authz'
+import { useShell } from '../../lib/lang'
 import type { Lesson } from '../../types'
 
+const TEXT_JA = {
+  frameTitle: 'URL の ID を書き換えて、他人の文書を開く',
+  frameIntro:
+    'ログイン済みの利用者として、文書の URL に含まれる ID を変えてみます。オブジェクト単位の認可があるかで、結果が変わります。',
+  footnote: '架空の利用者と文書だけを使います。実際のデータベースや認証基盤には接続しません。',
+  userLabel: 'ログインしている利用者',
+  admin: '管理者',
+  member: 'メンバー',
+  docLabel: '開こうとしている文書',
+  private: '非公開',
+  public: '公開',
+  requestLabel: 'リクエスト',
+  sessionLabel: 'セッション',
+  checkLabel: '取得時に所有者を確認する',
+  checkHint: 'オブジェクト単位の認可（BOLA / IDOR 対策）',
+  leakedTitle: '他人の非公開文書が読めてしまう',
+  okTitle: '本文が返る',
+  deniedTitle: '拒否される',
+  statusRow: 'HTTP ステータス',
+  bodyRow: '返る本文',
+  noBody: '（本文なし）',
+  ownerRow: '文書の所有者',
+  leakRow: '非公開データの露出',
+  leakYes: 'あり',
+  leakNo: 'なし',
+  orderLabel: '認可の確認順序',
+  order: [
+    '認証: 誰からのリクエストか（セッションやトークンの検証）。',
+    '機能単位の認可: その利用者がこの操作をしてよいか（ロールの確認）。',
+    'オブジェクト単位の認可: その利用者が「この ID の資源」を扱ってよいか（所有者・共有設定の確認）。',
+    '他人の非公開資源は、403 ではなく 404 を返して存在を隠す設計もある。',
+  ],
+}
+
+const TEXT_EN: typeof TEXT_JA = {
+  frameTitle: 'Change the ID in the URL and open someone else’s document',
+  frameIntro:
+    'As a logged-in user, change the ID in the document URL. The result depends on whether object-level authorization exists.',
+  footnote: 'Only fictional users and documents are used. No real database or identity system is contacted.',
+  userLabel: 'Logged-in user',
+  admin: 'Administrator',
+  member: 'Member',
+  docLabel: 'Document being opened',
+  private: 'Private',
+  public: 'Public',
+  requestLabel: 'Request',
+  sessionLabel: 'Session',
+  checkLabel: 'Check the owner when fetching',
+  checkHint: 'Object-level authorization (BOLA / IDOR protection)',
+  leakedTitle: 'Someone else’s private document is readable',
+  okTitle: 'The body is returned',
+  deniedTitle: 'Rejected',
+  statusRow: 'HTTP status',
+  bodyRow: 'Body returned',
+  noBody: '(no body)',
+  ownerRow: 'Document owner',
+  leakRow: 'Private data exposed',
+  leakYes: 'Yes',
+  leakNo: 'No',
+  orderLabel: 'Order of authorization checks',
+  order: [
+    'Authentication: who is making the request (session or token verification).',
+    'Function-level authorization: may this user perform this action (role check).',
+    'Object-level authorization: may this user touch the resource with this ID (owner and sharing settings).',
+    'For another user’s private resource, returning 404 instead of 403 hides that it exists.',
+  ],
+}
+
 function AuthzDemo() {
+  const { lang } = useShell()
+  const t = lang === 'en' ? TEXT_EN : TEXT_JA
   const [userId, setUserId] = useState(USERS[0].id)
   const [docId, setDocId] = useState(RECORDS[1].id)
   const [objectLevelCheck, setObjectLevelCheck] = useState(false)
 
-  const result = authorizeDocument(userId, docId, { objectLevelCheck })
+  const result = authorizeDocument(userId, docId, { objectLevelCheck }, lang)
   const user = USERS.find((item) => item.id === userId)
   const doc = RECORDS.find((item) => item.id === docId)
+  const docTitle = (id: string, fallback: string) =>
+    lang === 'en' ? (RECORD_TITLES_EN[id] ?? fallback) : fallback
 
   return (
-    <DemoFrame
-      title="URL の ID を書き換えて、他人の文書を開く"
-      intro="ログイン済みの利用者として、文書の URL に含まれる ID を変えてみます。オブジェクト単位の認可があるかで、結果が変わります。"
-      footnote="架空の利用者と文書だけを使います。実際のデータベースや認証基盤には接続しません。"
-    >
+    <DemoFrame title={t.frameTitle} intro={t.frameIntro} footnote={t.footnote}>
       <div className="demo-grid">
         <div className="field">
           <label className="field__label" htmlFor="authz-user">
-            ログインしている利用者
+            {t.userLabel}
           </label>
           <select id="authz-user" value={userId} onChange={(event) => setUserId(event.target.value)}>
             {USERS.map((item) => (
               <option key={item.id} value={item.id}>
-                {item.name}（{item.role === 'admin' ? '管理者' : 'メンバー'}）
+                {item.name}（{item.role === 'admin' ? t.admin : t.member}）
               </option>
             ))}
           </select>
         </div>
         <div className="field">
           <label className="field__label" htmlFor="authz-doc">
-            開こうとしている文書
+            {t.docLabel}
           </label>
           <select id="authz-doc" value={docId} onChange={(event) => setDocId(event.target.value)}>
             {RECORDS.map((item) => (
               <option key={item.id} value={item.id}>
-                {item.id} — {item.title}（{item.visibility === 'private' ? '非公開' : '公開'}）
+                {item.id} — {docTitle(item.id, item.title)}（{item.visibility === 'private' ? t.private : t.public}）
               </option>
             ))}
           </select>
@@ -47,16 +116,16 @@ function AuthzDemo() {
       </div>
 
       <div className="result-box">
-        <span className="result-box__label">リクエスト</span>
+        <span className="result-box__label">{t.requestLabel}</span>
         <code className="mono">
-          GET /documents/{docId}　（セッション: {user?.name}）
+          GET /documents/{docId}　（{t.sessionLabel}: {user?.name}）
         </code>
       </div>
 
       <div className="demo-grid">
         <Switch
-          label="取得時に所有者を確認する"
-          hint="オブジェクト単位の認可（BOLA / IDOR 対策）"
+          label={t.checkLabel}
+          hint={t.checkHint}
           checked={objectLevelCheck}
           onChange={setObjectLevelCheck}
         />
@@ -64,27 +133,29 @@ function AuthzDemo() {
 
       <Verdict
         tone={result.leaked ? 'bad' : result.status === 200 ? 'ok' : 'warn'}
-        title={result.leaked ? '他人の非公開文書が読めてしまう' : result.status === 200 ? '本文が返る' : '拒否される'}
+        title={result.leaked ? t.leakedTitle : result.status === 200 ? t.okTitle : t.deniedTitle}
       >
         <p>{result.reason}</p>
       </Verdict>
 
       <KeyValue
         rows={[
-          { key: 'HTTP ステータス', value: String(result.status) },
-          { key: '返る本文', value: result.record ? result.record.title : '（本文なし）' },
-          { key: '文書の所有者', value: doc ? (USERS.find((item) => item.id === doc.ownerId)?.name ?? doc.ownerId) : '—' },
-          { key: '非公開データの露出', value: result.leaked ? 'あり' : 'なし' },
+          { key: t.statusRow, value: String(result.status) },
+          { key: t.bodyRow, value: result.record ? docTitle(result.record.id, result.record.title) : t.noBody },
+          {
+            key: t.ownerRow,
+            value: doc ? (USERS.find((item) => item.id === doc.ownerId)?.name ?? doc.ownerId) : '—',
+          },
+          { key: t.leakRow, value: result.leaked ? t.leakYes : t.leakNo },
         ]}
       />
 
       <div className="notes">
-        <p className="notes__label">認可の確認順序</p>
+        <p className="notes__label">{t.orderLabel}</p>
         <ul>
-          <li>認証: 誰からのリクエストか（セッションやトークンの検証）。</li>
-          <li>機能単位の認可: その利用者がこの操作をしてよいか（ロールの確認）。</li>
-          <li>オブジェクト単位の認可: その利用者が「この ID の資源」を扱ってよいか（所有者・共有設定の確認）。</li>
-          <li>他人の非公開資源は、403 ではなく 404 を返して存在を隠す設計もある。</li>
+          {t.order.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
         </ul>
       </div>
     </DemoFrame>
@@ -182,6 +253,90 @@ const lesson: Lesson = {
   related: ['jwt', 'oauth-pkce', 'csrf'],
   issue: 7,
   minutes: 8,
+}
+
+export const lessonEn: Lesson = {
+  ...lesson,
+  title: 'Session auth and IDOR — being logged in is not permission',
+  summary:
+    'Through an example where a session identifies the user but changing the URL ID exposes someone else’s document, compare function-level and object-level authorization.',
+  tags: ['IDOR', 'BOLA', 'Authorization', 'Sessions', 'Access control'],
+  overview: [
+    'Checking only "is the user logged in" is not enough for authorization. When a logged-in user can reach another user’s resource just by changing an ID in the URL or request body, that is IDOR (Insecure Direct Object Reference) or BOLA (Broken Object Level Authorization).',
+    'The typical case fetches a resource using the ID in a URL such as /documents/42. If the server only checks that the user is logged in and not who owns the resource or how it is shared, changing 42 to 43 returns someone else’s document.',
+    'The fix is to enforce object-level authorization on every path that fetches a resource. Check owner, sharing scope and role, and reject when not allowed. To hide existence, return 404 instead of 403. Centralize the decision in one function so individual endpoints cannot forget it.',
+  ],
+  conditions: [
+    'Only the login state (session) is checked; owner and sharing scope are not.',
+    'An ID from the URL or body is used directly as the database lookup key.',
+    'The list view hides other users’ resources, but the detail view does not check.',
+    'Administrator features rely on client-side display control for role checks.',
+    'Alternative paths such as downloads and previews forget the authorization check.',
+  ],
+  impact: [
+    'Other users’ personal data, invoices, contracts and messages are read.',
+    'Other users’ resources are updated or deleted, destroying data.',
+    'Trying IDs in sequence reveals the full set of existing resources.',
+    'Reaching administrator resources leads to privilege escalation.',
+  ],
+  mechanism: {
+    caption: 'Session verification passes, but without an owner check a changed ID goes through.',
+    steps: [
+      { from: 'user', to: 'client', label: 'Open your own document', detail: 'Display /documents/42.' },
+      { from: 'client', to: 'server', label: 'Request with the session', detail: 'The cookie authenticates the user as Alice.' },
+      { from: 'server', to: 'server', label: 'Check login only', detail: 'The implementation returns the body to any logged-in user.', tone: 'bad' },
+      { from: 'user', to: 'client', label: 'Change the ID', detail: 'Change the URL to /documents/77 (Bob’s contract).', tone: 'bad' },
+      { from: 'client', to: 'server', label: 'Request again', detail: 'Request a different ID with the same session.' },
+      { from: 'server', to: 'client', label: 'Return someone else’s document', detail: 'With no owner check, the body is returned as-is.', tone: 'bad' },
+    ],
+  },
+  demo: {
+    Component: AuthzDemo,
+    title: 'Change the ID',
+    intro: 'Pick a user and a document, then compare the status and body with and without the owner check.',
+  },
+  badCode: {
+    lang: 'javascript',
+    title: 'Checking only that the user is logged in',
+    code: `app.get('/documents/:id', requireLogin, (req, res) => {
+  // The session is verified, but whether this document may be read is not
+  const doc = db.documents.find(req.params.id)
+  if (!doc) return res.status(404).end()
+
+  res.json(doc)          // returned even for another user's private document
+})`,
+    note: 'Changing /documents/42 to /documents/77 reads another user’s document. Sequential IDs make this especially dangerous.',
+  },
+  goodCode: {
+    lang: 'javascript',
+    title: 'Check owner and sharing scope per resource',
+    code: `app.get('/documents/:id', requireLogin, (req, res) => {
+  const doc = db.documents.find(req.params.id)
+
+  // Distinguish "does not exist" from "not allowed"
+  if (!doc) return res.status(404).end()
+
+  const canRead =
+    doc.visibility === 'public' ||
+    doc.ownerId === req.user.id ||
+    req.user.role === 'admin'
+
+  if (!canRead) {
+    // Return 404 to hide existence; 403 would reveal that it exists
+    return res.status(404).end()
+  }
+
+  res.json(doc)
+})`,
+    note: 'Put the authorization decision in one function and run it on every path: list, detail, update, delete and download.',
+  },
+  limits: [
+    'This lesson uses fictional users and documents with a fixed model. No real identity or authorization system is contacted.',
+    'Hard-to-guess IDs (UUIDs) are a mitigation, not a replacement for authorization.',
+    'Hiding buttons in the UI does not stop direct API calls. Always check on the server.',
+    'Returning 404 hides existence, but keep a record of the denial in the audit log.',
+    'Check the administrator role in shared middleware, not per endpoint.',
+  ],
 }
 
 export default lesson

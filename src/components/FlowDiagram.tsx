@@ -21,6 +21,14 @@ const NODES: Record<Actor, Node> = {
   attacker: { label: '攻撃者', sub: '盗聴・改ざん', x: 424, y: 210, width: 116, height: 46, tone: 'attacker' },
 };
 
+const NODES_EN: Record<Actor, Node> = {
+  user: { label: 'User', sub: 'Actions', x: 72, y: 88, width: 92, height: 52, tone: 'normal' },
+  client: { label: 'Browser', sub: 'JavaScript', x: 236, y: 88, width: 108, height: 52, tone: 'normal' },
+  network: { label: 'Network', sub: 'Path', x: 424, y: 88, width: 116, height: 52, tone: 'normal' },
+  server: { label: 'Server', sub: 'Process and store', x: 618, y: 88, width: 108, height: 52, tone: 'normal' },
+  attacker: { label: 'Attacker', sub: 'Eavesdrop, tamper', x: 424, y: 210, width: 116, height: 46, tone: 'attacker' },
+};
+
 const ORDER: Actor[] = ['user', 'client', 'network', 'server', 'attacker'];
 
 function edges(): { from: Actor; to: Actor; dashed: boolean }[] {
@@ -48,6 +56,7 @@ export function FlowDiagram({ steps, caption, autoPlay = false }: FlowDiagramPro
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(autoPlay);
   const speed = useFlowSpeed();
+  const nodes = isEn ? NODES_EN : NODES;
   const t = isEn
     ? { play: 'Play', pause: 'Pause', replay: 'Replay', prev: 'Previous step', next: 'Next step', reset: 'Reset', speed: 'Speed', hint: '← → to move steps', danger: 'Danger', diagram: 'Diagram: use the left and right arrow keys to move between steps' }
     : { play: '再生', pause: '一時停止', replay: '最初から再生', prev: '前の手順', next: '次の手順', reset: 'リセット', speed: '再生速度', hint: '← → で手順を移動', danger: '危険', diagram: '図解: ← → キーで手順を移動できます' };
@@ -99,8 +108,8 @@ export function FlowDiagram({ steps, caption, autoPlay = false }: FlowDiagramPro
     };
   }, [steps.length]);
 
-  const from = NODES[active.from];
-  const to = active.to ? NODES[active.to] : null;
+  const from = nodes[active.from];
+  const to = active.to ? nodes[active.to] : null;
   const tone = active.tone === 'bad' ? 'bad' : 'ok';
   const packet = to
     ? { x: to.x, y: to.y, label: `${from.label} → ${to.label}` }
@@ -135,8 +144,8 @@ export function FlowDiagram({ steps, caption, autoPlay = false }: FlowDiagramPro
           </defs>
 
           {edges().map((edge) => {
-            const a = NODES[edge.from];
-            const b = NODES[edge.to];
+            const a = nodes[edge.from];
+            const b = nodes[edge.to];
             const vertical = a.x === b.x;
             const x1 = vertical ? a.x : a.x + a.width / 2;
             const y1 = vertical ? a.y + a.height / 2 : a.y;
@@ -165,7 +174,7 @@ export function FlowDiagram({ steps, caption, autoPlay = false }: FlowDiagramPro
           })}
 
           {ORDER.map((actor) => {
-            const node = NODES[actor];
+            const node = nodes[actor];
             return (
               <g key={actor} className={`flow__node flow__node--${node.tone}`}>
                 <rect

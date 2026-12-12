@@ -23,6 +23,11 @@ export const REVIEW_SCOPE =
  * 仕様変更で内容が古くなりやすい教材と、その理由。
  * ここに載っている教材は、参考資料の節に注意書きを出す。
  */
+export const REVIEW_SCOPE_EN =
+  'The layout and simulated interactions are checked in a Chromium-based browser (the one bundled with ' +
+  'Playwright). Behaviour that depends on the real browser, such as whether a cookie is sent or a CSP is ' +
+  'applied, is modelled from the specifications; it has not been observed on a real device.';
+
 export const VOLATILE_LESSONS: Record<string, string> = {
   'cookie-attributes':
     'SameSite の既定値（Lax 化）やブラウザごとの扱いが変わってきた経緯があるため。',
@@ -34,6 +39,19 @@ export const VOLATILE_LESSONS: Record<string, string> = {
   'oauth-pkce': 'OAuth 2.1 や PKCE の推奨範囲が改訂され続けているため。',
   'session-fixation':
     'Cookie の属性とセッション管理の推奨（再生成のタイミング）が実装ごとに異なるため。',
+};
+
+export const VOLATILE_LESSONS_EN: Record<string, string> = {
+  'cookie-attributes':
+    'The SameSite default (now Lax) and per-browser handling have changed over time.',
+  'same-origin-cors':
+    'CORS preflight and credential handling differ a lot between spec revisions and browser implementations.',
+  'csp-clickjacking':
+    'CSP directives keep being added and browser support is uneven.',
+  jwt: 'Recommended algorithms and library defaults change easily.',
+  'oauth-pkce': 'OAuth 2.1 and the recommended scope of PKCE keep being revised.',
+  'session-fixation':
+    'Cookie attributes and session-management guidance (when to regenerate) differ per implementation.',
 };
 
 /** YYYY-MM-DD に月を加えた日付を返す。月末はその月の末日に丸める。 */

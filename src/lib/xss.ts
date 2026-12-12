@@ -7,22 +7,26 @@ interface SinkCopy {
   guidance: string;
 }
 
-const SINK_CONTEXTS: { id: SinkContext; where: string }[] = [
+const SINK_CONTEXTS: { id: SinkContext; where: string; whereEn: string }[] = [
   {
     id: 'html-text',
     where: '<p>ここに出力</p>',
+    whereEn: '<p>output here</p>',
   },
   {
     id: 'attribute',
     where: '<a title="ここに出力">',
+    whereEn: '<a title="output here">',
   },
   {
     id: 'js-string',
     where: '<script>const name = "ここに出力";</script>',
+    whereEn: '<script>const name = "output here";</script>',
   },
   {
     id: 'url',
     where: '<a href="/search?q=ここに出力">',
+    whereEn: '<a href="/search?q=output here">',
   },
 ];
 
@@ -73,7 +77,7 @@ export function sinkContexts(lang: Lang): {
 }[] {
   return SINK_CONTEXTS.map((context) => ({
     id: context.id,
-    where: context.where,
+    where: lang === 'en' ? context.whereEn : context.where,
     ...SINK_COPY[lang][context.id],
   }));
 }

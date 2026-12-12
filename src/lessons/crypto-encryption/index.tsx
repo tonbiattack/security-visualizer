@@ -2,15 +2,90 @@ import { useRef, useState } from 'react'
 import { DemoFrame } from '../../components/DemoFrame'
 import { Segmented, Verdict } from '../../components/controls'
 import { aesGcmDecrypt, aesGcmEncrypt, rsaDecrypt, rsaEncrypt, rsaKeyPair } from '../../lib/crypto'
+import { useShell } from '../../lib/lang'
 import type { Lesson } from '../../types'
 
 type Mode = 'symmetric' | 'public'
 
 const DEMO_KEY = 'visualizer-demo-key'
 
+const TEXT_JA = {
+  frameTitle: '暗号化して、復号する',
+  frameIntro:
+    '実際の Web Crypto API（AES-GCM と RSA-OAEP）を使います。鍵の受け渡しにどんな問題があるかに注目してください。',
+  footnote: '入力した文章と生成した鍵は、このページのメモリ上だけで扱います。保存も送信もしません。',
+  modeLabel: '暗号方式',
+  symmetric: '共通鍵暗号',
+  symmetricDetail: 'AES-GCM（1つの鍵で暗号化と復号）',
+  public: '公開鍵暗号',
+  publicDetail: 'RSA-OAEP（公開鍵で暗号化、秘密鍵で復号）',
+  messageLabel: '平文（ここに入力した文章を暗号化します）',
+  counter: (length: number) =>
+    `${length} / 60 文字。RSA-OAEP（2048 ビット）で暗号化できるのは約 190 バイトまでで、日本語は 1 文字 3 バイトです。`,
+  plain: '平文',
+  encryptWithShared: '共有鍵で暗号化',
+  encryptWithPublic: '公開鍵で暗号化',
+  cipherLabel: '暗号文',
+  encrypt: '暗号化する',
+  busy: '処理中…',
+  tryPublicDecrypt: '公開鍵で復号を試す',
+  cipherBox: (iv: string) => `暗号文（Base64）${iv ? ` — IV: ${iv}` : ''}`,
+  plainBox: '復号した結果',
+  errorTitle: '処理できませんでした',
+  errorGeneric: '暗号化または復号に失敗しました。',
+  errorPublic: '公開鍵暗号の処理に失敗しました。',
+  errorUnexpected: '公開鍵で復号できてしまいました。これは想定外です。',
+  noteTitle: '何が起きているか',
+  noteSymmetric:
+    '同じ鍵で復号できました。ただし、この鍵を相手にどう安全に渡すかが別問題として残ります。',
+  notePublic:
+    '公開鍵は「暗号化する鍵」、秘密鍵は「復号する鍵」です。公開鍵は配っても復号には使えません。',
+  notePublicFail: '公開鍵では復号できませんでした。復号できるのは秘密鍵だけです。',
+}
+
+const TEXT_EN: typeof TEXT_JA = {
+  frameTitle: 'Encrypt and decrypt',
+  frameIntro:
+    'This uses the real Web Crypto API (AES-GCM and RSA-OAEP). Watch for the problem of handing over keys.',
+  footnote: 'The text you type and the generated keys stay in this page’s memory. Nothing is stored or sent.',
+  modeLabel: 'Encryption scheme',
+  symmetric: 'Symmetric',
+  symmetricDetail: 'AES-GCM (one key encrypts and decrypts)',
+  public: 'Public-key',
+  publicDetail: 'RSA-OAEP (encrypt with the public key, decrypt with the private key)',
+  messageLabel: 'Plaintext (the text here is what gets encrypted)',
+  counter: (length: number) =>
+    `${length} / 60 characters. RSA-OAEP (2048-bit) encrypts about 190 bytes, and Japanese characters take 3 bytes each.`,
+  plain: 'Plaintext',
+  encryptWithShared: 'Encrypt with the shared key',
+  encryptWithPublic: 'Encrypt with the public key',
+  cipherLabel: 'Ciphertext',
+  encrypt: 'Encrypt',
+  busy: 'Working…',
+  tryPublicDecrypt: 'Try decrypting with the public key',
+  cipherBox: (iv: string) => `Ciphertext (Base64)${iv ? ` — IV: ${iv}` : ''}`,
+  plainBox: 'Decrypted result',
+  errorTitle: 'Could not process',
+  errorGeneric: 'Encryption or decryption failed.',
+  errorPublic: 'The public-key operation failed.',
+  errorUnexpected: 'The public key decrypted it. That should not happen.',
+  noteTitle: 'What is happening',
+  noteSymmetric:
+    'The same key decrypted it. What remains is how to hand that key to the other side safely.',
+  notePublic:
+    'The public key encrypts and the private key decrypts. Handing out the public key does not let anyone decrypt.',
+  notePublicFail: 'The public key could not decrypt it. Only the private key can.',
+}
+
 function CryptoDemo() {
+  const { lang } = useShell()
+  const t = lang === 'en' ? TEXT_EN : TEXT_JA
   const [mode, setMode] = useState<Mode>('symmetric')
-  const [message, setMessage] = useState('会議は 15 時からです。資料は共有フォルダに置きました。')
+  const [message, setMessage] = useState(
+    lang === 'en'
+      ? 'The meeting is at 15:00. I put the slides in the shared folder.'
+      : '会議は 15 時からです。資料は共有フォルダに置きました。',
+  )
   const [iv, setIv] = useState('')
   const [cipher, setCipher] = useState('')
   const [plain, setPlain] = useState('')
@@ -38,10 +113,10 @@ function CryptoDemo() {
       const decrypted = await aesGcmDecrypt(DEMO_KEY, nextIv, ciphertext)
       setPlain(decrypted)
       setState('idle')
-      setNote('同じ鍵で復号できました。ただし、この鍵を相手にどう安全に渡すかが別問題として残ります。')
+      setNote(t.noteSymmetric)
     } catch {
       setState('error')
-      setError('暗号化または復号に失敗しました。')
+      setError(t.errorGeneric)
     }
   }
 
@@ -57,10 +132,10 @@ function CryptoDemo() {
       const decrypted = await rsaDecrypt(pair.privateKey, ciphertext)
       setPlain(decrypted)
       setState('idle')
-      setNote('公開鍵は「暗号化する鍵」、秘密鍵は「復号する鍵」です。公開鍵は配っても復号には使えません。')
+      setNote(t.notePublic)
     } catch {
       setState('error')
-      setError('公開鍵暗号の処理に失敗しました。')
+      setError(t.errorPublic)
     }
   }
 
@@ -72,21 +147,17 @@ function CryptoDemo() {
       // 型は同じ CryptoKey だが、公開鍵では復号できない（RSA-OAEP の用途が違うため）
       await rsaDecrypt(keyPair.current.publicKey, cipher)
       setState('error')
-      setError('公開鍵で復号できてしまいました。これは想定外です。')
+      setError(t.errorUnexpected)
     } catch {
       setState('idle')
-      setNote('公開鍵では復号できませんでした。復号できるのは秘密鍵だけです。')
+      setNote(t.notePublicFail)
     }
   }
 
   return (
-    <DemoFrame
-      title="暗号化して、復号する"
-      intro="実際の Web Crypto API（AES-GCM と RSA-OAEP）を使います。鍵の受け渡しにどんな問題があるかに注目してください。"
-      footnote="入力した文章と生成した鍵は、このページのメモリ上だけで扱います。保存も送信もしません。"
-    >
+    <DemoFrame title={t.frameTitle} intro={t.frameIntro} footnote={t.footnote}>
       <Segmented<Mode>
-        label="暗号方式"
+        label={t.modeLabel}
         value={mode}
         onChange={(next) => {
           setMode(next)
@@ -98,14 +169,14 @@ function CryptoDemo() {
           setNote('')
         }}
         options={[
-          { value: 'symmetric', label: '共通鍵暗号', detail: 'AES-GCM（1つの鍵で暗号化と復号）' },
-          { value: 'public', label: '公開鍵暗号', detail: 'RSA-OAEP（公開鍵で暗号化、秘密鍵で復号）' },
+          { value: 'symmetric', label: t.symmetric, detail: t.symmetricDetail },
+          { value: 'public', label: t.public, detail: t.publicDetail },
         ]}
       />
 
       <div className="field">
         <label className="field__label" htmlFor="crypto-message">
-          平文（ここに入力した文章を暗号化します）
+          {t.messageLabel}
         </label>
         <textarea
           id="crypto-message"
@@ -114,49 +185,50 @@ function CryptoDemo() {
           onChange={(event) => setMessage(event.target.value)}
           maxLength={60}
         />
-        <p className="field__hint">
-          {message.length} / 60 文字。RSA-OAEP（2048 ビット）で暗号化できるのは約 190 バイトまでで、日本語は 1 文字 3 バイトです。
-        </p>
+        <p className="field__hint">{t.counter(message.length)}</p>
       </div>
 
       <div className="demo-row">
         <div className="steps-inline">
-          <span>平文</span>
+          <span>{t.plain}</span>
           <span aria-hidden="true">→</span>
-          <span>{mode === 'symmetric' ? '共有鍵で暗号化' : '公開鍵で暗号化'}</span>
+          <span>{mode === 'symmetric' ? t.encryptWithShared : t.encryptWithPublic}</span>
           <span aria-hidden="true">→</span>
-          <span>暗号文</span>
+          <span>{t.cipherLabel}</span>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <button type="button" className="btn btn--primary" onClick={mode === 'symmetric' ? runSymmetric : runPublic} disabled={state === 'busy' || message.trim() === ''}>
-            {state === 'busy' ? '処理中…' : '暗号化する'}
+          <button
+            type="button"
+            className="btn btn--primary"
+            onClick={mode === 'symmetric' ? runSymmetric : runPublic}
+            disabled={state === 'busy' || message.trim() === ''}
+          >
+            {state === 'busy' ? t.busy : t.encrypt}
           </button>
           {mode === 'public' ? (
             <button type="button" className="btn" onClick={tryDecryptWithPublicKey} disabled={!cipher}>
-              公開鍵で復号を試す
+              {t.tryPublicDecrypt}
             </button>
           ) : null}
         </div>
       </div>
 
       <div className="result-box" aria-live="polite">
-        <span className="result-box__label">
-          暗号文（Base64）{mode === 'symmetric' && iv ? ` — IV: ${iv}` : ''}
-        </span>
+        <span className="result-box__label">{t.cipherBox(mode === 'symmetric' && iv ? iv : '')}</span>
         {cipher || '—'}
       </div>
       <div className="result-box result-box--ok" aria-live="polite">
-        <span className="result-box__label">復号した結果</span>
+        <span className="result-box__label">{t.plainBox}</span>
         {plain || '—'}
       </div>
 
       {error ? (
-        <Verdict tone="bad" title="処理できませんでした">
+        <Verdict tone="bad" title={t.errorTitle}>
           <p>{error}</p>
         </Verdict>
       ) : null}
       {note ? (
-        <Verdict tone="info" title="何が起きているか">
+        <Verdict tone="info" title={t.noteTitle}>
           <p>{note}</p>
         </Verdict>
       ) : null}
@@ -274,5 +346,105 @@ export function decrypt(payload, key) {
   minutes: 10,
 }
 
-export default lesson
+export const lessonEn: Lesson = {
+  ...lesson,
+  title: 'Symmetric and public-key encryption — the key distribution problem',
+  summary:
+    'Run symmetric encryption (one key) and public-key encryption (public key encrypts, private key decrypts) to see the key distribution problem.',
+  tags: ['AES-GCM', 'RSA-OAEP', 'Key distribution', 'Hybrid encryption'],
+  overview: [
+    'Encryption turns data into an unreadable form, but the key handling differs by scheme. Symmetric encryption uses the same key to encrypt and decrypt. It is fast and suits large data. AES is the standard, and today authenticated modes such as GCM that also detect tampering are recommended.',
+    'Public-key encryption separates the public key used to encrypt from the private key used to decrypt. The public key can be given to anyone; only the private key must be guarded. This solves part of the key distribution problem. Public-key encryption is slow and handles little data, though.',
+    'Real systems such as TLS combine both (hybrid). The session key is shared safely with public-key encryption, and the traffic then uses fast symmetric encryption. This lesson runs both to show what is protected and what remains.',
+  ],
+  conditions: [
+    'Encrypted data and its key live in the same place (same database, same config file, same client).',
+    'A password is used directly as the key, or the key is derived with a single plain hash.',
+    'A mode such as ECB is used, where identical plaintext produces identical ciphertext.',
+    'The initialization vector (IV or nonce) is fixed or reused.',
+    'A key embedded in the browser "encrypts server traffic" (anyone can extract the key).',
+  ],
+  impact: [
+    'If the decryption key leaks, all stored data is read at once.',
+    'Reusing one key spreads a single leak to other systems.',
+    'Without authenticated encryption, tampered ciphertext goes unnoticed (bit-flipping attacks).',
+    'Reusing an IV or nonce repeats the keystream and leaks the XOR of plaintexts; in GCM the authentication key can be recovered and tamper detection broken (more than a simple equality leak).',
+  ],
+  mechanism: {
+    caption: 'Communicating with symmetric encryption. The encryption is strong, but the key delivery path is the weak point.',
+    steps: [
+      { from: 'user', to: 'client', label: 'Enter plaintext', detail: 'The text is written on the device. At this point anyone can read it.', tone: 'info' },
+      { from: 'client', to: 'client', label: 'Encrypt with the shared key', detail: 'AES-GCM adds an IV and an authentication tag. Without the same key it cannot be decrypted.', tone: 'ok' },
+      { from: 'client', to: 'network', label: 'Send the ciphertext', detail: 'Only ciphertext travels the network. Eavesdropping does not reveal the content.', tone: 'ok' },
+      { from: 'network', to: 'server', label: 'The server receives it', detail: 'It decrypts with the same shared key.', tone: 'ok' },
+      { from: 'client', to: 'server', label: 'Deliver the shared key', detail: 'The key must be sent to decrypt. Eavesdropping on this path defeats the encryption.', tone: 'bad' },
+      { from: 'attacker', to: null, label: 'Get the key and decrypt', detail: 'A leaked shared key decrypts both future traffic and stored ciphertext.', tone: 'bad' },
+    ],
+  },
+  demo: {
+    Component: CryptoDemo,
+    title: 'Run encryption and decryption',
+    intro: 'Switch between a symmetric key (AES-GCM) and a public key (RSA-OAEP) and check the ciphertext and the result.',
+  },
+  badCode: {
+    lang: 'javascript',
+    title: 'Using a password as the key and encrypting with ECB',
+    code: `import crypto from 'node:crypto'
 
+// 1. The password is used directly as the key (low entropy, no salt)
+const key = Buffer.from('secret-password', 'utf8') // 16 bytes, but guessable and low entropy
+
+export function encrypt(plaintext) {
+  // 2. ECB makes identical plaintext blocks identical, and has no IV
+  const cipher = crypto.createCipheriv('aes-128-ecb', key.subarray(0, 16), null)
+  return Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]).toString('base64')
+}
+
+// 3. No authentication tag, so tampering cannot be detected`,
+    note: 'Even with a full-length key, a key derived from a guessable password is weak against brute force. ECB leaks patterns and the missing tag hides tampering.',
+  },
+  goodCode: {
+    lang: 'javascript',
+    title: 'Key derivation + AES-256-GCM + random IV',
+    code: `import crypto from 'node:crypto'
+
+const ALGO = 'aes-256-gcm'
+
+// 1. Derive the key from the password with scrypt (store the salt, keep it separate from the password)
+export function deriveKey(password, salt) {
+  return crypto.scryptSync(password, salt, 32, { N: 2 ** 15, r: 8, p: 3 })
+}
+
+export function encrypt(plaintext, key) {
+  // 2. A fresh random IV for every encryption
+  const iv = crypto.randomBytes(12)
+  const cipher = crypto.createCipheriv(ALGO, key, iv)
+  const ciphertext = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()])
+  // 3. Store the authentication tag too (tamper detection)
+  const authTag = cipher.getAuthTag()
+  return {
+    iv: iv.toString('base64'),
+    ciphertext: ciphertext.toString('base64'),
+    authTag: authTag.toString('base64'),
+  }
+}
+
+export function decrypt(payload, key) {
+  const decipher = crypto.createDecipheriv(ALGO, key, Buffer.from(payload.iv, 'base64'))
+  decipher.setAuthTag(Buffer.from(payload.authTag, 'base64'))
+  return Buffer.concat([
+    decipher.update(Buffer.from(payload.ciphertext, 'base64')),
+    decipher.final(), // throws here if the data was tampered with
+  ]).toString('utf8')
+}`,
+    note: 'Manage keys in a KMS or secret manager; never in code, the repository or the client.',
+  },
+  limits: [
+    'The demo uses the Web Crypto API directly and does not cover key management (KMS, HSM, rotation).',
+    'Public-key cryptography uses keys differently for encryption and signing. Signing is covered in the crypto-signature-hash lesson.',
+    'Even when encrypted, data can leak through display, logs and backups after decryption. Think about the whole storage path.',
+    'Scheme choice (AES-GCM, ChaCha20-Poly1305 and so on) depends on the environment. Avoid hand-rolled crypto; use audited libraries.',
+  ],
+}
+
+export default lesson

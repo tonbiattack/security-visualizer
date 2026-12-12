@@ -109,8 +109,8 @@ URL は / が日本語、/en/ が英語です。URL の言語が最優先で、�
 
 英語表示の範囲:
 
-- 教材本文（セクションの文章・図・シミュレーション・コード例）は、翻訳が済んだ教材だけ英語で表示します。未翻訳の教材は日本語のまま表示し、「本文は翻訳中」の注記を出します
-- 2026-12-11 時点の翻訳済み教材は [HTTP/TLS](https://tonbiattack.github.io/security-visualizer/en/lessons/http-tls/)、[CSP](https://tonbiattack.github.io/security-visualizer/en/lessons/csp-clickjacking/)、[XSS](https://tonbiattack.github.io/security-visualizer/en/lessons/xss/)、[CSRF](https://tonbiattack.github.io/security-visualizer/en/lessons/csrf/)、[SQL インジェクション](https://tonbiattack.github.io/security-visualizer/en/lessons/sql-injection/) の 5 本です（残りは Issue #45 で管理）。クイズと事故ケースは 2026-12-11 に英語化しました
+- 教材本文（セクションの文章・図・シミュレーション・コード例）は全 21 本を英語化しています。英語ページでは本文・図のラベル・シミュレーション・コード例の注記まで英語で表示します（2026-12-13 完了）
+- 例: [XSS](https://tonbiattack.github.io/security-visualizer/en/lessons/xss/)、[SQL インジェクション](https://tonbiattack.github.io/security-visualizer/en/lessons/sql-injection/)、[JWT](https://tonbiattack.github.io/security-visualizer/en/lessons/jwt/)。クイズと事故ケースも英語化済みです
 - 横断検索の用語（日本語の解説）は英語表示の対象外で、英語モードでは結果から除外します。教材・逆引き・CWE・OWASP は英語の見出しと説明でも一致します
 
 教材本文を翻訳する場合:

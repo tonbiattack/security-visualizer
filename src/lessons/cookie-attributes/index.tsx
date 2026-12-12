@@ -3,9 +3,10 @@ import { DemoFrame } from '../../components/DemoFrame'
 import { KeyValue, Segmented, Switch, Verdict } from '../../components/controls'
 import { buildSetCookie, evaluateCookie } from '../../lib/cookie'
 import type { AccessMode, CookieContext, SameSite } from '../../lib/cookie'
+import { useShell } from '../../lib/lang'
 import type { Lesson } from '../../types'
 
-const ACCESS_OPTIONS: { value: AccessMode; label: string; detail: string }[] = [
+const ACCESS_JA: { value: AccessMode; label: string; detail: string }[] = [
   { value: 'document.cookie', label: 'JavaScript', detail: 'document.cookie で読む' },
   { value: 'link', label: 'リンク遷移', detail: '他サイトからトップレベル GET で移動' },
   { value: 'img', label: '画像の埋め込み', detail: '<img src> によるクロスサイト取得' },
@@ -13,7 +14,74 @@ const ACCESS_OPTIONS: { value: AccessMode; label: string; detail: string }[] = [
   { value: 'form-post', label: 'フォーム POST', detail: '他サイトのフォームから送信' },
 ]
 
+const ACCESS_EN: typeof ACCESS_JA = [
+  { value: 'document.cookie', label: 'JavaScript', detail: 'Read with document.cookie' },
+  { value: 'link', label: 'Link navigation', detail: 'Top-level GET from another site' },
+  { value: 'img', label: 'Embedded image', detail: 'Cross-site fetch via <img src>' },
+  { value: 'fetch', label: 'fetch', detail: 'Cross-site request from JavaScript' },
+  { value: 'form-post', label: 'Form POST', detail: 'Submitted from another site’s form' },
+]
+
+const TEXT_JA = {
+  frameTitle: 'Cookie の属性を組み替える',
+  frameIntro:
+    'Set-Cookie の属性と、アクセスの状況を切り替えます。ブラウザは「保存するか」「送るか」「JavaScript から読めるか」を別々に判断します。',
+  footnote: '実際の Cookie は変更しません。判定はブラウザの挙動を単純化したモデルです。',
+  secureHint: 'HTTPS の通信でのみ送信する',
+  httpOnlyHint: 'JavaScript（document.cookie）から読めなくする',
+  schemeLabel: '接続',
+  relationLabel: 'リクエストの関係',
+  sameSite: '同一サイト',
+  crossSite: 'クロスサイト',
+  accessLabel: 'そのリクエストの種類',
+  setCookieLabel: 'サーバーが返す Set-Cookie',
+  storedLabel: 'ブラウザが保存したか',
+  stored: '保存した',
+  notStored: '保存しなかった',
+  sentLabel: 'このリクエストで送信されたか',
+  sent: '送信した',
+  notSent: '送信しなかった',
+  readableLabel: 'JavaScript から読めるか',
+  readable: '読める',
+  notReadable: '読めない',
+  okBody: 'この組み合わせでは、値が意図せず読まれたり送られたりする経路がありません。',
+  warnBody: '守れている範囲と、そうでない範囲が混在しています。下の注記を確認してください。',
+  badBody: 'この状態は、セッションの乗っ取りや CSRF につながります。',
+  noteKey: '注記',
+}
+
+const TEXT_EN: typeof TEXT_JA = {
+  frameTitle: 'Recombine the cookie attributes',
+  frameIntro:
+    'Change the Set-Cookie attributes and the request situation. The browser decides separately whether to store, send and expose the value to JavaScript.',
+  footnote: 'No real cookie is changed. The verdict is a simplified model of browser behavior.',
+  secureHint: 'Send only over HTTPS',
+  httpOnlyHint: 'Hide the value from JavaScript (document.cookie)',
+  schemeLabel: 'Connection',
+  relationLabel: 'Request relationship',
+  sameSite: 'Same-site',
+  crossSite: 'Cross-site',
+  accessLabel: 'Type of request',
+  setCookieLabel: 'Set-Cookie the server returns',
+  storedLabel: 'Stored by the browser',
+  stored: 'Stored',
+  notStored: 'Not stored',
+  sentLabel: 'Sent with this request',
+  sent: 'Sent',
+  notSent: 'Not sent',
+  readableLabel: 'Readable from JavaScript',
+  readable: 'Readable',
+  notReadable: 'Not readable',
+  okBody: 'With this combination, there is no path that reads or sends the value unintentionally.',
+  warnBody: 'Some parts are protected and some are not. Check the notes below.',
+  badBody: 'This state leads to session hijacking or CSRF.',
+  noteKey: 'Note',
+}
+
 function CookieDemo() {
+  const { lang } = useShell()
+  const t = lang === 'en' ? TEXT_EN : TEXT_JA
+  const accessOptions = lang === 'en' ? ACCESS_EN : ACCESS_JA
   const [secure, setSecure] = useState(false)
   const [httpOnly, setHttpOnly] = useState(false)
   const [sameSite, setSameSite] = useState<SameSite>('Lax')
@@ -23,23 +91,14 @@ function CookieDemo() {
 
   const attrs = { secure, httpOnly, sameSite }
   const ctx = { scheme, relation, access }
-  const result = evaluateCookie(attrs, ctx)
+  const result = evaluateCookie(attrs, ctx, lang)
   const setCookie = buildSetCookie('session', 's3cr3t-session-id', attrs)
 
   return (
-    <DemoFrame
-      title="Cookie の属性を組み替える"
-      intro="Set-Cookie の属性と、アクセスの状況を切り替えます。ブラウザは「保存するか」「送るか」「JavaScript から読めるか」を別々に判断します。"
-      footnote="実際の Cookie は変更しません。判定はブラウザの挙動を単純化したモデルです。"
-    >
+    <DemoFrame title={t.frameTitle} intro={t.frameIntro} footnote={t.footnote}>
       <div className="demo-grid">
-        <Switch label="Secure" hint="HTTPS の通信でのみ送信する" checked={secure} onChange={setSecure} />
-        <Switch
-          label="HttpOnly"
-          hint="JavaScript（document.cookie）から読めなくする"
-          checked={httpOnly}
-          onChange={setHttpOnly}
-        />
+        <Switch label="Secure" hint={t.secureHint} checked={secure} onChange={setSecure} />
+        <Switch label="HttpOnly" hint={t.httpOnlyHint} checked={httpOnly} onChange={setHttpOnly} />
         <Segmented<SameSite>
           label="SameSite"
           value={sameSite}
@@ -55,7 +114,7 @@ function CookieDemo() {
 
       <div className="demo-grid">
         <Segmented<CookieContext['scheme']>
-          label="接続"
+          label={t.schemeLabel}
           value={scheme}
           onChange={setScheme}
           compact
@@ -65,55 +124,51 @@ function CookieDemo() {
           ]}
         />
         <Segmented<CookieContext['relation']>
-          label="リクエストの関係"
+          label={t.relationLabel}
           value={relation}
           onChange={setRelation}
           compact
           options={[
-            { value: 'same-site', label: '同一サイト' },
-            { value: 'cross-site', label: 'クロスサイト' },
+            { value: 'same-site', label: t.sameSite },
+            { value: 'cross-site', label: t.crossSite },
           ]}
         />
       </div>
 
       <Segmented<AccessMode>
-        label="そのリクエストの種類"
+        label={t.accessLabel}
         value={access}
         onChange={setAccess}
-        options={ACCESS_OPTIONS}
+        options={accessOptions}
       />
 
       <div className="result-box">
-        <span className="result-box__label">サーバーが返す Set-Cookie</span>
+        <span className="result-box__label">{t.setCookieLabel}</span>
         {setCookie}
       </div>
 
       <div className="demo-grid">
         <div className={`result-box ${result.stored ? 'result-box--ok' : 'result-box--bad'}`}>
-          <span className="result-box__label">ブラウザが保存したか</span>
-          {result.stored ? '保存した' : '保存しなかった'}
+          <span className="result-box__label">{t.storedLabel}</span>
+          {result.stored ? t.stored : t.notStored}
         </div>
         <div className={`result-box ${result.sent ? 'result-box--bad' : ''}`}>
-          <span className="result-box__label">このリクエストで送信されたか</span>
-          {result.sent ? '送信した' : '送信しなかった'}
+          <span className="result-box__label">{t.sentLabel}</span>
+          {result.sent ? t.sent : t.notSent}
         </div>
         <div className={`result-box ${result.jsReadable ? 'result-box--bad' : 'result-box--ok'}`}>
-          <span className="result-box__label">JavaScript から読めるか</span>
-          {result.jsReadable ? '読める' : '読めない'}
+          <span className="result-box__label">{t.readableLabel}</span>
+          {result.jsReadable ? t.readable : t.notReadable}
         </div>
       </div>
 
       <Verdict tone={result.severity} title={result.summary}>
         <p>
-          {result.severity === 'ok'
-            ? 'この組み合わせでは、値が意図せず読まれたり送られたりする経路がありません。'
-            : result.severity === 'warn'
-              ? '守れている範囲と、そうでない範囲が混在しています。下の注記を確認してください。'
-              : 'この状態は、セッションの乗っ取りや CSRF につながります。'}
+          {result.severity === 'ok' ? t.okBody : result.severity === 'warn' ? t.warnBody : t.badBody}
         </p>
       </Verdict>
 
-      <KeyValue rows={result.notes.map((note) => ({ key: '注記', value: note }))} />
+      <KeyValue rows={result.notes.map((note) => ({ key: t.noteKey, value: note }))} />
     </DemoFrame>
   )
 }
@@ -205,6 +260,86 @@ localStorage.setItem('session', sessionId)`,
   related: ['csrf', 'xss'],
   issue: 4,
   minutes: 10,
+}
+
+export const lessonEn: Lesson = {
+  ...lesson,
+  title: 'Cookie attributes — when, where and who can read them',
+  summary:
+    'Switch Secure, HttpOnly and SameSite and compare whether a cookie is stored, sent, or readable from JavaScript in each situation.',
+  tags: ['Cookies', 'SameSite', 'HttpOnly', 'CSRF', 'Sessions'],
+  overview: [
+    'A cookie is a small piece of state the server leaves with the browser. The browser automatically attaches matching cookies to later requests. Cookies are widely used to keep a login session, but the wrong attributes let the value be stolen or sent to unintended sites.',
+    'Secure controls "send only over HTTPS", HttpOnly "hide from JavaScript", and SameSite "whether to attach to cross-site requests". They are independent: setting one does not protect everything.',
+    'The relationship between HttpOnly and XSS is often confused. HttpOnly hides the cookie value but does not stop XSS itself. If XSS succeeds, the attacker can act with that page’s privileges. Design cookies together with XSS, CSRF and transport protection.',
+  ],
+  conditions: [
+    'The session cookie has neither Secure nor HttpOnly.',
+    'SameSite is not set and the browser default (Lax in major browsers) is left to decide.',
+    'A cookie that does not need cross-site embedding is given SameSite=None.',
+    'SameSite=None is set without Secure, and browsers silently reject it.',
+    'The session ID lives in localStorage and is always readable from JavaScript.',
+  ],
+  impact: [
+    'The session ID is stolen over plaintext or via XSS, and the login session is hijacked.',
+    'Cross-site form posts make a logged-in user perform unintended actions (CSRF).',
+    'A SameSite=None cookie is sent to third-party sites and used for tracking or leaking data.',
+    'A bad attribute combination means the cookie is not stored, so login does not persist (a functional bug).',
+  ],
+  mechanism: {
+    caption: 'From issuing to sending a cookie. Storage, sending and readability each depend on different conditions.',
+    steps: [
+      { from: 'user', to: 'client', label: 'Log in', detail: 'The user submits credentials and authentication succeeds.', tone: 'info' },
+      { from: 'server', to: 'client', label: 'Return Set-Cookie', detail: 'Issue the session ID with attributes. The attributes are decided here.', tone: 'info' },
+      { from: 'client', to: 'client', label: 'The browser stores it', detail: 'It checks Secure against the scheme, and SameSite=None against Secure.', tone: 'ok' },
+      { from: 'user', to: 'client', label: 'Arrive from another site', detail: 'A link, image or form on another site triggers a request.', tone: 'info' },
+      { from: 'client', to: 'server', label: 'Send according to the attributes', detail: 'Sent for same-site. For cross-site it depends on the SameSite value.', tone: 'ok' },
+      { from: 'attacker', to: null, label: 'Impersonate with the cookie', detail: 'Anyone who obtains the sent session ID can act as the legitimate user.', tone: 'bad' },
+    ],
+  },
+  demo: {
+    Component: CookieDemo,
+    title: 'Switch the attributes and the situation',
+    intro: 'Change the Set-Cookie attributes, the connection, the request relationship and the access type to see what the browser decides.',
+  },
+  badCode: {
+    lang: 'javascript',
+    title: 'Issuing a session cookie without attributes',
+    code: `// A Set-Cookie with no attributes. Sent over HTTPS and HTTP, and readable from JS
+app.post('/login', (req, res) => {
+  const sessionId = createSession(req.body)
+  res.setHeader('Set-Cookie', \`session=\${sessionId}\`)
+  res.redirect('/mypage')
+})
+
+// Storing the token in localStorage on the client
+localStorage.setItem('session', sessionId)`,
+    note: 'Without Secure it is sent in plaintext, without HttpOnly it is read by XSS, and without SameSite cross-site sending is loosely controlled.',
+  },
+  goodCode: {
+    lang: 'javascript',
+    title: 'State the attributes and use the __Host- prefix',
+    code: `app.post('/login', (req, res) => {
+  const sessionId = createSession(req.body)
+
+  res.cookie('__Host-session', sessionId, {
+    secure: true,      // send only over HTTPS
+    httpOnly: true,    // unreadable from JavaScript
+    sameSite: 'lax',   // not sent on cross-site POST
+    path: '/',         // __Host- requires Path=/
+    maxAge: 1000 * 60 * 30,
+  })
+  res.redirect('/mypage')
+})`,
+    note: 'The __Host- prefix makes the browser enforce Secure, Path=/ and no Domain. When SameSite=None is required for embedding, pair it with Secure and limit the target.',
+  },
+  limits: [
+    'SameSite is only part of CSRF protection. Pair it with CSRF tokens or Origin checks for state-changing actions.',
+    'HttpOnly only prevents reading the cookie; it does not prevent XSS from performing actions.',
+    'SameSite=Lax still sends the cookie on top-level GET link navigation. Design so GET does not change state. The Lax default applies to major browsers; older clients and custom implementations do not guarantee it. Set the attribute explicitly.',
+    'Browsers differ on Secure for localhost, so local behavior may differ from production.',
+    'Third-party cookie restrictions (CHIPS, partitioned cookies) and other browser differences keep changing.',
+  ],
 }
 
 export default lesson

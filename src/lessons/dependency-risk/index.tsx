@@ -1,35 +1,114 @@
 import { useState } from 'react';
 import { DemoFrame } from '../../components/DemoFrame';
 import { KeyValue, Segmented, Switch, Verdict } from '../../components/controls';
+import { useShell } from '../../lib/lang';
 import type { Lesson } from '../../types';
 
 type ScenarioId = 'template' | 'xml' | 'upload';
 
-const SCENARIOS: { id: ScenarioId; label: string; packageName: string; cve: string; summary: string }[] = [
+const SCENARIOS: {
+  id: ScenarioId;
+  label: string;
+  labelEn: string;
+  packageName: string;
+  cve: string;
+  summary: string;
+  summaryEn: string;
+}[] = [
   {
     id: 'template',
     label: 'テンプレートエンジン',
+    labelEn: 'Template engine',
     packageName: 'template-engine@2.4.1',
     cve: 'CVE-2024-0001（架空）',
     summary: 'テンプレートのコンパイル時に、細工した文字列で任意の式が評価される。',
+    summaryEn: 'A crafted string is evaluated as an arbitrary expression when a template is compiled.',
   },
   {
     id: 'xml',
     label: 'XML パーサー',
+    labelEn: 'XML parser',
     packageName: 'xml-parse@1.9.0',
     cve: 'CVE-2024-0002（架空）',
     summary: '外部実体参照（XXE）を許可しており、ローカルファイルを読める。',
+    summaryEn: 'Allows external entity references (XXE), so local files can be read.',
   },
   {
     id: 'upload',
     label: '画像処理',
+    labelEn: 'Image processing',
     packageName: 'image-lib@3.1.2',
     cve: 'CVE-2024-0003（架空）',
     summary: '特定の画像形式で、境界外メモリ書き込みが発生する。',
+    summaryEn: 'A particular image format triggers an out-of-bounds memory write.',
   },
 ];
 
+const TEXT_JA = {
+  frameTitle: 'CVE の有無と、実際に届くかを分けて考える',
+  frameIntro:
+    '依存に脆弱性があっても、該当機能を使っていなければ影響は限定的です。逆に、到達するなら修正版への更新が最優先です。',
+  footnote: 'CVE 番号・パッケージ・脆弱性はすべて架空のサンプルです。実際のスキャンや照会は行いません。',
+  depLabel: '依存ライブラリ',
+  packageRow: 'パッケージ',
+  cveRow: '脆弱性',
+  contentRow: '内容',
+  usesLabel: 'その機能を実際に呼び出している',
+  usesHint: '依存を入れているだけか、該当する API を使っているか。',
+  inputLabel: '外部からの入力がその機能に届く',
+  inputHint: '入力の到達経路があるか。管理者だけが使う機能か。',
+  fixedLabel: '修正版へ更新済み',
+  fixedHint: '該当バージョンより新しい、修正を含む版を使っているか。',
+  fixedTitle: '修正版を使用しているため、この脆弱性の影響は受けません',
+  affectedTitle: '脆弱性が到達可能です。更新を優先してください',
+  usesTitle: '該当機能は使っていますが、外部入力の到達が確認できません',
+  unusedTitle: '該当機能を呼び出していないため、影響は限定的です',
+  usesRow: '該当機能の利用',
+  inputRow: '外部入力の到達',
+  execRow: '実行される可能性',
+  yes: 'あり',
+  no: 'なし',
+  high: '高い',
+  check: '要確認',
+  low: '低い',
+  cvssNote:
+    'CVSS の基本値は「環境によらない深刻さ」です。実際の優先度は、到達経路・権限・データの機密性を加えて判断します。',
+};
+
+const TEXT_EN: typeof TEXT_JA = {
+  frameTitle: 'Separate "a CVE exists" from "the code is reachable"',
+  frameIntro:
+    'A vulnerable dependency has limited impact if the affected feature is unused. Conversely, if it is reachable, updating to the fixed release is the top priority.',
+  footnote: 'All CVE numbers, packages and vulnerabilities are fictional samples. No real scanning or lookup happens.',
+  depLabel: 'Dependency',
+  packageRow: 'Package',
+  cveRow: 'Vulnerability',
+  contentRow: 'What it is',
+  usesLabel: 'The affected function is actually called',
+  usesHint: 'Whether the dependency is only installed or the affected API is used.',
+  inputLabel: 'Untrusted input reaches that function',
+  inputHint: 'Whether an input path exists. Whether only administrators use it.',
+  fixedLabel: 'Updated to the fixed release',
+  fixedHint: 'Whether a release newer than the affected range is in use.',
+  fixedTitle: 'The fixed release is in use, so this vulnerability does not affect you',
+  affectedTitle: 'The vulnerability is reachable. Update first',
+  usesTitle: 'The function is used, but untrusted input reaching it is unconfirmed',
+  unusedTitle: 'The function is not called, so impact is limited',
+  usesRow: 'Affected function used',
+  inputRow: 'Untrusted input reaches it',
+  execRow: 'Likelihood of execution',
+  yes: 'Yes',
+  no: 'No',
+  high: 'High',
+  check: 'Needs checking',
+  low: 'Low',
+  cvssNote:
+    'A CVSS base score is environment-independent severity. Real priority also weighs the path, privileges and data sensitivity.',
+};
+
 function DependencyRiskDemo() {
+  const { lang } = useShell();
+  const t = lang === 'en' ? TEXT_EN : TEXT_JA;
   const [scenarioId, setScenarioId] = useState<ScenarioId>('template');
   const [usesFunction, setUsesFunction] = useState(true);
   const [untrustedInput, setUntrustedInput] = useState(false);
@@ -47,43 +126,42 @@ function DependencyRiskDemo() {
         : ('ok' as const);
 
   return (
-    <DemoFrame
-      title="CVE の有無と、実際に届くかを分けて考える"
-      intro="依存に脆弱性があっても、該当機能を使っていなければ影響は限定的です。逆に、到達するなら修正版への更新が最優先です。"
-      footnote="CVE 番号・パッケージ・脆弱性はすべて架空のサンプルです。実際のスキャンや照会は行いません。"
-    >
+    <DemoFrame title={t.frameTitle} intro={t.frameIntro} footnote={t.footnote}>
       <div className="demo-grid">
         <Segmented
-          label="依存ライブラリ"
+          label={t.depLabel}
           value={scenarioId}
-          options={SCENARIOS.map((item) => ({ value: item.id, label: item.label }))}
+          options={SCENARIOS.map((item) => ({
+            value: item.id,
+            label: lang === 'en' ? item.labelEn : item.label,
+          }))}
           onChange={(value) => setScenarioId(value as ScenarioId)}
         />
         <div className="result-box">
           <KeyValue
             rows={[
-              ['パッケージ', <code key="pkg">{scenario.packageName}</code>],
-              ['脆弱性', <code key="cve">{scenario.cve}</code>],
-              ['内容', scenario.summary],
+              [t.packageRow, <code key="pkg">{scenario.packageName}</code>],
+              [t.cveRow, <code key="cve">{scenario.cve}</code>],
+              [t.contentRow, lang === 'en' ? scenario.summaryEn : scenario.summary],
             ]}
           />
         </div>
         <div className="panel">
           <Switch
-            label="その機能を実際に呼び出している"
-            hint="依存を入れているだけか、該当する API を使っているか。"
+            label={t.usesLabel}
+            hint={t.usesHint}
             checked={usesFunction}
             onChange={setUsesFunction}
           />
           <Switch
-            label="外部からの入力がその機能に届く"
-            hint="入力の到達経路があるか。管理者だけが使う機能か。"
+            label={t.inputLabel}
+            hint={t.inputHint}
             checked={untrustedInput}
             onChange={setUntrustedInput}
           />
           <Switch
-            label="修正版へ更新済み"
-            hint="該当バージョンより新しい、修正を含む版を使っているか。"
+            label={t.fixedLabel}
+            hint={t.fixedHint}
             checked={fixed}
             onChange={setFixed}
           />
@@ -92,24 +170,22 @@ function DependencyRiskDemo() {
           tone={verdict}
           title={
             fixed
-              ? '修正版を使用しているため、この脆弱性の影響は受けません'
+              ? t.fixedTitle
               : affected
-                ? '脆弱性が到達可能です。更新を優先してください'
+                ? t.affectedTitle
                 : usesFunction
-                  ? '該当機能は使っていますが、外部入力の到達が確認できません'
-                  : '該当機能を呼び出していないため、影響は限定的です'
+                  ? t.usesTitle
+                  : t.unusedTitle
           }
         >
           <KeyValue
             rows={[
-              ['該当機能の利用', usesFunction ? 'あり' : 'なし'],
-              ['外部入力の到達', untrustedInput ? 'あり' : 'なし'],
-              ['実行される可能性', affected ? '高い' : reachable ? '要確認' : '低い'],
+              [t.usesRow, usesFunction ? t.yes : t.no],
+              [t.inputRow, untrustedInput ? t.yes : t.no],
+              [t.execRow, affected ? t.high : reachable ? t.check : t.low],
             ]}
           />
-          <p className="muted">
-            CVSS の基本値は「環境によらない深刻さ」です。実際の優先度は、到達経路・権限・データの機密性を加えて判断します。
-          </p>
+          <p className="muted">{t.cvssNote}</p>
         </Verdict>
       </div>
     </DemoFrame>
@@ -188,13 +264,84 @@ template-engine@2.4.1  CVE-2024-0001  CVSS 9.8  Critical
   ],
   references: [
     { title: 'Vulnerable and Outdated Components', url: 'https://owasp.org/Top10/A06_2021-Vulnerable_and_Outdated_Components/', source: 'OWASP' },
-    { title: 'CVE プログラム', url: 'https://www.cve.org/', source: 'その他' },
+    { title: 'CVE プログラム', titleEn: 'CVE Program', url: 'https://www.cve.org/', source: 'その他' },
     { title: 'CVSS v4.0 仕様', url: 'https://www.first.org/cvss/v4-0/specification-document', source: 'その他' },
     { title: 'CWE-1104: Use of Unmaintained Third Party Components', url: 'https://cwe.mitre.org/data/definitions/1104.html', source: 'その他' },
   ],
   related: ['defense-in-depth', 'sql-injection'],
   issue: 15,
   minutes: 10,
+};
+
+export const lessonEn: Lesson = {
+  ...lesson,
+  title: 'Vulnerable dependencies — checking reachability',
+  summary:
+    'A CVE in a dependency does not automatically affect you. Check the affected feature’s usage and the input path separately.',
+  tags: ['Dependencies', 'CVE', 'CVSS', 'Supply chain'],
+  overview: [
+    'Dependency vulnerability work often reduces to a CVE list. But whether the function is called and whether untrusted input reaches it changes the real impact a great deal.',
+    'CVE is an identifier, CVSS is a severity score and CWE is a vulnerability class. None of them decides your organization’s priority. Weigh the reachable path, privileges and data sensitivity.',
+    'On the other hand, "we do not use it" needs evidence. Dynamic calls and framework-mediated use do not show up in a static search.',
+  ],
+  conditions: [
+    'The dependency version is within the affected range.',
+    'The affected function or feature is called from the app’s code.',
+    'A path exists for untrusted input to reach that function.',
+    'The process has privileges that widen the impact (DB access, file reads and writes).',
+    'The dependency is transitive and not directly managed.',
+  ],
+  impact: [
+    'Depending on the input, it leads to arbitrary code execution, data leakage or outage.',
+    'Leaving a reachable path alone can be exploited soon after disclosure.',
+    'Transitive dependencies make update impact hard to read, so work gets delayed.',
+    'A wrong "not affected" call cannot be explained in an audit or incident review.',
+  ],
+  mechanism: {
+    caption: 'Checking from the CVE’s existence to the real impact',
+    steps: [
+      { from: 'user', to: 'client', label: 'Use the feature', detail: 'A template preview, a file import and so on.' },
+      { from: 'client', to: 'server', label: 'Input reaches the app', detail: 'A string or file an outsider can control.' },
+      { from: 'server', to: 'server', label: 'Call the dependency', detail: 'Whether that input reaches the affected function.', tone: 'info' },
+      { from: 'server', to: 'server', label: 'The vulnerable code runs', detail: 'The version is in range and the fix is absent.', tone: 'bad' },
+      { from: 'server', to: 'network', label: 'Impact escapes', detail: 'Arbitrary code execution or file reads succeed.', tone: 'bad' },
+      { from: 'server', to: 'server', label: 'Update to the fixed release', detail: 'Confirm the path, then update as a priority.', tone: 'ok' },
+    ],
+  },
+  demo: {
+    Component: DependencyRiskDemo,
+    title: 'Toggle the CVE, usage and reachability to judge the impact',
+    intro: 'The same CVE reaches a different conclusion depending on the call site and whether input reaches it.',
+  },
+  badCode: {
+    lang: 'text',
+    title: 'Looking only at the CVE list, not the path',
+    code: `# Vulnerability scan result (example)
+template-engine@2.4.1  CVE-2024-0001  CVSS 9.8  Critical
+
+# Triage note
+"We use the template engine, but the input is internal only, so no impact"
+-> No record of checking call sites, input sources or privileges`,
+    note: '"Internal only" does not deny the path. Check who can supply input and with what privileges it runs.',
+  },
+  goodCode: {
+    lang: 'text',
+    title: 'Record the call site and path, then update',
+    code: `# Triage record (example)
+- Affected: template-engine@2.4.1 (within CVE-2024-0001's range)
+- Call site: compile() at src/render.ts:42
+- Input: template body in the admin screen (administrators only)
+- Path: requires admin rights, but can be a stepping stone for escalation
+- Action: update to 2.4.3 (fixed). Run the regression tests
+- Residual: even after the update, minimize the template features allowed`,
+    note: 'Even when concluding "not affected", record the scope checked and the evidence.',
+  },
+  limits: [
+    'CVE presence depends on database updates. A freshly disclosed vulnerability may not be in scans yet.',
+    'Dynamic imports and calls via configuration files are not found by static search.',
+    'The CVEs and packages here are fictional; no real vulnerability lookup happens.',
+    'Update to the fixed release together with compatibility checks. Confirm breaking changes on major upgrades.',
+  ],
 };
 
 export default lesson;

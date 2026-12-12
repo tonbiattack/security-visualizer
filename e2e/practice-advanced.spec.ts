@@ -65,7 +65,11 @@ test.describe('表示言語', () => {
     await expect(page.getByText(/still in Japanese while translation is in progress/)).toHaveCount(0);
 
     await page.goto('/#/lessons/jwt');
-    await expect(page.getByText(/still in Japanese while translation is in progress/)).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: /JWT — a readable token/ }),
+    ).toBeVisible();
+    await expect(page.getByText(/The payload is not encrypted; it is only Base64URL-encoded/)).toBeVisible();
+    await expect(page.getByText(/still in Japanese while translation is in progress/)).toHaveCount(0);
 
     await page.reload();
     await page.goto('/#/practice');
