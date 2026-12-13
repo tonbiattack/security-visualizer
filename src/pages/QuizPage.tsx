@@ -1,153 +1,673 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { QUIZ_QUESTIONS, scoreQuiz } from '../data/quiz';
+import type { QuizQuestion } from '../data/quiz';
 import { lessonLabel } from '../lib/review';
 import { useShell } from '../lib/lang';
+import {
+  CATEGORY_META,
+  DEFAULT_FILTERS,
+  QUIZ_CATEGORIES,
+  categoryLabel,
+  filtersFromQuery,
+  formatSeed,
+  generateSession,
+  gradeSession,
+  hashSeed,
+  shareQuery,
+  weakCategories,
+} from '../lib/quizGen';
+import type { GeneratedQuestion, QuizCategory, QuizFilters, QuizSession } from '../lib/quizGen';
+import {
+  clearHistory,
+  completeEntry,
+  createEntry,
+  latestIncomplete,
+  loadHistory,
+  removeEntry,
+  updateAnswers,
+  upsertEntry,
+} from '../lib/quizHistory';
+import type { QuizHistoryEntry } from '../lib/quizHistory';
 
 const TEXT = {
   ja: {
-    breadcrumb: 'パンくず',
-    practice: '実務で使う',
     title: '実務クイズ',
-    kicker: '実務 / 判断の型',
-    heading: '実務クイズ: 判断の型を確かめる',
-    summary:
-      '状況に対して、まず何を確認し、どこまでを「不明」として残すかを問います。答えはブラウザ内で採点し、送信しません。',
-    meta: (count: number) => `${count} 問 / 正解はひとつ / 解説つき`,
-    choices: '選択肢',
-    answerBadge: '正解',
-    pickBadge: '選択',
-    explanation: (skill: string) => `解説（${skill}）`,
-    lesson: '教材:',
-    grade: '採点する',
-    graded: '採点済み',
-    needAll: 'すべて選ぶと採点できます',
-    retry: 'やり直す',
-    score: (total: number, correct: number) => `${total} 問中 ${correct} 問正解`,
-    note: '採点は目安です。実際の判断では、確認できた事実と不明な点を分けて記録し、正式な診断や対応免除と混同しないでください。',
+    lead: '条件を読んで、最も適切な対応を選んでください。回答のあとに理由と、次に確認することを表示します。',
+    fixed: '固定問題',
+    random: 'ランダム生成',
+    fixedLead: 'よくある状況を 12 問にまとめました。',
+    randomLead: '条件とシステム構成を自動生成します。seed を共有すれば同じ問題を出題できます。',
+    categories: 'カテゴリ',
+    difficulty: '難易度',
+    all: 'すべて',
+    basic: '基礎',
+    advanced: '応用',
+    seed: 'seed（任意）',
+    seedPlaceholder: '例: 2026-security',
+    start: 'この条件で始める',
+    restart: '同じ条件でやり直す',
+    next: '次へ',
+    finish: '結果を見る',
+    progress: '回答済み',
+    score: '得点',
+    weak: '苦手そうな分野',
+    noWeak: '目立った苦手分野はありません。',
+    perCategory: 'カテゴリ別',
+    resume: '前回の続きから',
+    resumeNote: '未完了のセッションがあります。',
+    history: '履歴',
+    emptyHistory: 'まだ履歴はありません。',
+    completed: '完了',
+    incomplete: '未完了',
+    restore: '復元',
+    delete: '削除',
+    clear: '履歴を消す',
+    share: 'このセッションを共有',
+    copied: 'リンクをコピーしました',
+    copyFailed: 'コピーできませんでした',
+    correct: '正解',
+    incorrect: '不正解',
+    answer: '正解は',
+    explanation: '解説',
+    rootFix: '根本的な対策',
+    residual: '残るリスク',
+    lesson: '関連教材',
+    references: '参考資料',
+    seedLabel: 'seed',
+    newSeed: '別の問題に挑戦',
+    answered: '回答済み',
+    choosePrompt: '1つ選んでください',
+    filterHint: '条件を変えると、出題される問題が変わります。',
+    generated: '自動生成された問題です。固定のダミーデータのみを使います。',
   },
   en: {
-    breadcrumb: 'Breadcrumb',
-    practice: 'Use it at work',
-    title: 'Practice quiz',
-    kicker: 'Practice / judgement patterns',
-    heading: 'Practice quiz: check your judgement patterns',
-    summary:
-      'For each situation, decide what to check first and how much to leave as unknown. Answers are scored in the browser and are not sent anywhere.',
-    meta: (count: number) => `${count} questions / one correct answer / explanation included`,
-    choices: 'Choices',
-    answerBadge: 'Correct',
-    pickBadge: 'Your pick',
-    explanation: (skill: string) => `Explanation (${skill})`,
-    lesson: 'Lesson:',
-    grade: 'Score it',
-    graded: 'Scored',
-    needAll: 'Answer every question to score',
-    retry: 'Try again',
-    score: (total: number, correct: number) => `${correct} of ${total} correct`,
-    note: 'The score is a guide. In a real assessment, record what you verified and what stays unknown separately, and never treat this as a formal diagnosis or a waiver.',
+    title: 'Check quiz',
+    lead: 'Read the conditions and choose the most appropriate response. The reasoning and what to check next appear after you answer.',
+    fixed: 'Fixed questions',
+    random: 'Randomly generated',
+    fixedLead: 'Twelve common situations.',
+    randomLead: 'Scenarios and architectures are generated automatically. Share the seed to replay the same questions.',
+    categories: 'Categories',
+    difficulty: 'Difficulty',
+    all: 'All',
+    basic: 'Basic',
+    advanced: 'Advanced',
+    seed: 'seed (optional)',
+    seedPlaceholder: 'e.g. 2026-security',
+    start: 'Start with these settings',
+    restart: 'Retry the same seed',
+    next: 'Next',
+    finish: 'See results',
+    progress: 'Answered',
+    score: 'Score',
+    weak: 'Weak areas',
+    noWeak: 'No obvious weak area.',
+    perCategory: 'By category',
+    resume: 'Resume last session',
+    resumeNote: 'You have an unfinished session.',
+    history: 'History',
+    emptyHistory: 'No history yet.',
+    completed: 'Completed',
+    incomplete: 'Unfinished',
+    restore: 'Restore',
+    delete: 'Delete',
+    clear: 'Clear history',
+    share: 'Share this session',
+    copied: 'Link copied',
+    copyFailed: 'Could not copy',
+    correct: 'Correct',
+    incorrect: 'Incorrect',
+    answer: 'Answer',
+    explanation: 'Explanation',
+    rootFix: 'Root fix',
+    residual: 'Residual risk',
+    lesson: 'Related lesson',
+    references: 'References',
+    seedLabel: 'seed',
+    newSeed: 'Try different questions',
+    answered: 'answered',
+    choosePrompt: 'Choose one',
+    filterHint: 'Changing the settings changes the generated questions.',
+    generated: 'Generated questions. Only fixed dummy data is used.',
   },
 };
+
+type Lang = 'ja' | 'en';
+
+function FixedQuiz({ lang }: { lang: Lang }) {
+  const t = TEXT[lang];
+  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [graded, setGraded] = useState(false);
+  const score = scoreQuiz(QUIZ_QUESTIONS.map((question) => answers[question.id] ?? null));
+
+  const choose = (question: QuizQuestion, choiceIndex: number) => {
+    if (graded) return;
+    setAnswers((prev) => ({ ...prev, [question.id]: choiceIndex }));
+  };
+
+  return (
+    <div className="quiz-fixed">
+      <p className="quiz-lead">{t.fixedLead}</p>
+      <ol className="quiz__list">
+        {QUIZ_QUESTIONS.map((question, index) => (
+          <li key={question.id} className="quiz__item" data-testid="quiz-item">
+            <p className="quiz__qnum">
+              <span className="section-title__no">{String(index + 1).padStart(2, '0')}</span>
+              <span>{lang === 'en' ? question.en.scenario : question.scenario}</span>
+            </p>
+            <div className="quiz__choices">
+              {(lang === 'en' ? question.en.choices : question.choices).map((choice, choiceIndex) => {
+                const selected = answers[question.id] === choiceIndex;
+                const isCorrect = graded && choiceIndex === question.answer;
+                const isWrong = graded && selected && choiceIndex !== question.answer;
+                return (
+                  <label
+                    key={choice}
+                    className={`quiz__choice${selected ? ' is-selected' : ''}${isCorrect ? ' is-correct' : ''}${isWrong ? ' is-wrong' : ''}`}
+                  >
+                    <input
+                      type="radio"
+                      name={`fixed-${question.id}`}
+                      checked={selected}
+                      disabled={graded}
+                      onChange={() => choose(question, choiceIndex)}
+                    />
+                    <span>{choice}</span>
+                  </label>
+                );
+              })}
+            </div>
+            {graded ? (
+              <div className="quiz-explain">
+                <p className={`quiz__verdict ${answers[question.id] === question.answer ? 'is-ok' : 'is-ng'}`}>
+                  {answers[question.id] === question.answer
+                    ? t.correct
+                    : `${t.incorrect} — ${t.answer}: ${(lang === 'en' ? question.en.choices : question.choices)[question.answer]}`}
+                </p>
+                <p className="quiz__explain-text">
+                  {lang === 'en' ? `Explanation (${question.en.skill}): ${question.en.explanation}` : `解説（${question.skill}）: ${question.explanation}`}
+                </p>
+              </div>
+            ) : null}
+          </li>
+        ))}
+      </ol>
+      <div className="quiz__actions">
+        {!graded ? (
+          <button
+            type="button"
+            className="btn btn--accent"
+            onClick={() => setGraded(true)}
+            disabled={Object.keys(answers).length < QUIZ_QUESTIONS.length}
+          >
+            {Object.keys(answers).length < QUIZ_QUESTIONS.length
+              ? lang === 'en'
+                ? 'Answer every question to grade'
+                : 'すべて選ぶと採点できます'
+              : lang === 'en'
+                ? 'Grade'
+                : '採点する'}
+          </button>
+        ) : (
+          <div className="quiz__score" role="status">
+            <p className="quiz__score-num">
+              {lang === 'en'
+                ? `${score.correct} of ${score.total} correct`
+                : `${score.total} 問中 ${score.correct} 問正解`}
+            </p>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                setAnswers({});
+                setGraded(false);
+              }}
+            >
+              {t.restart}
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function QuestionCard({
+  question,
+  index,
+  selected,
+  graded,
+  lang,
+  onChoose,
+}: {
+  question: GeneratedQuestion;
+  index: number;
+  selected?: string;
+  graded: boolean;
+  lang: Lang;
+  onChoose: (choiceId: string) => void;
+}) {
+  const t = TEXT[lang];
+  const correctChoice = question.choices.find((choice) => choice.id === question.correctId);
+  const isCorrect = selected === question.correctId;
+  return (
+    <li className="quiz__item quiz-item" data-testid="quiz-item">
+      <p className="quiz__qnum">
+        <span className="section-title__no">{String(index + 1).padStart(2, '0')}</span>
+        <span>{categoryLabel(question.category, lang)}</span>
+      </p>
+      <p className="quiz-item__scenario">{question.scenario[lang]}</p>
+      <pre className="quiz-item__condition">{question.condition[lang]}</pre>
+      <div className="quiz__choices">
+        {question.choices.map((choice) => {
+          const isSelected = selected === choice.id;
+          const showCorrect = graded && choice.id === question.correctId;
+          const showWrong = graded && isSelected && choice.id !== question.correctId;
+          return (
+            <label
+              key={choice.id}
+              className={`quiz__choice${isSelected ? ' is-selected' : ''}${showCorrect ? ' is-correct' : ''}${showWrong ? ' is-wrong' : ''}`}
+            >
+              <input
+                type="radio"
+                name={`gen-${question.id}`}
+                checked={isSelected}
+                disabled={graded}
+                onChange={() => onChoose(choice.id)}
+              />
+              <span>{choice.text[lang]}</span>
+            </label>
+          );
+        })}
+      </div>
+      {graded ? (
+        <div className={`quiz-explain${isCorrect ? ' is-ok' : ' is-ng'}`}>
+          <p className="quiz__verdict">{isCorrect ? t.correct : `${t.incorrect} — ${t.answer}: ${correctChoice?.text[lang]}`}</p>
+          <h4 className="quiz-explain__title">{t.explanation}</h4>
+          <p>{question.explanation[lang]}</p>
+          <h4 className="quiz-explain__title">{t.rootFix}</h4>
+          <p>{question.rootFix[lang]}</p>
+          <h4 className="quiz-explain__title">{t.residual}</h4>
+          <p>{question.residualRisk[lang]}</p>
+          <p className="quiz-explain__lesson">
+            {t.lesson}: <Link to={`/lessons/${question.lessonSlug}`}>{lessonLabel(question.lessonSlug, lang)}</Link>
+          </p>
+          <p className="quiz-explain__refs">
+            {t.references}:{' '}
+            {question.references.map((reference, refIndex) => (
+              <span key={reference}>
+                {refIndex > 0 ? ' / ' : ''}
+                <a href={reference} target="_blank" rel="noopener noreferrer">
+                  {reference.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+                </a>
+              </span>
+            ))}
+          </p>
+        </div>
+      ) : (
+        <p className="quiz-item__hint">{t.choosePrompt}</p>
+      )}
+    </li>
+  );
+}
+
+function RandomQuiz({ lang }: { lang: Lang }) {
+  const t = TEXT[lang];
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [filters, setFilters] = useState<QuizFilters>(DEFAULT_FILTERS);
+  const [seedInput, setSeedInput] = useState('');
+  const [session, setSession] = useState<QuizSession | null>(null);
+  const [entryId, setEntryId] = useState<string | null>(null);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [graded, setGraded] = useState(false);
+  const [history, setHistory] = useState<QuizHistoryEntry[]>(() => loadHistory());
+  const [notice, setNotice] = useState('');
+
+  const incomplete = useMemo(() => latestIncomplete(history), [history]);
+
+  const begin = (seedValue: string | number, nextFilters: QuizFilters, restoreAnswers: Record<string, string> = {}) => {
+    const seed = typeof seedValue === 'number' ? formatSeed(seedValue) : seedValue;
+    const next = generateSession(seed, nextFilters, 10);
+    const entry = createEntry(next);
+    const saved = upsertEntry({ ...entry, answers: restoreAnswers });
+    setSession(next);
+    setEntryId(entry.id);
+    setAnswers(restoreAnswers);
+    setGraded(false);
+    setHistory(saved);
+    setFilters(nextFilters);
+    setSeedInput(seed);
+    setSearchParams(new URLSearchParams(shareQuery(next)), { replace: true });
+  };
+
+  const resume = (entry: QuizHistoryEntry) => {
+    const next = generateSession(entry.seed, entry.filters, entry.total);
+    setSession(next);
+    setEntryId(entry.id);
+    setAnswers(entry.answers);
+    setGraded(entry.correct !== null);
+    setFilters(entry.filters);
+    setSeedInput(entry.seed);
+    setSearchParams(new URLSearchParams(shareQuery(next)), { replace: true });
+  };
+
+  // 共有 URL（?seed=...&cat=...）から開始
+  useEffect(() => {
+    const parsed = filtersFromQuery(searchParams);
+    if (parsed.seed) {
+      const next = generateSession(parsed.seed, parsed.filters, 10);
+      const existing = loadHistory().find(
+        (entry) => entry.seed === parsed.seed && JSON.stringify(entry.filters) === JSON.stringify(next.filters),
+      );
+      setSession(next);
+      setFilters(next.filters);
+      setSeedInput(parsed.seed);
+      if (existing) {
+        setEntryId(existing.id);
+        setAnswers(existing.answers);
+        setGraded(existing.correct !== null);
+      } else {
+        const entry = createEntry(next);
+        setEntryId(entry.id);
+        setAnswers({});
+        setGraded(false);
+        setHistory(upsertEntry(entry));
+      }
+    }
+    // 初回のみ URL を読む
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const answeredCount = Object.keys(answers).length;
+  const score = session ? gradeSession(session.questions, answers) : null;
+
+  const choose = (question: GeneratedQuestion, choiceId: string) => {
+    if (!session || graded) return;
+    const nextAnswers = { ...answers, [question.id]: choiceId };
+    setAnswers(nextAnswers);
+    if (entryId) setHistory(updateAnswers(entryId, nextAnswers) ? loadHistory() : history);
+  };
+
+  const finish = () => {
+    if (!session || !score) return;
+    const correct = score.correct;
+    if (entryId) {
+      completeEntry(entryId, correct);
+      setHistory(loadHistory());
+    }
+    setGraded(true);
+  };
+
+  const toggleCategory = (category: QuizCategory) => {
+    setFilters((prev) => {
+      const has = prev.categories.includes(category);
+      const categories = has ? prev.categories.filter((item) => item !== category) : [...prev.categories, category];
+      return { ...prev, categories };
+    });
+  };
+
+  const share = async () => {
+    if (!session) return;
+    const url = `${window.location.origin}${window.location.pathname}#/quiz?${shareQuery(session)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setNotice(t.copied);
+    } catch {
+      setNotice(t.copyFailed);
+    }
+    window.setTimeout(() => setNotice(''), 2400);
+  };
+
+  const weak = score ? weakCategories([score]) : [];
+  const difficultyOptions: Array<{ value: QuizFilters['difficulty']; label: string }> = [
+    { value: 'all', label: t.all },
+    { value: 'basic', label: t.basic },
+    { value: 'advanced', label: t.advanced },
+  ];
+
+  return (
+    <div className="quiz-random" data-testid="quiz-random">
+      <p className="quiz-lead">{t.randomLead}</p>
+
+      {!session ? (
+        <div className="quiz-start">
+          {incomplete ? (
+            <div className="quiz-resume">
+              <p>{t.resumeNote}</p>
+              <button type="button" className="btn btn--accent" onClick={() => resume(incomplete)} data-testid="quiz-resume">
+                {t.resume}
+              </button>
+            </div>
+          ) : null}
+          <fieldset className="quiz-filters">
+            <legend>{t.categories}</legend>
+            <div className="quiz-chips">
+              {QUIZ_CATEGORIES.map((category) => (
+                <label
+                  key={category}
+                  className={`quiz-chip${filters.categories.includes(category) ? ' is-on' : ''}`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={filters.categories.includes(category)}
+                    onChange={() => toggleCategory(category)}
+                  />
+                  <span>{lang === 'en' ? CATEGORY_META[category].labelEn : CATEGORY_META[category].label}</span>
+                </label>
+              ))}
+            </div>
+            <p className="quiz-filters__hint">{t.filterHint}</p>
+          </fieldset>
+          <div className="quiz-start__row">
+            <label className="quiz-start__difficulty">
+              {t.difficulty}
+              <select
+                value={filters.difficulty}
+                onChange={(event) => setFilters((prev) => ({ ...prev, difficulty: event.target.value as QuizFilters['difficulty'] }))}
+              >
+                {difficultyOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="quiz-start__seed">
+              {t.seed}
+              <input
+                type="text"
+                value={seedInput}
+                onChange={(event) => setSeedInput(event.target.value)}
+                placeholder={t.seedPlaceholder}
+              />
+            </label>
+            <button
+              type="button"
+              className="btn btn--accent"
+              data-testid="quiz-start"
+              onClick={() => begin(seedInput.trim() || formatSeed(hashSeed(`${Date.now()}-${Math.random()}`)), filters)}
+            >
+              {t.start}
+            </button>
+          </div>
+          <p className="quiz-start__note">{t.generated}</p>
+        </div>
+      ) : (
+        <div className="quiz-session">
+          <div className="quiz-session__bar">
+            <p className="quiz-progress" data-testid="quiz-progress">
+              {t.progress}: <strong>{answeredCount}</strong> / {session.questions.length}
+            </p>
+            <p className="quiz-session__seed">
+              {t.seedLabel}: <code>{session.seed}</code>
+            </p>
+            <button type="button" className="btn" onClick={share} data-testid="quiz-share">
+              {t.share}
+            </button>
+          </div>
+          <ol className="quiz__list">
+            {session.questions.map((question, index) => (
+              <QuestionCard
+                key={question.id}
+                question={question}
+                index={index}
+                selected={answers[question.id]}
+                graded={graded}
+                lang={lang}
+                onChoose={(choiceId) => choose(question, choiceId)}
+              />
+            ))}
+          </ol>
+          <div className="quiz__actions">
+            {!graded ? (
+              <button
+                type="button"
+                className="btn btn--accent"
+                onClick={finish}
+                disabled={answeredCount < session.questions.length}
+                data-testid="quiz-finish"
+              >
+                {t.finish}
+              </button>
+            ) : (
+              <div className="quiz-result" data-testid="quiz-result">
+                <p className="quiz__score-num">
+                  {t.score}: {score?.correct} / {score?.total}
+                </p>
+                <div className="quiz-result__cats">
+                  <h4>{t.perCategory}</h4>
+                  <ul>
+                    {Object.entries(score?.byCategory ?? {}).map(([category, value]) => (
+                      <li key={category}>
+                        {categoryLabel(category as QuizCategory, lang)}: {value.correct} / {value.total}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="quiz-result__weak">
+                  <h4>{t.weak}</h4>
+                  {weak.length ? (
+                    <p>{weak.map((category) => categoryLabel(category, lang)).join(' / ')}</p>
+                  ) : (
+                    <p>{t.noWeak}</p>
+                  )}
+                </div>
+                <div className="quiz__actions">
+                  <button type="button" className="btn" onClick={() => begin(session.seed, session.filters)}>
+                    {t.restart}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => begin(formatSeed(hashSeed(`${Date.now()}-${Math.random()}`)), filters)}
+                  >
+                    {t.newSeed}
+                  </button>
+                  <button type="button" className="btn" onClick={share}>
+                    {t.share}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+          <p className="visually-hidden" role="status">
+            {notice}
+          </p>
+          {notice ? <p className="quiz-notice">{notice}</p> : null}
+        </div>
+      )}
+
+      <section className="quiz-history" aria-labelledby="quiz-history-title">
+        <div className="quiz-history__head">
+          <h3 id="quiz-history-title">{t.history}</h3>
+          {history.length ? (
+            <button
+              type="button"
+              className="btn btn--ghost"
+              onClick={() => {
+                clearHistory();
+                setHistory([]);
+              }}
+            >
+              {t.clear}
+            </button>
+          ) : null}
+        </div>
+        {history.length === 0 ? (
+          <p className="quiz-history__empty">{t.emptyHistory}</p>
+        ) : (
+          <ul className="quiz-history__list">
+            {history.map((entry) => (
+              <li key={entry.id} className="quiz-history__item">
+                <span className="quiz-history__seed">{entry.seed}</span>
+                <span className="quiz-history__meta">
+                  {entry.correct === null ? t.incomplete : `${t.score}: ${entry.correct} / ${entry.total}`}
+                  {' · '}
+                  {new Date(entry.startedAt).toLocaleDateString(lang === 'en' ? 'en-US' : 'ja-JP')}
+                </span>
+                <span className="quiz-history__actions">
+                  <button type="button" className="btn btn--ghost" onClick={() => resume(entry)}>
+                    {t.restore}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn--ghost"
+                    onClick={() => {
+                      setHistory(removeEntry(entry.id));
+                    }}
+                  >
+                    {t.delete}
+                  </button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}
 
 export function QuizPage() {
   const { lang } = useShell();
   const t = TEXT[lang];
-  const [answers, setAnswers] = useState<(number | null)[]>(() => QUIZ_QUESTIONS.map(() => null));
-  const [checked, setChecked] = useState(false);
-  const result = scoreQuiz(answers);
-  const answeredAll = answers.every((value) => value !== null);
+  const [params] = useSearchParams();
+  const [mode, setMode] = useState<'fixed' | 'random'>(params.has('seed') ? 'random' : 'fixed');
 
   return (
-    <article className="about">
-      <nav className="breadcrumb" aria-label={t.breadcrumb}>
-        <Link to="/practice">{t.practice}</Link>
-        <span aria-hidden="true">/</span>
-        <span>{t.title}</span>
-      </nav>
-      <header className="lesson__head">
-        <p className="lesson__kicker">{t.kicker}</p>
-        <h1 className="lesson__title">{t.heading}</h1>
-        <p className="lesson__summary">{t.summary}</p>
-        <p className="lesson__meta">{t.meta(QUIZ_QUESTIONS.length)}</p>
+    <div className="page quiz">
+      <header className="page-head">
+        <div>
+          <p className="page-head__eyebrow">{lang === 'en' ? 'Practice' : '実践'}</p>
+          <h1 className="page-head__title">{t.title}</h1>
+          <p className="page-head__lead">{t.lead}</p>
+        </div>
       </header>
-
-      <ol className="quiz">
-        {QUIZ_QUESTIONS.map((question, index) => {
-          const text = lang === 'en' ? question.en : question;
-          const selected = answers[index];
-          const reveal = checked;
-          return (
-            <li key={question.id} className="quiz__item">
-              <p className="quiz__scenario">
-                <span className="quiz__no">Q{index + 1}</span>
-                {text.scenario}
-              </p>
-              <fieldset className="quiz__choices">
-                <legend className="visually-hidden">{t.choices}</legend>
-                {text.choices.map((choice, choiceIndex) => {
-                  const isAnswer = reveal && choiceIndex === question.answer;
-                  const isWrongPick = reveal && selected === choiceIndex && choiceIndex !== question.answer;
-                  return (
-                    <label
-                      key={choice}
-                      className={`quiz__choice${isAnswer ? ' is-answer' : ''}${isWrongPick ? ' is-wrong' : ''}`}
-                      htmlFor={`${question.id}-${choiceIndex}`}
-                    >
-                      <input
-                        id={`${question.id}-${choiceIndex}`}
-                        type="radio"
-                        name={question.id}
-                        checked={selected === choiceIndex}
-                        onChange={() => {
-                          const next = [...answers];
-                          next[index] = choiceIndex;
-                          setAnswers(next);
-                        }}
-                        disabled={checked}
-                      />
-                      <span>{choice}</span>
-                      {isAnswer && <span className="quiz__badge">{t.answerBadge}</span>}
-                      {isWrongPick && <span className="quiz__badge quiz__badge--wrong">{t.pickBadge}</span>}
-                    </label>
-                  );
-                })}
-              </fieldset>
-              {reveal && (
-                <div className="panel">
-                  <p className="panel__title">{t.explanation(text.skill)}</p>
-                  <p>{text.explanation}</p>
-                  <p className="checklist__links">
-                    {t.lesson}{' '}
-                    <Link to={`/lessons/${question.lessonSlug}`}>{lessonLabel(question.lessonSlug)}</Link>
-                  </p>
-                </div>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-
-      <div className="row-actions">
-        <button type="button" className="btn btn--primary" onClick={() => setChecked(true)} disabled={!answeredAll || checked}>
-          {checked ? t.graded : answeredAll ? t.grade : t.needAll}
+      <div className="quiz-tabs" role="tablist" aria-label={t.title}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === 'random'}
+          className={`quiz-tab${mode === 'random' ? ' is-on' : ''}`}
+          onClick={() => setMode('random')}
+          data-testid="quiz-mode-random"
+        >
+          {t.random}
         </button>
         <button
           type="button"
-          className="btn btn--ghost"
-          onClick={() => {
-            setAnswers(QUIZ_QUESTIONS.map(() => null));
-            setChecked(false);
-          }}
+          role="tab"
+          aria-selected={mode === 'fixed'}
+          className={`quiz-tab${mode === 'fixed' ? ' is-on' : ''}`}
+          onClick={() => setMode('fixed')}
+          data-testid="quiz-mode-fixed"
         >
-          {t.retry}
+          {t.fixed}
         </button>
-        {checked && (
-          <p className="quiz__score" role="status">
-            {t.score(result.total, result.correct)}
-          </p>
-        )}
       </div>
-      <p className="note">{t.note}</p>
-    </article>
+      {mode === 'random' ? <RandomQuiz lang={lang} /> : <FixedQuiz lang={lang} />}
+    </div>
   );
 }
+

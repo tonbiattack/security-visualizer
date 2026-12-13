@@ -83,6 +83,7 @@ test.describe('実務で使う', () => {
       '/#/practice/owners',
       '/#/practice/owasp',
       '/#/practice/search',
+      '/#/quiz',
     ]) {
       await page.goto(path);
       expect(await seriousViolations(page), path).toEqual([]);
