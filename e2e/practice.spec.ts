@@ -73,6 +73,21 @@ test.describe('実務で使う', () => {
     await expect(page.getByText(/件/).first()).toBeVisible();
   });
 
+  test('事故ケースは実在事例と一般化シナリオを分けて表示し、絞り込める', async ({ page }) => {
+    await page.goto('/#/cases');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('事故ケース');
+    await expect(page.getByText('実在事例 6 件 / 一般化シナリオ 6 件')).toBeVisible();
+
+    await page.getByLabel('種別').selectOption('supply-chain');
+    await expect(page.getByRole('heading', { name: 'プレイド（KARTE）' })).toBeVisible();
+
+    await page.getByLabel('種別').selectOption('all');
+    await page.getByLabel('組織名・教材・キーワードで検索').fill('1Password');
+    await expect(page.getByRole('heading', { name: '1Password' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'プレイド（KARTE）' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: '一般化された学習シナリオ' })).toBeVisible();
+  });
+
   test('実務ツールの主要画面に重大なアクセシビリティ違反が無い', async ({ page }) => {
     for (const path of [
       '/#/practice',
@@ -83,6 +98,7 @@ test.describe('実務で使う', () => {
       '/#/practice/owners',
       '/#/practice/owasp',
       '/#/practice/search',
+      '/#/cases',
       '/#/quiz',
     ]) {
       await page.goto(path);

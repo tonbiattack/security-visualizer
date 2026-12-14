@@ -1,14 +1,419 @@
 /**
- * 公開情報をもとにした事故ケースの要約。
+ * 事故ケースのデータ。
+ *
+ * 2 種類を明確に分けています。
+ * 1. REAL_INCIDENTS: 企業・組織の公式発表や一次資料で確認できる実在の事故。組織名・日付・出典を明記する。
+ * 2. CASE_STUDIES: 公的な資料で一般に説明されている「型」をまとめた一般化シナリオ。実在の個別事故ではない。
  *
  * ルール:
- * - 特定の組織・個人・時期を断定しない（公開資料から読み取れる範囲だけを書く）。
- * - 「何が起きたか」「なぜ起きたか」「どの教材に対応するか」を分けて書く。
- * - 推測は unknown として残し、事実と混ぜない。
- * - 実際の攻撃手順・再現コードは載せない。
- * - 英語文は同じ事実関係を保ち、断定を強めない。
+ * - 実在事例は、確認できた事実と不明な事項を分けて書き、原因を推測で断定しない。
+ * - 発生・検知・公表・最終確認の日付を区別する。不明な日付は書かない。
+ * - 攻撃手順・再現コード・漏えいデータそのものは載せない。
+ * - 出典は一次資料（企業・ベンダー・当局の発表）を必須とし、日付と URL を記録する。
+ * - 英語は同じ事実関係を保ち、断定を強めない。
  */
 
+export type Localized = { ja: string; en: string };
+
+export type IncidentKind =
+  | 'cloud'
+  | 'supply-chain'
+  | 'ci-cd'
+  | 'ai-vendor'
+  | 'test-environment';
+
+export type IncidentRole = 'victim' | 'vendor' | 'customer';
+
+export interface TimelineEntry {
+  date: string;
+  ja: string;
+  en: string;
+}
+
+export interface IncidentSource {
+  publisher: string;
+  title: string;
+  date: string;
+  url: string;
+  kind: 'primary' | 'secondary';
+}
+
+export interface RealIncident {
+  id: string;
+  organization: string;
+  organizationEn: string;
+  role: IncidentRole;
+  kind: IncidentKind;
+  occurredOn?: string;
+  detectedOn?: string;
+  disclosedOn: string;
+  lastChecked: string;
+  affected: Localized;
+  confirmed: Localized;
+  unknown: Localized;
+  cause: Localized;
+  response: Localized;
+  takeaway: Localized;
+  primaryLesson: string;
+  relatedLessons: string[];
+  timeline: TimelineEntry[];
+  sources: IncidentSource[];
+}
+
+export const INCIDENT_KIND_LABELS: Record<IncidentKind, Localized> = {
+  cloud: { ja: 'クラウド・外部サービス', en: 'Cloud and external services' },
+  'supply-chain': { ja: '委託先・サプライチェーン', en: 'Vendors and supply chain' },
+  'ci-cd': { ja: '開発基盤・CI/CD', en: 'Developer systems and CI/CD' },
+  'ai-vendor': { ja: 'AI ベンダー・再委託先', en: 'AI vendors and subprocessors' },
+  'test-environment': { ja: 'テスト環境', en: 'Test environments' },
+};
+
+export const INCIDENT_ROLE_LABELS: Record<IncidentRole, Localized> = {
+  victim: { ja: '被害組織（自社）', en: 'Affected organisation (self)' },
+  vendor: { ja: '製品・サービスの提供元', en: 'Product or service provider' },
+  customer: { ja: '委託先の事故の影響を受けた組織', en: 'Customer affected by a vendor incident' },
+};
+
+const CHECKED = '2026-12-14';
+
+export const REAL_INCIDENTS: RealIncident[] = [
+  {
+    id: 'suntory-cloud-files',
+    organization: 'サントリーホールディングス株式会社',
+    organizationEn: 'Suntory Holdings Limited',
+    role: 'victim',
+    kind: 'cloud',
+    occurredOn: '2026-10-28',
+    detectedOn: '2026-10-28',
+    disclosedOn: '2026-11-02',
+    lastChecked: CHECKED,
+    affected: {
+      ja: 'グループ従業員・パートナー企業の従業員の氏名・メールアドレスが約 9 万名分、顧客 7,323 名のメールアドレス、新卒採用応募者 7,173 名の登録情報など。クレジットカードなどの決済情報は含まれないと公表されている。',
+      en: 'Names and email addresses of about 90,000 group and partner employees, email addresses of 7,323 customers, registration details of 7,173 graduate applicants, and other records. The disclosure states that payment card data was not included.',
+    },
+    confirmed: {
+      ja: '外部クラウドサービス上で第三者による不正アクセスを確認し、第三者がファイルをダウンロードしていたこと。ダウンロードされたファイルの一部に個人情報が含まれていたこと。2026 年 10 月 28 日に異常を検知し、10 月 29 日に個人情報の含有を確認、11 月 2 日に個人情報保護委員会へ報告したこと。',
+      en: 'An unauthorised third party accessed an external cloud service and downloaded files; some of those files contained personal data. The company detected the anomaly on 28 October 2026, confirmed personal data on 29 October, and reported to the Personal Information Protection Commission on 2 November.',
+    },
+    unknown: {
+      ja: '侵入の経路、悪用された設定や脆弱性、原因は、この発表では特定されていない。調査は継続中で、対象件数も確定していない可能性がある。',
+      en: 'The intrusion path, the setting or vulnerability that was abused, and the root cause are not identified in the disclosure. The investigation continues and the counts may change.',
+    },
+    cause: {
+      ja: '公表されているのは「外部クラウドサービスへの第三者による不正アクセス」まで。具体的な原因・脆弱性は公表時点では不明。',
+      en: 'The disclosure states only that a third party accessed an external cloud service. The specific cause or vulnerability was not published at the time.',
+    },
+    response: {
+      ja: '不正アクセスの遮断、被害拡大の防止、個人情報保護委員会への報告、対象者への個別連絡、再発防止の強化。',
+      en: 'Blocking the access, containing the incident, reporting to the regulator, notifying affected people, and strengthening prevention.',
+    },
+    takeaway: {
+      ja: 'クラウド上のファイルは「誰が持っているか」ではなく「誰が読めるか」で点検する。検知・確認・公表の日付を分けて記録すると、初動の遅れを測れる。',
+      en: 'Review cloud files by who can read them, not by who owns them. Recording detection, confirmation and disclosure as separate dates exposes delays in the first response.',
+    },
+    primaryLesson: 'defense-in-depth',
+    relatedLessons: ['session-idor', 'error-information-leak'],
+    timeline: [
+      { date: '2026-10-28', ja: '外部クラウドサービスで異常を検知。不正アクセスを遮断し、漏えいしたファイル名を特定', en: 'Anomaly detected in the external cloud service; access blocked and leaked file names identified' },
+      { date: '2026-10-29', ja: '漏えいファイルの一部に個人情報が含まれることを確認', en: 'Personal data confirmed in some of the leaked files' },
+      { date: '2026-11-02', ja: '個人情報保護委員会へ報告し、対象者への個別連絡を開始', en: 'Reported to the regulator and began individual notifications' },
+    ],
+    sources: [
+      {
+        publisher: 'サントリーホールディングス',
+        title: '外部クラウドサービスへの不正アクセスによる個人情報漏えいに関するお詫び',
+        date: '2026-11-02',
+        url: 'https://www.suntory.co.jp/note/detail/261102_008203.html',
+        kind: 'primary',
+      },
+    ],
+  },
+  {
+    id: 'rakuten-sec-test-env',
+    organization: '楽天証券株式会社',
+    organizationEn: 'Rakuten Securities, Inc.',
+    role: 'victim',
+    kind: 'test-environment',
+    occurredOn: '2026-11-11',
+    detectedOn: '2026-11-16',
+    disclosedOn: '2026-11-17',
+    lastChecked: CHECKED,
+    affected: {
+      ja: '第 2 報（11 月 24 日）では、氏名・生年月日・住所・電話番号などを含む個人情報が約 441 万件、部店・お客様コードとログイン ID に限った情報が約 1,198 万口座。パスワード・暗証番号の漏えいは確認されておらず、本件に起因する不正取引も確認されていない。',
+      en: 'The second report (24 November) counts about 4.41 million personal records including names, dates of birth, addresses and phone numbers, plus about 11.98 million accounts limited to branch/customer codes and login IDs. No passwords or PINs were confirmed leaked, and no fraudulent trades linked to the incident were confirmed.',
+    },
+    confirmed: {
+      ja: 'テスト環境のシステム内で管理していた情報が 2026 年 11 月 11 日に外部へ漏えいしたおそれがあること。11 月 16 日に不正アクセスの可能性を検知して遮断したこと。',
+      en: 'Information held in a test-environment system may have leaked on 11 November 2026. A possible intrusion was detected and blocked on 16 November.',
+    },
+    unknown: {
+      ja: '不正アクセスの原因と詳細な経緯は調査中とされている。テスト環境に本番相当のデータが置かれていた理由も、公表では説明されていない。',
+      en: 'The cause and detailed sequence are under investigation. The disclosure does not explain why production-like data was present in the test environment.',
+    },
+    cause: {
+      ja: '「テスト環境への不正アクセス」と公表されているが、侵入経路・脆弱性は調査中。',
+      en: 'Published as unauthorised access to a test environment; the intrusion path and vulnerability remain under investigation.',
+    },
+    response: {
+      ja: 'アクセスの遮断と修正、影響顧客の特定、個別報告、パスキー認証の推奨、取引・出金の一時停止機能の案内。',
+      en: 'Blocked and fixed the access, identified affected customers, notified them, promoted passkeys, and pointed to temporary transaction and withdrawal locks.',
+    },
+    takeaway: {
+      ja: 'テスト環境にも本番と同じ個人情報を置かない。置く必要があるなら、権限・ネットワーク・監視を本番と同じ水準にする。「検知が遅れた日数」を記録する。',
+      en: 'Do not put production personal data in test environments. If it is unavoidable, give the environment the same access control, network isolation and monitoring as production, and record how long detection took.',
+    },
+    primaryLesson: 'defense-in-depth',
+    relatedLessons: ['session-idor', 'reverse-proxy-tls'],
+    timeline: [
+      { date: '2026-11-11', ja: 'テスト環境の情報が外部へ漏えいしたおそれ', en: 'Test-environment data may have leaked' },
+      { date: '2026-11-16', ja: '不正アクセスの可能性を検知し、遮断・修正', en: 'Possible intrusion detected; access blocked and fixed' },
+      { date: '2026-11-17', ja: '第 1 報を公表（最大約 447 万口座）', en: 'First report published (up to about 4.47 million accounts)' },
+      { date: '2026-11-24', ja: '第 2 報で約 441 万件・約 1,198 万口座と確定', en: 'Second report confirmed about 4.41 million records and 11.98 million accounts' },
+    ],
+    sources: [
+      {
+        publisher: '楽天証券',
+        title: '当社お客様の情報漏えいの可能性に関するお詫びとお知らせ（初報）',
+        date: '2026-11-17',
+        url: 'https://www.rakuten-sec.co.jp/web/info/info20261117-02.html',
+        kind: 'primary',
+      },
+      {
+        publisher: '楽天証券',
+        title: '当社お客様の情報漏えいに関するお詫びとお知らせ（第 2 報）',
+        date: '2026-11-24',
+        url: 'https://www.rakuten-sec.co.jp/web/info/info20261124-04.html',
+        kind: 'primary',
+      },
+    ],
+  },
+  {
+    id: 'plaid-karte',
+    organization: '株式会社プレイド（KARTE）',
+    organizationEn: 'PLAID, Inc. (KARTE)',
+    role: 'vendor',
+    kind: 'supply-chain',
+    occurredOn: '2026-11-13',
+    detectedOn: '2026-11-13',
+    disclosedOn: '2026-11-13',
+    lastChecked: CHECKED,
+    affected: {
+      ja: 'KARTE に連携されたデータ 570 社分、エンドユーザーの解析データ 487 社分、キャッシュデータ 409 社分（推定最大）、外部サービス連携の認証情報 754 社分。プレイド自身が保有するメールアドレス 79,249 件と連絡先情報 45,816 件。',
+      en: 'Data linked into KARTE for 570 companies, end-user analytics data for 487 companies, cached data for up to 409 companies, and credentials for 754 companies’ external integrations. PLAID’s own records: 79,249 email addresses and 45,816 contact records.',
+    },
+    confirmed: {
+      ja: '11 月 13 日未明に複数経路への断続的な攻撃があり、公開経路の内部処理の脆弱性が悪用されてデータが取得され、その認証情報を使って管理画面へ不正アクセスされたこと。契約終了後に削除されるべき情報が運用不備で残っていたこと。',
+      en: 'In the early hours of 13 November, repeated attacks on multiple paths exploited a vulnerability in internal processing of a public path, data was taken, and the stolen credentials were used to access the admin console. Data that should have been deleted after contracts ended remained due to operational failures.',
+    },
+    unknown: {
+      ja: '脆弱性の技術的な詳細、攻撃者の特定、取得されたデータの悪用状況は公表されていない。キャッシュデータは漏えいの有無を判別できないとされている。',
+      en: 'The technical details of the vulnerability, attacker attribution and any misuse of the data are not published. For cached data, the company says it cannot tell what was or was not taken.',
+    },
+    cause: {
+      ja: '公開経路の内部処理の脆弱性（種類は非公表）。加えて、契約終了後のデータ削除が運用で徹底されていなかった。',
+      en: 'A vulnerability in internal processing on a public path (type not disclosed). In addition, deletion of data after contract end was not enforced in operations.',
+    },
+    response: {
+      ja: '全サービスの停止、認証情報の無効化、攻撃元の遮断、第三者機関による検証、契約終了後の削除の仕組みづくり。サービス再開は 2027 年 1 月中旬を目標。',
+      en: 'Suspended all services, revoked credentials, blocked the sources, brought in independent validation, and is rebuilding post-contract deletion. Reopening is targeted for mid-January 2027.',
+    },
+    takeaway: {
+      ja: '委託先は「自社のデータを預ける相手」ではなく「自社の認証情報も預ける相手」。連携用の鍵を最小権限・短命にし、契約終了後の削除を自動化する。',
+      en: 'A vendor holds your credentials as well as your data. Scope integration keys to least privilege and short lifetimes, and automate deletion after contract end.',
+    },
+    primaryLesson: 'dependency-risk',
+    relatedLessons: ['session-idor', 'defense-in-depth'],
+    timeline: [
+      { date: '2026-11-13', ja: '未明に不正アクセスを検知。全サービスを停止し、初報を公表', en: 'Intrusion detected before dawn; all services suspended and first report published' },
+      { date: '2026-11-16', ja: '影響範囲の一部（連携データ・認証情報）を公表', en: 'Part of the scope (linked data and credentials) published' },
+      { date: '2026-11-20', ja: '調査結果を公表。脆弱性の悪用と削除運用の不備を説明', en: 'Investigation published, explaining the exploited vulnerability and deletion failures' },
+      { date: '2026-11-20', ja: '再開の目標は 2027 年 1 月と公表（本ページ確認時点では未再開）', en: 'A January 2027 reopening target was announced (not yet reopened when this page was checked)' },
+    ],
+    sources: [
+      {
+        publisher: '株式会社プレイド',
+        title: '「KARTE」への不正アクセスに関する当社調査結果と、サービス再開の見通し等のお知らせ',
+        date: '2026-11-20',
+        url: 'https://plaid.co.jp/news/20261120/',
+        kind: 'primary',
+      },
+      {
+        publisher: '株式会社プレイド',
+        title: '当社サービスへの不正アクセスに関するご報告',
+        date: '2026-11-13',
+        url: 'https://plaid.co.jp/news/20261113/',
+        kind: 'primary',
+      },
+    ],
+  },
+  {
+    id: 'nikkei-karte',
+    organization: '日本経済新聞社',
+    organizationEn: 'Nikkei Inc.',
+    role: 'customer',
+    kind: 'supply-chain',
+    occurredOn: '2026-11-13',
+    disclosedOn: '2026-11-17',
+    lastChecked: CHECKED,
+    affected: {
+      ja: '日経 ID サービス利用者の個人情報 5,399,986 件。漏えいしたのはメールアドレス・電話番号（別の文字列に変換済み）、性別、生年月。71 件には単体では個人を特定できない識別子が含まれ、訪問履歴や属性コードが含まれる可能性がある。パスワード・クレジットカード情報は委託範囲に含まれていない。',
+      en: '5,399,986 records of Nikkei ID users: email addresses and phone numbers (converted to another string), sex and month of birth. 71 records contained an identifier that alone does not identify a person, and may include browsing history and attribute codes. Passwords and card data were not within the outsourced scope.',
+    },
+    confirmed: {
+      ja: '委託先のプレイドが提供する KARTE が不正アクセスを受け、日経 ID 利用者の情報が漏えいしたこと。11 月 17 日に可能性を公表し、11 月 27 日に件数を確認したこと。',
+      en: 'KARTE, provided by the vendor PLAID, was breached and Nikkei ID user data leaked. Nikkei announced the possibility on 17 November and confirmed the count on 27 November.',
+    },
+    unknown: {
+      ja: '二次被害は 11 月 27 日時点で確認されていない。漏えいした変換済みデータの復元可能性は、公表では明示されていない。',
+      en: 'No secondary harm was confirmed as of 27 November. The disclosure does not state whether the converted data can be reversed.',
+    },
+    cause: {
+      ja: '委託先プレイドの KARTE への不正アクセス（原因はプレイドの公表による）。日本経済新聞社側の設定不備が原因とする発表ではない。',
+      en: 'Unauthorised access to the vendor’s KARTE service (cause per PLAID’s disclosure). The disclosure does not attribute the cause to Nikkei’s own configuration.',
+    },
+    response: {
+      ja: 'プレイドと連名で個人情報保護委員会へ報告、対象者への個別通知、情報管理体制の強化。',
+      en: 'Reported jointly with PLAID to the regulator, notified affected people, and strengthened information governance.',
+    },
+    takeaway: {
+      ja: '委託先が漏えいしたときに「自社の何が漏れるか」を、委託前に列挙する。メール・電話を変換していても、属性と組み合わせると再識別の risk が残る。',
+      en: 'Before outsourcing, list what of yours would leak if the vendor is breached. Tokenised email and phone numbers can still be re-identified when combined with attributes.',
+    },
+    primaryLesson: 'dependency-risk',
+    relatedLessons: ['csp-clickjacking', 'defense-in-depth'],
+    timeline: [
+      { date: '2026-11-13', ja: '委託先の KARTE への不正アクセスが発生', en: 'Unauthorised access to the vendor’s KARTE service' },
+      { date: '2026-11-17', ja: '漏えいの可能性を公表', en: 'Possibility of a leak announced' },
+      { date: '2026-11-27', ja: '第 2 報で 5,399,986 件と確認', en: 'Second report confirmed 5,399,986 records' },
+    ],
+    sources: [
+      {
+        publisher: '日本経済新聞社',
+        title: '委託先外部サービスへの不正アクセスに伴う個人情報漏洩について（第 2 報）',
+        date: '2026-11-27',
+        url: 'https://www.nikkei.co.jp/nikkeiinfo/news/information/1590.html',
+        kind: 'primary',
+      },
+      {
+        publisher: '日本経済新聞社',
+        title: '委託先外部サービスへの不正アクセスに伴う個人情報漏洩の可能性について',
+        date: '2026-11-17',
+        url: 'https://www.nikkei.co.jp/nikkeiinfo/news/information/1574.html',
+        kind: 'primary',
+      },
+    ],
+  },
+  {
+    id: 'smarthr-notion-ai',
+    organization: '株式会社 SmartHR',
+    organizationEn: 'SmartHR, Inc.',
+    role: 'customer',
+    kind: 'ai-vendor',
+    occurredOn: '2026-10-06',
+    disclosedOn: '2026-11-17',
+    lastChecked: CHECKED,
+    affected: {
+      ja: 'Notion AI との対話のうち、役職員が入力したテキストと AI の返答の一部（対象期間 2026 年 10 月 6 日〜10 月 24 日）。件数・範囲は第 1 報時点で調査中。Notion は影響を受けたワークスペースは全体の 1% 未満と説明している。',
+      en: 'Parts of Notion AI conversations: text entered by staff and some AI responses (period 6–24 October 2026). Scope was under investigation in the first report. Notion says fewer than 1% of workspaces were affected.',
+    },
+    confirmed: {
+      ja: 'Notion の委託先である Fireworks AI が第三者による不正アクセスを受け、Notion AI のチャット記録の一部が外部に流出した可能性があること。SmartHR が個人情報保護委員会へ報告したこと。',
+      en: 'Fireworks AI, a subprocessor of Notion, suffered unauthorised access, and some Notion AI chat records may have leaked. SmartHR reported to the regulator.',
+    },
+    unknown: {
+      ja: '漏えいした記録に含まれる具体的な情報の内容と影響範囲は、第 1 報時点では調査中。実際に悪用されたかは公表されていない。',
+      en: 'The specific content and scope of the leaked records were under investigation at the time of the first report. Misuse is not published.',
+    },
+    cause: {
+      ja: 'AI 機能の再委託先（Fireworks AI）への第三者による不正アクセス。Notion のシステム自体への侵害ではないと説明されている。',
+      en: 'Unauthorised third-party access to the AI function’s subprocessor (Fireworks AI). Notion states this was not a compromise of Notion’s own systems.',
+    },
+    response: {
+      ja: '個人情報保護委員会への報告、Notion・関係機関と連携した影響範囲の精査、注意喚起。Notion 側は接続停止・データ削除・対象顧客への連絡を実施。',
+      en: 'Reported to the regulator, worked with Notion and authorities on scope, and warned users. Notion disconnected the vendor, deleted data and notified affected customers.',
+    },
+    takeaway: {
+      ja: '生成 AI に貼り付けた内容は「委託先の、さらに委託先」に渡る。入力してよい情報の範囲を決め、認証情報は貼らない。再委託先の一覧と連絡経路を確認する。',
+      en: 'What you paste into generative AI reaches your vendor’s subprocessors. Decide what may be entered, never paste credentials, and know the subprocessor list and incident contact path.',
+    },
+    primaryLesson: 'dependency-risk',
+    relatedLessons: ['error-information-leak', 'defense-in-depth'],
+    timeline: [
+      { date: '2026-10-06', ja: '対象期間の開始（Notion AI のチャット記録）', en: 'Start of the affected period for Notion AI chat records' },
+      { date: '2026-10-24', ja: '対象期間の終了', en: 'End of the affected period' },
+      { date: '2026-11-17', ja: 'SmartHR が第 1 報を公表、個人情報保護委員会へ報告', en: 'SmartHR published its first report and notified the regulator' },
+    ],
+    sources: [
+      {
+        publisher: '株式会社 SmartHR',
+        title: 'クラウドサービス「Notion」の AI 機能委託先への不正アクセスに関するお知らせ（第一報）',
+        date: '2026-11-17',
+        url: 'https://smarthr.co.jp/news/info/20261117/',
+        kind: 'primary',
+      },
+      {
+        publisher: 'Notion Labs',
+        title: 'Fireworks AI のインシデントについて',
+        date: '2026-11-12',
+        url: 'https://www.notion.com/ja/security/advisories/security-incident-involving-a-third-party-ai-vendor',
+        kind: 'primary',
+      },
+    ],
+  },
+  {
+    id: '1password-github',
+    organization: '1Password',
+    organizationEn: '1Password',
+    role: 'victim',
+    kind: 'ci-cd',
+    occurredOn: '2026-11-19',
+    detectedOn: '2026-11-19',
+    disclosedOn: '2026-11-25',
+    lastChecked: CHECKED,
+    affected: {
+      ja: '一部ユーザーのアカウント記録（氏名・メールアドレス、アカウント識別子、作成日時・最終ログイン日時、公開鍵、SRP パラメータ、招待・復旧メールのトークン、非秘密のメタデータ）。保管庫の中身・秘密鍵・復旧キーは影響を受けていない。',
+      en: 'Account records for a subset of users: names and email addresses, account identifiers, creation and last sign-in times, public keys, SRP parameters, invitation and recovery email tokens, and non-secret metadata. Vault contents, secret keys and recovery keys were not affected.',
+    },
+    confirmed: {
+      ja: '従業員の企業向け GitHub アカウントへのアクセスを攻撃者が得て、ソースコードの取得とバックエンドサービスへの悪意あるコードの push を行い、顧客の管理データをダウンロードしたこと。CI/CD へのアクセスも得たこと。',
+      en: 'An attacker gained access to an employee’s corporate GitHub account, read source code, pushed malicious code to backend services, and downloaded administrative customer data. The attacker also gained access to CI/CD.',
+    },
+    unknown: {
+      ja: '根本原因分析（RCA）は調査完了後に公表予定。攻撃者の特定、侵入の初期経路の詳細は公表されていない。',
+      en: 'A root cause analysis is promised after the investigation. Attacker attribution and the initial access path are not published.',
+    },
+    cause: {
+      ja: '従業員の GitHub アカウント侵害を起点に、バックエンドへのコード配布経路と CI/CD が悪用された。認証情報のローテーションを実施。',
+      en: 'Started with a compromised employee GitHub account; the backend code delivery path and CI/CD were abused. Credentials were rotated.',
+    },
+    response: {
+      ja: '該当アカウントの無効化、トークン失効、内部認証情報のローテーション、招待・復旧コードを 6 桁から 10 桁に拡張、GitHub・CI/CD・端末の統制強化、第三者による検証。',
+      en: 'Disabled the account, revoked the token, rotated internal credentials, lengthened invite and recovery codes from six to ten characters, tightened GitHub, CI/CD and endpoint controls, and brought in independent validation.',
+    },
+    takeaway: {
+      ja: '開発者のアカウント侵害は「コードを書く」だけで終わらない。配布経路と CI/CD の権限が、顧客データへの到達経路になる。公開鍵やトークンは漏えいしても単独で悪用できない設計になっているか確認する。',
+      en: 'A developer account compromise does not stop at writing code. Delivery paths and CI/CD privileges become a route to customer data. Check that leaked keys and tokens cannot be used on their own.',
+    },
+    primaryLesson: 'dependency-risk',
+    relatedLessons: ['session-idor', 'jwt'],
+    timeline: [
+      { date: '2026-11-19', ja: '従業員の GitHub アカウントへのアクセスを調査開始', en: 'Investigation started into access to an employee GitHub account' },
+      { date: '2026-11-25', ja: '公表。影響範囲と対応を説明', en: 'Published the scope and response' },
+      { date: '2026-12-01', ja: '影響を受けた全顧客への通知を完了', en: 'Completed notification of all affected customers' },
+    ],
+    sources: [
+      {
+        publisher: '1Password',
+        title: 'Update on a security incident involving 1Password’s backend systems',
+        date: '2026-11-25',
+        url: 'https://1password.com/blog/update-on-nov-2026-security-incident',
+        kind: 'primary',
+      },
+    ],
+  },
+];
+
+/** 一般化された学習シナリオ（実在の個別事故ではない）。 */
 export interface CaseText {
   title: string;
   whatHappened: string;
@@ -152,4 +557,33 @@ export const CASE_STUDIES: CaseStudy[] = [
 
 export function caseById(id: string): CaseStudy | undefined {
   return CASE_STUDIES.find((entry) => entry.id === id);
+}
+
+export function incidentById(id: string): RealIncident | undefined {
+  return REAL_INCIDENTS.find((entry) => entry.id === id);
+}
+
+/** 検索語・種別で実在事例を絞り込む。検索対象は組織名・種別・教材名・概要。 */
+export function filterIncidents(
+  incidents: RealIncident[],
+  query: string,
+  kind: IncidentKind | 'all',
+): RealIncident[] {
+  const needle = query.trim().toLowerCase();
+  return incidents.filter((incident) => {
+    if (kind !== 'all' && incident.kind !== kind) return false;
+    if (!needle) return true;
+    const haystack = [
+      incident.organization,
+      incident.organizationEn,
+      INCIDENT_KIND_LABELS[incident.kind].ja,
+      INCIDENT_KIND_LABELS[incident.kind].en,
+      incident.affected.ja,
+      incident.affected.en,
+      ...incident.relatedLessons,
+    ]
+      .join(' ')
+      .toLowerCase();
+    return haystack.includes(needle);
+  });
 }

@@ -3259,3 +3259,56 @@ kbd {
   .quiz-history__actions { margin-left: 0; }
 }
 
+
+/* 事故ケース（実在事例 / 一般化シナリオ） */
+.case-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1.2fr);
+  gap: 1rem;
+  margin: 1.2rem 0 1.6rem;
+}
+.case-controls .field { margin: 0; }
+.case-card {
+  margin: 1.6rem 0;
+  padding: 1.2rem 1.3rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.case-card__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.6rem; }
+.case-card__title { margin: 0 0 0.4rem; font-size: 1.08rem; line-height: 1.45; }
+.case-card__index { color: var(--ink-3); font-family: var(--mono); font-size: 0.8rem; margin-right: 0.3rem; }
+.case-card__badges { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.8rem; }
+.case-badge {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.case-badge--real { border-color: var(--accent); color: var(--accent); }
+.case-card__sub { margin: 1rem 0 0.4rem; font-size: 0.8rem; font-weight: 600; color: var(--ink-2); letter-spacing: 0.04em; }
+.case-timeline { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--line-strong); }
+.case-timeline li { position: relative; padding: 0.25rem 0 0.55rem 1rem; font-size: 0.88rem; color: var(--ink-2); }
+.case-timeline li::before {
+  content: '';
+  position: absolute;
+  left: -0.32rem;
+  top: 0.62rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.case-timeline time { display: inline-block; min-width: 6.4rem; font-family: var(--mono); font-size: 0.78rem; color: var(--ink-3); }
+.case-sources { list-style: none; margin: 0.6rem 0 0; padding: 0; font-size: 0.86rem; }
+.case-sources li { margin: 0.35rem 0; display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: baseline; }
+.case-sources time { font-family: var(--mono); font-size: 0.76rem; color: var(--ink-3); }
+.case-card__checked { margin: 0.8rem 0 0; font-size: 0.78rem; color: var(--ink-3); }
+
+@media (max-width: 700px) {
+  .case-controls { grid-template-columns: 1fr; gap: 0.7rem; }
+  .case-timeline time { min-width: 5.4rem; }
+}
