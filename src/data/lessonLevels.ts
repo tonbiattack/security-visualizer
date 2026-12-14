@@ -42,6 +42,7 @@ export const LESSON_LEVELS: Record<string, Difficulty> = {
   'software-supply-chain': 'standard',
   'zero-trust': 'standard',
   'mfa-passkeys': 'standard',
+  'dns-security': 'standard',
 };
 
 export const DIFFICULTY_ORDER: Difficulty[] = ['intro', 'standard', 'advanced'];

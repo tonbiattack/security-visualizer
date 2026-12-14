@@ -332,4 +332,9 @@ export const OWNERSHIP_EN: Record<string, OwnershipEn[]> = {
     { measure: 'Where passkeys are unavailable, keep TOTP as a fallback and make recovery equally strong', confirm: 'Application owner', verify: 'Recovery cannot be bypassed with a password alone' },
     { measure: 'Leave no sessions or credentials on shared devices', confirm: 'Application owner', verify: 'Shared devices require authentication again after sign-out' },
   ],
+  'dns-security': [
+    { measure: 'Use a validating resolver and record DNSSEC validation results', confirm: 'Infrastructure owner', verify: 'Tampered answers are never used for resolution' },
+    { measure: 'Protect name resolution from devices and servers with DoH/DoT', confirm: 'Infrastructure owner', verify: 'Plain DNS does not leave the host' },
+    { measure: 'Require MFA and approval for domain management and DNS changes', confirm: 'Security owner', verify: 'Delegation and record changes leave an approval trail' },
+  ],
 };

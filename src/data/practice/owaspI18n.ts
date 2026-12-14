@@ -99,4 +99,7 @@ export const OWASP_NOTE_EN: Record<string, string> = {
   'rag-security:A01':
     'Also relevant to access control: tenant and document authorization. OWASP LLM08 (vector and embedding weaknesses) is the direct classification.',
   'rag-security:A02': 'Treated as index and ACL configuration weaknesses.',
-  'agent-sandbox:A01': 'Related to permission design. The direct classifications are OWASP LLM06 (excessive agency) and LLM08 (excessive permissions).',};
+  'agent-sandbox:A01': 'Related to permission design. The direct classifications are OWASP LLM06 (excessive agency) and LLM08 (excessive permissions).',
+  'dns-security:A02': 'Treated as a name-resolution configuration gap.',
+  'dns-security:A07': 'Authentication of the domain management account.',
+};

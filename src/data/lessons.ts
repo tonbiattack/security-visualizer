@@ -54,6 +54,7 @@ const ORDER = [
   'software-supply-chain',
   'zero-trust',
   'mfa-passkeys',
+  'dns-security',
 ]
 
 export const LESSONS: Lesson[] = ORDER.map((slug) => {

@@ -348,6 +348,17 @@ export const TAXONOMY: LessonTaxonomy[] = [
       { category: 'A04', level: 'partial', note: '回復フローの設計不備として扱う。' },
     ],
   },
+  {
+    slug: 'dns-security',
+    aliases: ['DNS', 'DNSSEC', 'DoH', 'DoT', 'キャッシュポイズニング', 'ドメイン乗っ取り'],
+    cwes: ['CWE-345', 'CWE-319'],
+    techniques: ['DNSSEC', 'DoH', 'DoT', 'キャッシュの TTL', 'ドメイン管理の MFA'],
+    verify: '再帰リゾルバの DNSSEC 検証、端末の暗号化転送、レジストラの MFA と委任設定を確認する。',
+    owasp: [
+      { category: 'A02', level: 'partial', note: '名前解決の設定不備として扱う。' },
+      { category: 'A07', level: 'partial', note: 'ドメイン管理アカウントの認証。' },
+    ],
+  },
 ];
 
 export const TAXONOMY_MAP = new Map(TAXONOMY.map((item) => [item.slug, item]));

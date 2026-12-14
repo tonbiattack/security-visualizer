@@ -526,6 +526,14 @@ export const OWNERSHIP: LessonOwnership[] = [
       { measure: '共用端末ではセッションと資格情報を残さない', roles: ['app'], confirm: 'アプリケーション担当', verify: '共用端末でログアウト後に再認証が要求されること' },
     ],
   },
+  {
+    slug: 'dns-security',
+    items: [
+      { measure: '検証するリゾルバを使い、DNSSEC の検証結果を記録する', roles: ['infra'], confirm: '基盤・運用の担当', verify: '改ざんされた応答が解決に使われないこと' },
+      { measure: '端末・サーバーの名前解決を DoH/DoT で保護する', roles: ['infra'], confirm: '基盤・運用の担当', verify: '平文 DNS が経路上に出ていないこと' },
+      { measure: 'ドメイン管理と DNS 変更に多要素認証と承認を要求する', roles: ['security'], confirm: 'セキュリティ担当', verify: '委任やレコード変更に承認記録が残ること' },
+    ],
+  },
 ];
 
 export const OWNERSHIP_MAP = new Map(OWNERSHIP.map((entry) => [entry.slug, entry]));

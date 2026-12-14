@@ -57,6 +57,7 @@ export const ROADMAP_ROUTES: RoadmapRoute[] = [
       'software-supply-chain',
       'zero-trust',
       'mfa-passkeys',
+      'dns-security',
     ],
   },
   {
