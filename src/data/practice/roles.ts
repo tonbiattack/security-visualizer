@@ -428,6 +428,33 @@ export const OWNERSHIP: LessonOwnership[] = [
         verify: '文書の削除・権限変更が検索結果に反映されるまでの時間を把握しているか確認する。',
       },
     ],
-  }];
+  },
+  {
+    slug: 'cloud-iam',
+    items: [
+      {
+        measure: '許可を操作とリソースに限定し、ワイルドカードを必要な範囲だけにする',
+        roles: ['infra'],
+        joint: ['security'],
+        confirm: '基盤・運用の担当',
+        verify: 'ロールの実効権限が一覧でき、ワイルドカードの許可に説明が付いていること',
+      },
+      {
+        measure: '削除・権限変更を明示的に拒否し、条件（MFA）と承認を付ける',
+        roles: ['infra'],
+        joint: ['app', 'security'],
+        confirm: '基盤・運用の担当',
+        verify: '取り返しのつかない操作に明示的な拒否または承認があり、条件が設定されていること',
+      },
+      {
+        measure: '長期キーをやめ、ロールと短期資格情報に寄せる',
+        roles: ['app'],
+        joint: ['infra'],
+        confirm: 'アプリケーション担当',
+        verify: '長期のアクセスキーが残っておらず、資格情報の期限が記録されていること',
+      },
+    ],
+  },
+];
 
 export const OWNERSHIP_MAP = new Map(OWNERSHIP.map((entry) => [entry.slug, entry]));

@@ -49,6 +49,7 @@ const ORDER = [
   'mcp-tool-security',
   'agent-sandbox',
   'rag-security',
+  'cloud-iam',
 ]
 
 export const LESSONS: Lesson[] = ORDER.map((slug) => {

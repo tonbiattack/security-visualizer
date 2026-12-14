@@ -278,4 +278,21 @@ export const OWNERSHIP_EN: Record<string, OwnershipEn[]> = {
       verify: 'The team knows the delay before deletions and permission changes reach search results',
     },
   ],
+  'cloud-iam': [
+    {
+      measure: 'Scope allows to the needed actions and resources; keep wildcards to a reviewed minimum',
+      confirm: 'Platform and operations',
+      verify: 'Effective permissions per role can be listed, and each wildcard allow has a rationale',
+    },
+    {
+      measure: 'Explicitly deny deletions and permission changes, and add MFA and approval',
+      confirm: 'Platform and operations',
+      verify: 'Irreversible actions have an explicit deny or approval, with conditions configured',
+    },
+    {
+      measure: 'Move from long-lived keys to roles and short-lived credentials',
+      confirm: 'Application owner',
+      verify: 'No long-lived access keys remain, and credential expiry is recorded',
+    },
+  ],
 };

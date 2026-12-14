@@ -293,6 +293,17 @@ export const TAXONOMY: LessonTaxonomy[] = [
       { category: 'A02', level: 'partial', note: '索引と ACL の設定不備として扱う。' },
     ],
   },
+  {
+    slug: 'cloud-iam',
+    aliases: ['IAM', '最小権限', 'ロール', 'ポリシー', '条件', 'サービスアカウント', '過大な権限'],
+    cwes: [],
+    techniques: ['ワイルドカードの排除', '明示的な拒否', '条件（MFA）', '短期資格情報', 'ロール分離'],
+    verify: '許可が操作とリソースに限定されているか、明示的な拒否があるか、長期キーを使っていないかを確認する。',
+    owasp: [
+      { category: 'A01', level: 'direct' },
+      { category: 'A02', level: 'partial', note: 'クラウド設定の不備として扱う。' },
+    ],
+  },
 ];
 
 export const TAXONOMY_MAP = new Map(TAXONOMY.map((item) => [item.slug, item]));
