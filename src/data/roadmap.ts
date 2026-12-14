@@ -55,6 +55,7 @@ export const ROADMAP_ROUTES: RoadmapRoute[] = [
       'cloud-iam',
       'container-kubernetes-security',
       'software-supply-chain',
+      'zero-trust',
     ],
   },
   {

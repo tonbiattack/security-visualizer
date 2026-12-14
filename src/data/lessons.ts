@@ -52,6 +52,7 @@ const ORDER = [
   'cloud-iam',
   'container-kubernetes-security',
   'software-supply-chain',
+  'zero-trust',
 ]
 
 export const LESSONS: Lesson[] = ORDER.map((slug) => {

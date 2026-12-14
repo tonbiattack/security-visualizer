@@ -326,6 +326,17 @@ export const TAXONOMY: LessonTaxonomy[] = [
       { category: 'A02', level: 'partial', note: 'レジストリと公開設定の不備として扱う。' },
     ],
   },
+  {
+    slug: 'zero-trust',
+    aliases: ['ゼロトラスト', 'Zero Trust', 'VPN', '境界', 'NIST SP 800-207'],
+    cwes: [],
+    techniques: ['端末の検証', '多要素認証', 'リソース単位の認可', '継続的評価', '分離'],
+    verify: 'ネットワーク位置ではなく、主体・端末・リソースごとに検証と認可が行われているかを確認する。',
+    owasp: [
+      { category: 'A01', level: 'direct', note: '資源へのアクセス制御そのもの。' },
+      { category: 'A07', level: 'partial', note: '認証と継続的な検証として扱う。' },
+    ],
+  },
 ];
 
 export const TAXONOMY_MAP = new Map(TAXONOMY.map((item) => [item.slug, item]));

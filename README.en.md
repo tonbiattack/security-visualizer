@@ -11,7 +11,7 @@ Everything runs in the browser. There is no scanning, exploitation or probing of
 
 ## Features
 
-- **32 lessons** across the network, browser, crypto, authentication and application layers. Each one has a diagram, a step-by-step mechanism, conditions for the weakness to hold, a before/after simulation, mitigations and references.
+- **33 lessons** across the network, browser, crypto, authentication and application layers. Each one has a diagram, a step-by-step mechanism, conditions for the weakness to hold, a before/after simulation, mitigations and references.
 - **Finding finder**: look up a lesson from a finding name, alias or CWE number in a report (25 entries). CVE numbers are not treated as a classification.
 - **Risk assessment**: answer questions about a real configuration and get the conditions, reasons, remaining risk and sources for 12 themes, with a level (low / medium / high / urgent).
 - **Practice tools**: architecture simulator, defenses comparison, findings triage, impact chains, owner roles, OWASP Top 10 mapping, cross search, design-review checklist, before/after comparison and a diagram builder.
@@ -59,7 +59,7 @@ Short GIFs show the diagram in motion, with burned-in captions in each language.
 To regenerate: start the site with `npm run preview`, then run `node scripts/make-demo-gif.mjs http://127.0.0.1:4188 csrf` (arguments: base URL and lesson slug). The GIFs are written to `docs/media/`.
 ## Review notes
 
-The technical claims and the Japanese/English structure of all 32 lessons were checked in December 2026. The record is in [docs/LESSON_REVIEW.md](docs/LESSON_REVIEW.md) (Japanese); spelling consistency is enforced by `src/lessons/consistency.test.ts`.
+The technical claims and the Japanese/English structure of all 33 lessons were checked in December 2026. The record is in [docs/LESSON_REVIEW.md](docs/LESSON_REVIEW.md) (Japanese); spelling consistency is enforced by `src/lessons/consistency.test.ts`.
 Difficulty levels (Intro/Standard/Advanced) and the beginner guide shown at the top of lessons are described in [docs/BEGINNER_GUIDE.md](docs/BEGINNER_GUIDE.md) (Japanese). The catalog can be filtered by difficulty.
 
 ## Language

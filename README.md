@@ -8,7 +8,7 @@ Web セキュリティの仕組みを、図解とブラウザ内の模擬操作�
 ![教材一覧](docs/home.png)
 
 - 公開サイト: <https://tonbiattack.github.io/security-visualizer/>
-- 教材数: 32 本 / 6 カテゴリ
+- 教材数: 33 本 / 6 カテゴリ
 - 診断の指摘から引ける逆引き: 25 件（CWE 付き）
 - 構成から優先度を整理するリスク判定: 12 テーマ
 - 公開情報に基づく実在事故のケース: 6 件（一次資料・確認日つき）
@@ -60,6 +60,7 @@ Web セキュリティの仕組みを、図解とブラウザ内の模擬操作�
 | 30 | クラウド IAM と最小権限 | アプリケーション | ワイルドカード、明示的拒否、条件、短期資格情報 |
 | 31 | Docker・Kubernetes のセキュリティ | アプリケーション | 特権、non-root、capabilities、RBAC、NetworkPolicy、Secret |
 | 32 | サプライチェーン攻撃・SBOM・来歴検証 | アプリケーション | ロックファイル、署名、SLSA 来歴、SBOM、ビルド隔離 |
+| 33 | ゼロトラストとネットワーク境界 | ネットワーク | 端末検証、MFA、リソース単位の認可、継続評価 |
 
 ## 教材以外の入口
 
@@ -142,7 +143,7 @@ URL は / が日本語、/en/ が英語です。URL の言語が最優先で、�
 
 英語表示の範囲:
 
-- 教材本文（セクションの文章・図・シミュレーション・コード例）は全 32 本を英語化しています。英語ページでは本文・図のラベル・シミュレーション・コード例の注記まで英語で表示します（2026-12-13 完了）
+- 教材本文（セクションの文章・図・シミュレーション・コード例）は全 33 本を英語化しています。英語ページでは本文・図のラベル・シミュレーション・コード例の注記まで英語で表示します（2026-12-13 完了）
 - 例: [XSS](https://tonbiattack.github.io/security-visualizer/en/lessons/xss/)、[SQL インジェクション](https://tonbiattack.github.io/security-visualizer/en/lessons/sql-injection/)、[JWT](https://tonbiattack.github.io/security-visualizer/en/lessons/jwt/)。クイズと事故ケースも英語化済みです
 - 横断検索の用語（日本語の解説）は英語表示の対象外で、英語モードでは結果から除外します。教材・逆引き・CWE・OWASP は英語の見出しと説明でも一致します
 
@@ -277,7 +278,7 @@ scripts/                     静的ページ・サイトマップ・OGP 画像�
 
 教材とリスク判定は、MDN・OWASP Cheat Sheet・RFC を一次資料として定期的に点検しています。
 2026-12-05 のレビュー結果、修正した箇所、未確認の事項は [docs/REVIEW.md](docs/REVIEW.md) にまとめています。
-全32教材の技術的な主張・日英の構造と表記は 2026-12-14 に点検し、[docs/LESSON_REVIEW.md](docs/LESSON_REVIEW.md) に記録しています（表記の揺れはテストで固定）。
+全33教材の技術的な主張・日英の構造と表記は 2026-12-14 に点検し、[docs/LESSON_REVIEW.md](docs/LESSON_REVIEW.md) に記録しています（表記の揺れはテストで固定）。
 初学者向けの難易度（入門/標準/上級）と教材冒頭の用語案内は [docs/BEGINNER_GUIDE.md](docs/BEGINNER_GUIDE.md) にまとめています。一覧の「難易度」で絞り込めます。
 内容の誤りや古くなった記述を見つけた場合は、Issue で知らせてください。
 

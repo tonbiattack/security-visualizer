@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { LESSONS } from './lessons';
 
 describe('教材レジストリ', () => {
-  it('32 本の教材が登録されている', () => {
-    expect(LESSONS).toHaveLength(32);
+  it('33 本の教材が登録されている', () => {
+    expect(LESSONS).toHaveLength(33);
   });
 
   it('slug が重複しない', () => {

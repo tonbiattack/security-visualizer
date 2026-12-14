@@ -322,4 +322,9 @@ export const OWNERSHIP_EN: Record<string, OwnershipEn[]> = {
     { measure: 'Verify dependency signatures and provenance in CI', confirm: 'Platform and operations', verify: 'No dependency without provenance enters, and verification failures stop the build' },
     { measure: 'Generate and keep SBOMs, matching them against vulnerability data', confirm: 'Platform and operations', verify: 'An SBOM is stored per release and matching runs regularly' },
   ],
+  'zero-trust': [
+    { measure: 'Verify device posture and MFA on every access', confirm: 'Platform and operations', verify: 'Unmanaged devices or missing MFA cannot reach important resources' },
+    { measure: 'Authorize per resource with a default deny', confirm: 'Application owner', verify: 'Authenticated callers are still denied resources they are not allowed' },
+    { measure: 'Continuously evaluate and revoke sessions on signs of compromise', confirm: 'Security', verify: 'Access is dropped when compromise signals appear' },
+  ],
 };

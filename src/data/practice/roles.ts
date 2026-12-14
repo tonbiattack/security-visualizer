@@ -510,6 +510,14 @@ export const OWNERSHIP: LessonOwnership[] = [
       },
     ],
   },
+  {
+    slug: 'zero-trust',
+    items: [
+      { measure: '端末の管理状態と MFA を、アクセスのたびに確認する', roles: ['infra'], confirm: '基盤・運用の担当', verify: '未管理端末・MFA 未設定で重要リソースに到達できないこと' },
+      { measure: 'リソース単位で認可し、既定は拒否にする', roles: ['app'], confirm: 'アプリケーション担当', verify: '認証済みでも、許可されていないリソースは拒否されること' },
+      { measure: '継続的に評価し、侵害の兆候でセッションを無効化する', roles: ['security'], confirm: 'セキュリティ担当', verify: '侵害の兆候で権限が落ちる運用があること' },
+    ],
+  },
 ];
 
 export const OWNERSHIP_MAP = new Map(OWNERSHIP.map((entry) => [entry.slug, entry]));
