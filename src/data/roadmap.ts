@@ -58,6 +58,7 @@ export const ROADMAP_ROUTES: RoadmapRoute[] = [
       'zero-trust',
       'mfa-passkeys',
       'dns-security',
+      'email-security',
     ],
   },
   {

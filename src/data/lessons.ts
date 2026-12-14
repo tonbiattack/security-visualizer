@@ -55,6 +55,7 @@ const ORDER = [
   'zero-trust',
   'mfa-passkeys',
   'dns-security',
+  'email-security',
 ]
 
 export const LESSONS: Lesson[] = ORDER.map((slug) => {

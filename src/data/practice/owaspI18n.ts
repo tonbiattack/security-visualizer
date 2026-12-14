@@ -102,4 +102,6 @@ export const OWASP_NOTE_EN: Record<string, string> = {
   'agent-sandbox:A01': 'Related to permission design. The direct classifications are OWASP LLM06 (excessive agency) and LLM08 (excessive permissions).',
   'dns-security:A02': 'Treated as a name-resolution configuration gap.',
   'dns-security:A07': 'Authentication of the domain management account.',
+  'email-security:A02': 'Treated as email authentication configuration.',
+  'email-security:A07': 'Related to spoofing and authentication failures.',
 };

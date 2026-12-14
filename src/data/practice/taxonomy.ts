@@ -359,6 +359,17 @@ export const TAXONOMY: LessonTaxonomy[] = [
       { category: 'A07', level: 'partial', note: 'ドメイン管理アカウントの認証。' },
     ],
   },
+  {
+    slug: 'email-security',
+    aliases: ['メール', 'SPF', 'DKIM', 'DMARC', 'なりすまし', 'フィッシングメール'],
+    cwes: [],
+    techniques: ['SPF', 'DKIM', 'DMARC', '表示名の偽装', '転送'],
+    verify: 'SPF・DKIM・DMARC の設定と、似たドメイン・表示名・転送への運用を確認する。',
+    owasp: [
+      { category: 'A02', level: 'partial', note: 'メール認証の設定不備として扱う。' },
+      { category: 'A07', level: 'partial', note: 'なりすましと認証の失敗に関係する。' },
+    ],
+  },
 ];
 
 export const TAXONOMY_MAP = new Map(TAXONOMY.map((item) => [item.slug, item]));

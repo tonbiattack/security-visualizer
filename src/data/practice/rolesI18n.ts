@@ -337,4 +337,9 @@ export const OWNERSHIP_EN: Record<string, OwnershipEn[]> = {
     { measure: 'Protect name resolution from devices and servers with DoH/DoT', confirm: 'Infrastructure owner', verify: 'Plain DNS does not leave the host' },
     { measure: 'Require MFA and approval for domain management and DNS changes', confirm: 'Security owner', verify: 'Delegation and record changes leave an approval trail' },
   ],
+  'email-security': [
+    { measure: 'Run SPF, DKIM and DMARC with reject and review reports', confirm: 'Infrastructure owner', verify: 'Failing senders are rejected and reports arrive' },
+    { measure: 'Register and monitor lookalike domains so display names are not trusted alone', confirm: 'Security owner', verify: 'Monitoring and reporting for lookalike domains exist' },
+    { measure: 'Confirm payment and permission changes through another channel', confirm: 'Application owner', verify: 'No workflow completes from email alone' },
+  ],
 };

@@ -534,6 +534,14 @@ export const OWNERSHIP: LessonOwnership[] = [
       { measure: 'ドメイン管理と DNS 変更に多要素認証と承認を要求する', roles: ['security'], confirm: 'セキュリティ担当', verify: '委任やレコード変更に承認記録が残ること' },
     ],
   },
+  {
+    slug: 'email-security',
+    items: [
+      { measure: 'SPF・DKIM・DMARC を reject で運用し、報告を確認する', roles: ['infra'], confirm: '基盤・運用の担当', verify: '失敗した送信が拒否され、報告が届くこと' },
+      { measure: '類似ドメインを取得・監視し、表示名だけに頼らせない', roles: ['security'], confirm: 'セキュリティ担当', verify: '類似ドメインの監視と通報の手順があること' },
+      { measure: '送金・権限変更の依頼は別経路で確認する', roles: ['app'], confirm: 'アプリケーション担当', verify: 'メールだけで手続きが完了しないこと' },
+    ],
+  },
 ];
 
 export const OWNERSHIP_MAP = new Map(OWNERSHIP.map((entry) => [entry.slug, entry]));
