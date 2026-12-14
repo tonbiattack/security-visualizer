@@ -14,7 +14,7 @@ test.describe('モバイル表示', () => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(1);
-    await expect(page.getByRole('link', { name: /教材を開く/ })).toHaveCount(31);
+    await expect(page.getByRole('link', { name: /教材を開く/ })).toHaveCount(32);
   });
 
   test('カードから教材を開き、本文が読める', async ({ page }) => {

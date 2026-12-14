@@ -315,6 +315,17 @@ export const TAXONOMY: LessonTaxonomy[] = [
       { category: 'A01', level: 'partial', note: 'RBAC の過大な権限として A01 にも通じる。' },
     ],
   },
+  {
+    slug: 'software-supply-chain',
+    aliases: ['サプライチェーン', 'SBOM', 'SLSA', 'CycloneDX', 'SPDX', '依存', '来歴'],
+    cwes: [],
+    techniques: ['ロックファイル', '来歴の検証', 'SBOM の生成', '署名の検証', 'ビルドの隔離'],
+    verify: '依存の版が固定され、署名・来歴・SBOM が CI で確認され、ビルドが隔離されているかを確認する。',
+    owasp: [
+      { category: 'A06', level: 'partial', note: '古い・未検証の部品として扱う。' },
+      { category: 'A02', level: 'partial', note: 'レジストリと公開設定の不備として扱う。' },
+    ],
+  },
 ];
 
 export const TAXONOMY_MAP = new Map(TAXONOMY.map((item) => [item.slug, item]));

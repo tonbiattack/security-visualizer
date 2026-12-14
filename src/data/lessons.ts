@@ -51,6 +51,7 @@ const ORDER = [
   'rag-security',
   'cloud-iam',
   'container-kubernetes-security',
+  'software-supply-chain',
 ]
 
 export const LESSONS: Lesson[] = ORDER.map((slug) => {

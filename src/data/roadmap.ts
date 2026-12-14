@@ -54,6 +54,7 @@ export const ROADMAP_ROUTES: RoadmapRoute[] = [
       'rag-security',
       'cloud-iam',
       'container-kubernetes-security',
+      'software-supply-chain',
     ],
   },
   {

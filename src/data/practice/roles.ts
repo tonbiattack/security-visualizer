@@ -486,6 +486,30 @@ export const OWNERSHIP: LessonOwnership[] = [
       },
     ],
   },
+  {
+    slug: 'software-supply-chain',
+    items: [
+      {
+        measure: 'ロックファイルをコミットし、依存の版を固定する',
+        roles: ['app'],
+        confirm: 'アプリケーション担当',
+        verify: 'lockfile がリポジトリにあり、CI が同じ版で再現できること',
+      },
+      {
+        measure: '依存の署名と来歴を CI で検証する',
+        roles: ['infra'],
+        joint: ['security'],
+        confirm: '基盤・運用の担当',
+        verify: '来歴の無い依存が取り込まれないこと、検証失敗がビルドを止めること',
+      },
+      {
+        measure: 'SBOM を生成して保存し、脆弱性情報と突き合わせる',
+        roles: ['infra'],
+        confirm: '基盤・運用の担当',
+        verify: 'リリースごとに SBOM が保存され、照合の運用が回っていること',
+      },
+    ],
+  },
 ];
 
 export const OWNERSHIP_MAP = new Map(OWNERSHIP.map((entry) => [entry.slug, entry]));

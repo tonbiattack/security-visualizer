@@ -39,6 +39,7 @@ export const LESSON_LEVELS: Record<string, Difficulty> = {
   'rag-security': 'standard',
   'cloud-iam': 'standard',
   'container-kubernetes-security': 'advanced',
+  'software-supply-chain': 'standard',
 };
 
 export const DIFFICULTY_ORDER: Difficulty[] = ['intro', 'standard', 'advanced'];
@@ -52,3 +53,4 @@ export const DIFFICULTY_LABEL: Record<Difficulty, { ja: string; en: string }> = 
 export function lessonDifficulty(lesson: Lesson): Difficulty {
   return lesson.difficulty ?? LESSON_LEVELS[lesson.slug] ?? 'standard';
 }
+

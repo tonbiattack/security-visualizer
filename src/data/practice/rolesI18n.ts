@@ -317,4 +317,9 @@ export const OWNERSHIP_EN: Record<string, OwnershipEn[]> = {
       verify: 'Secrets are not passed as environment variables and never appear in logs',
     },
   ],
+  'software-supply-chain': [
+    { measure: 'Commit the lockfile and pin dependency versions', confirm: 'Application owner', verify: 'The lockfile is in the repository and CI reproduces the same versions' },
+    { measure: 'Verify dependency signatures and provenance in CI', confirm: 'Platform and operations', verify: 'No dependency without provenance enters, and verification failures stop the build' },
+    { measure: 'Generate and keep SBOMs, matching them against vulnerability data', confirm: 'Platform and operations', verify: 'An SBOM is stored per release and matching runs regularly' },
+  ],
 };
