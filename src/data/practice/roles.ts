@@ -518,6 +518,14 @@ export const OWNERSHIP: LessonOwnership[] = [
       { measure: '継続的に評価し、侵害の兆候でセッションを無効化する', roles: ['security'], confirm: 'セキュリティ担当', verify: '侵害の兆候で権限が落ちる運用があること' },
     ],
   },
+  {
+    slug: 'mfa-passkeys',
+    items: [
+      { measure: 'フィッシング耐性のある認証（パスキー）を主要な手段にする', roles: ['app'], confirm: 'アプリケーション担当', verify: 'パスキーでログインでき、偽サイトでは認証できないこと' },
+      { measure: 'パスキー非対応の環境では、TOTP を補助に留め、回復を同じ強さにする', roles: ['app'], joint: ['security'], confirm: 'アプリケーション担当', verify: '回復がパスワードのみで迂回できないこと' },
+      { measure: '共用端末ではセッションと資格情報を残さない', roles: ['app'], confirm: 'アプリケーション担当', verify: '共用端末でログアウト後に再認証が要求されること' },
+    ],
+  },
 ];
 
 export const OWNERSHIP_MAP = new Map(OWNERSHIP.map((entry) => [entry.slug, entry]));

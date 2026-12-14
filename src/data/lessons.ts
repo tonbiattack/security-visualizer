@@ -53,6 +53,7 @@ const ORDER = [
   'container-kubernetes-security',
   'software-supply-chain',
   'zero-trust',
+  'mfa-passkeys',
 ]
 
 export const LESSONS: Lesson[] = ORDER.map((slug) => {

@@ -56,6 +56,7 @@ export const ROADMAP_ROUTES: RoadmapRoute[] = [
       'container-kubernetes-security',
       'software-supply-chain',
       'zero-trust',
+      'mfa-passkeys',
     ],
   },
   {

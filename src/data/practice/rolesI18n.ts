@@ -327,4 +327,9 @@ export const OWNERSHIP_EN: Record<string, OwnershipEn[]> = {
     { measure: 'Authorize per resource with a default deny', confirm: 'Application owner', verify: 'Authenticated callers are still denied resources they are not allowed' },
     { measure: 'Continuously evaluate and revoke sessions on signs of compromise', confirm: 'Security', verify: 'Access is dropped when compromise signals appear' },
   ],
+  'mfa-passkeys': [
+    { measure: 'Make phishing-resistant authentication (passkeys) the primary method', confirm: 'Application owner', verify: 'Passkey login works and a phishing site cannot authenticate' },
+    { measure: 'Where passkeys are unavailable, keep TOTP as a fallback and make recovery equally strong', confirm: 'Application owner', verify: 'Recovery cannot be bypassed with a password alone' },
+    { measure: 'Leave no sessions or credentials on shared devices', confirm: 'Application owner', verify: 'Shared devices require authentication again after sign-out' },
+  ],
 };

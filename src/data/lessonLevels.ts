@@ -41,6 +41,7 @@ export const LESSON_LEVELS: Record<string, Difficulty> = {
   'container-kubernetes-security': 'advanced',
   'software-supply-chain': 'standard',
   'zero-trust': 'standard',
+  'mfa-passkeys': 'standard',
 };
 
 export const DIFFICULTY_ORDER: Difficulty[] = ['intro', 'standard', 'advanced'];

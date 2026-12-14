@@ -30,19 +30,19 @@ describe('HomePage', () => {
     );
     expect(screen.getByRole('heading', { name: 'Explore lessons' })).toBeInTheDocument();
     expect(screen.getByText('HTTP and HTTPS — encrypting the wire')).toBeInTheDocument();
-    expect(screen.getByText('33 lessons')).toBeInTheDocument();
+    expect(screen.getByText('34 lessons')).toBeInTheDocument();
   });
 
-  it('33 本の教材カードを表示する', () => {
+  it('34 本の教材カードを表示する', () => {
     renderHome();
-    expect(lessonLinks()).toHaveLength(33);
-    expect(screen.getByText('33 件')).toBeInTheDocument();
+    expect(lessonLinks()).toHaveLength(34);
+    expect(screen.getByText('34 件')).toBeInTheDocument();
   });
 
   it('カテゴリで絞り込める', () => {
     renderHome('/?category=auth');
-    expect(lessonLinks()).toHaveLength(4);
-    expect(screen.getByText('4 件')).toBeInTheDocument();
+    expect(lessonLinks()).toHaveLength(5);
+    expect(screen.getByText('5 件')).toBeInTheDocument();
   });
 
   it('検索語で絞り込める', () => {

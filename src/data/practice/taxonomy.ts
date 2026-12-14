@@ -337,6 +337,17 @@ export const TAXONOMY: LessonTaxonomy[] = [
       { category: 'A07', level: 'partial', note: '認証と継続的な検証として扱う。' },
     ],
   },
+  {
+    slug: 'mfa-passkeys',
+    aliases: ['MFA', 'パスキー', 'WebAuthn', 'FIDO2', 'TOTP', '二要素認証'],
+    cwes: [],
+    techniques: ['フィッシング耐性', 'RP ID とオリジン', 'チャレンジ', '公開鍵認証', '回復手続き'],
+    verify: 'フィッシング耐性のある方式か、オリジンとチャレンジが正しく検証され、回復手続きも同じ強さかを確認する。',
+    owasp: [
+      { category: 'A07', level: 'direct', note: '認証の強さと回復手続き。' },
+      { category: 'A04', level: 'partial', note: '回復フローの設計不備として扱う。' },
+    ],
+  },
 ];
 
 export const TAXONOMY_MAP = new Map(TAXONOMY.map((item) => [item.slug, item]));
