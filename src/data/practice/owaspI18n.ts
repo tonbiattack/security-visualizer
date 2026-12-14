@@ -105,4 +105,9 @@ export const OWASP_NOTE_EN: Record<string, string> = {
   'email-security:A02': 'Treated as email authentication configuration.',
   'email-security:A07': 'Related to spoofing and authentication failures.',
   'phishing-human:A07': 'Related to credential theft and impersonation.',
+  'devsecops-ci:A02': 'Treated as pipeline configuration weaknesses.',
+  'devsecops-ci:A08': 'Artifact integrity and verification.',
+  'logging-monitoring:A09': 'Direct: missing logging and monitoring.',
+  'logging-monitoring:A02': 'Storage and retention configuration.',
+  'physical-security:A02': 'Site and operational configuration.',
 };

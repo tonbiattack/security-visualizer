@@ -60,6 +60,9 @@ export const ROADMAP_ROUTES: RoadmapRoute[] = [
       'dns-security',
       'email-security',
       'phishing-human',
+      'devsecops-ci',
+      'logging-monitoring',
+      'physical-security',
     ],
   },
   {

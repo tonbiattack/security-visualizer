@@ -3842,3 +3842,7 @@ kbd {
 .lesson-prereq a {
   color: var(--ink-2);
 }
+
+/* Building-block demos: checkbox rows stack full width inside the demo grid */
+.field-grid > .check { grid-column: 1 / -1; display: flex; gap: 0.55rem; align-items: flex-start; }
+.field-grid > .check input { margin-top: 0.35rem; flex: none; }

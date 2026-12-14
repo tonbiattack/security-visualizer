@@ -550,6 +550,27 @@ export const OWNERSHIP: LessonOwnership[] = [
       { measure: '重要操作にパスキーと承認を要求する', roles: ['infra'], confirm: '基盤・運用の担当', verify: '偽サイトでは認証できず、承認が残ること' },
     ],
   },
+  {
+    slug: 'devsecops-ci',
+    items: [
+      { measure: '秘密情報と依存の検査を CI で失敗させる', roles: ['app'], confirm: 'アプリケーション担当', verify: '手順と記録が実在すること' },
+      { measure: '成果物に署名し、デプロイ権限を絞る', roles: ['infra'], confirm: '基盤・運用の担当', verify: '手順と記録が実在すること' },
+    ],
+  },
+  {
+    slug: 'logging-monitoring',
+    items: [
+      { measure: '重要イベントを構造化して記録する', roles: ['app'], confirm: 'アプリケーション担当', verify: '手順と記録が実在すること' },
+      { measure: '保持・改ざん防止・通知の担当を決める', roles: ['infra'], confirm: '基盤・運用の担当', verify: '手順と記録が実在すること' },
+    ],
+  },
+  {
+    slug: 'physical-security',
+    items: [
+      { measure: '個人ごとの入退室と記録を運用する', roles: ['app'], confirm: 'アプリケーション担当', verify: '手順と記録が実在すること' },
+      { measure: '退職・紛失時の失効と廃棄手順を決める', roles: ['infra'], confirm: '基盤・運用の担当', verify: '手順と記録が実在すること' },
+    ],
+  },
 ];
 
 export const OWNERSHIP_MAP = new Map(OWNERSHIP.map((entry) => [entry.slug, entry]));

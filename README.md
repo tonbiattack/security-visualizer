@@ -8,7 +8,7 @@ Web セキュリティの仕組みを、図解とブラウザ内の模擬操作�
 ![教材一覧](docs/home.png)
 
 - 公開サイト: <https://tonbiattack.github.io/security-visualizer/>
-- 教材数: 37 本 / 6 カテゴリ
+- 教材数: 40 本 / 6 カテゴリ
 - 診断の指摘から引ける逆引き: 25 件（CWE 付き）
 - 構成から優先度を整理するリスク判定: 12 テーマ
 - 公開情報に基づく実在事故のケース: 6 件（一次資料・確認日つき）
@@ -144,7 +144,7 @@ URL は / が日本語、/en/ が英語です。URL の言語が最優先で、�
 
 英語表示の範囲:
 
-- 教材本文（セクションの文章・図・シミュレーション・コード例）は全 37 本を英語化しています。英語ページでは本文・図のラベル・シミュレーション・コード例の注記まで英語で表示します（2026-12-13 完了）
+- 教材本文（セクションの文章・図・シミュレーション・コード例）は全 40 本を英語化しています。英語ページでは本文・図のラベル・シミュレーション・コード例の注記まで英語で表示します（2026-12-13 完了）
 - 例: [XSS](https://tonbiattack.github.io/security-visualizer/en/lessons/xss/)、[SQL インジェクション](https://tonbiattack.github.io/security-visualizer/en/lessons/sql-injection/)、[JWT](https://tonbiattack.github.io/security-visualizer/en/lessons/jwt/)。クイズと事故ケースも英語化済みです
 - 横断検索の用語（日本語の解説）は英語表示の対象外で、英語モードでは結果から除外します。教材・逆引き・CWE・OWASP は英語の見出しと説明でも一致します
 

@@ -380,6 +380,38 @@ export const TAXONOMY: LessonTaxonomy[] = [
       { category: 'A07', level: 'partial', note: '認証情報の窃取となりすましに関係する。' },
     ],
   },
+  {
+    slug: 'devsecops-ci',
+    aliases: ['devsecops-ci'],
+    cwes: ['CWE-1104'],
+    techniques: ['秘密情報スキャン', 'SBOM', '成果物の署名', '最小権限のデプロイ', '実行時の検知'],
+    verify: '運用と設定の実態を確認する。',
+    owasp: [
+      { category: 'A02', level: 'partial', note: 'パイプラインの設定不備として扱う。' },
+      { category: 'A08', level: 'partial', note: '成果物の完全性と検証。' },
+    ],
+  },
+  {
+    slug: 'logging-monitoring',
+    aliases: ['logging-monitoring'],
+    cwes: [],
+    techniques: ['構造化ログ', 'リクエスト ID', '保持期間', '改ざん防止', '通知'],
+    verify: '運用と設定の実態を確認する。',
+    owasp: [
+      { category: 'A09', level: 'direct', note: '記録と監視の不足。' },
+      { category: 'A02', level: 'partial', note: '保存と保持の設定不備。' },
+    ],
+  },
+  {
+    slug: 'physical-security',
+    aliases: ['physical-security'],
+    cwes: [],
+    techniques: ['入退室', '共連れ', '来訪者', 'カード失効', '廃棄'],
+    verify: '運用と設定の実態を確認する。',
+    owasp: [
+      { category: 'A02', level: 'partial', note: '拠点と運用の設定不備として扱う。' },
+    ],
+  },
 ];
 
 export const TAXONOMY_MAP = new Map(TAXONOMY.map((item) => [item.slug, item]));

@@ -57,6 +57,9 @@ const ORDER = [
   'dns-security',
   'email-security',
   'phishing-human',
+  'physical-security',
+  'logging-monitoring',
+  'devsecops-ci',
 ]
 
 export const LESSONS: Lesson[] = ORDER.map((slug) => {

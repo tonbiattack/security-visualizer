@@ -31,7 +31,7 @@ test.describe('診断の指摘からの逆引き', () => {
     await page.getByRole('searchbox', { name: /指摘名・別名・CWE/ }).fill('zzzz-not-a-finding');
     await expect(page.getByText('該当する指摘が見つかりません。')).toBeVisible();
     await page.getByRole('link', { name: '教材一覧へ' }).click();
-    await expect(page.getByRole('link', { name: /教材を開く/ })).toHaveCount(37);
+    await expect(page.getByRole('link', { name: /教材を開く/ })).toHaveCount(40);
   });
 });
 

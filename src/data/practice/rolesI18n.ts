@@ -347,4 +347,16 @@ export const OWNERSHIP_EN: Record<string, OwnershipEn[]> = {
     { measure: 'Require out-of-band confirmation for payments and permission changes', confirm: 'Application owner', verify: 'No process completes from email alone' },
     { measure: 'Require passkeys and approvals for critical actions', confirm: 'Infrastructure owner', verify: 'Phishing sites cannot authenticate and approvals are logged' },
   ],
+  'devsecops-ci': [
+    { measure: 'Fail secret and dependency checks in CI', confirm: 'App owner', verify: 'Findings stop the pipeline' },
+    { measure: 'Sign artifacts and scope deploy permissions', confirm: 'Infra owner', verify: 'Only approved, signed artifacts deploy' },
+  ],
+  'logging-monitoring': [
+    { measure: 'Log important events in a structured form', confirm: 'App owner', verify: 'Events are searchable by request ID' },
+    { measure: 'Decide retention, immutability and alert routing', confirm: 'Infra owner', verify: 'Retention and alert routes exist' },
+  ],
+  'physical-security': [
+    { measure: 'Run per-person entry control with records', confirm: 'Site owner', verify: 'Entry records identify people' },
+    { measure: 'Define revocation and disposal procedures', confirm: 'Infra owner', verify: 'Departure and loss are revoked quickly' },
+  ],
 };

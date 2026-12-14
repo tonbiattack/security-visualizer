@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('教材一覧', () => {
-  test('ヒーローと 37 本のカードを表示する', async ({ page }) => {
+  test('ヒーローと 40 本のカードを表示する', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('対策は選べる');
-    await expect(page.getByText('37 件')).toBeVisible();
-    await expect(page.getByRole('link', { name: /教材を開く/ })).toHaveCount(37);
+    await expect(page.getByText('40 件')).toBeVisible();
+    await expect(page.getByRole('link', { name: /教材を開く/ })).toHaveCount(40);
   });
 
   test('キーワードで絞り込める', async ({ page }) => {
@@ -27,7 +27,7 @@ test.describe('教材一覧', () => {
     await page.getByRole('searchbox', { name: /キーワード検索/ }).fill('zzzz');
     await expect(page.getByText('該当する教材がありません。')).toBeVisible();
     await page.getByRole('button', { name: '条件をリセット' }).click();
-    await expect(page.getByRole('link', { name: /教材を開く/ })).toHaveCount(37);
+    await expect(page.getByRole('link', { name: /教材を開く/ })).toHaveCount(40);
   });
 
   test('テーマを切り替えられる', async ({ page }) => {
@@ -50,7 +50,7 @@ test.describe('難易度と入門ガイド（#82）', () => {
     await expect(cards.first()).toBeVisible();
     const count = await cards.count();
     expect(count).toBeGreaterThan(0);
-    await expect(page.getByText(${count} 件)).toBeVisible();
+    await expect(page.getByText(`${count} 件`)).toBeVisible();
   });
 
   test('入門教材の冒頭に、ひとこと・用語・デモ前後の案内を出す', async ({ page }) => {
