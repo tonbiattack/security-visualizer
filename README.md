@@ -245,6 +245,20 @@ scripts/                     静的ページ・サイトマップ・OGP 画像�
 成功したら GitHub Pages へデプロイします（`.github/workflows/ci.yml`）。
 リポジトリ設定の Pages は「GitHub Actions」をソースにしてください。
 
+## デモ動画（GIF）
+
+図解の動きを短い GIF で確認できます。字幕は画面に焼き込み、日英それぞれの UI で録画しています。
+
+![CSRF の図解デモ（日本語字幕: 罠ページから正規サイトへ、利用者の意図しないリクエストが送られる）](docs/media/csrf-flow-ja.gif)
+
+![CSRF 図解デモ（英語字幕）](docs/media/csrf-flow-en.gif)
+
+再生成する手順:
+
+1. `npm run preview`（または `npm run dev`）でサイトを起動する
+2. `node scripts/make-demo-gif.mjs http://127.0.0.1:4188 csrf` を実行する（引数は `ベースURL 教材slug`。GIF は `docs/media/` に出力）
+
+字幕の文言は `scripts/make-demo-gif.mjs` の `captions` にあります。GIF は Playwright の録画（WebM）を ffmpeg で変換しており、読み込み待ちの先頭 4.4 秒を切り落としています。
 ## 技術レビュー
 
 教材とリスク判定は、MDN・OWASP Cheat Sheet・RFC を一次資料として定期的に点検しています。

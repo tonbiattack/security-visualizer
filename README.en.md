@@ -45,6 +45,15 @@ Everything runs in the browser. There is no scanning, exploitation or probing of
 | session-fixation | Session fixation — logging in with a pre-set ID |
 | open-redirect | Open redirect — when the return target points outside |
 
+## Demo GIFs
+
+Short GIFs show the diagram in motion, with burned-in captions in each language.
+
+![CSRF diagram demo, Japanese caption: a trap page makes the browser send a request the user never intended](docs/media/csrf-flow-ja.gif)
+
+![CSRF diagram demo, English caption](docs/media/csrf-flow-en.gif)
+
+To regenerate: start the site with `npm run preview`, then run `node scripts/make-demo-gif.mjs http://127.0.0.1:4188 csrf` (arguments: base URL and lesson slug). The GIFs are written to `docs/media/`.
 ## Review notes
 
 The technical claims and the Japanese/English structure of all 21 lessons were checked in December 2026. The record is in [docs/LESSON_REVIEW.md](docs/LESSON_REVIEW.md) (Japanese); spelling consistency is enforced by `src/lessons/consistency.test.ts`.
