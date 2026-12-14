@@ -35,8 +35,8 @@ test.describe('設計レビューと比較', () => {
 test.describe('事故ケースとクイズ', () => {
   test('事故ケースは確認できたことと不明を分けて表示する', async ({ page }) => {
     await page.goto('/#/cases');
-    await expect(page.getByRole('heading', { level: 1, name: '公開情報で知られる事故ケース' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: /入力値の組み立てミス/ })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /事故ケース/ })).toBeVisible();
+    await expect(page.getByText(/実在事例/).first()).toBeVisible();
     await expect(page.getByText('不明なこと').first()).toBeVisible();
     await expect(page.getByText('確認できたこと').first()).toBeVisible();
   });
