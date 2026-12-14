@@ -3575,3 +3575,270 @@ kbd {
   .beginner__prereq { display: none; }
   .beginner__one-liner { font-size: 1rem; }
 }
+
+/* ---- 学習ロードマップ (#81) ---- */
+.roadmap {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.roadmap-summary {
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--surface);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.roadmap-summary__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.roadmap-summary__title {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.roadmap-summary__count {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.roadmap-summary__count strong {
+  font-size: 24px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.roadmap-summary__learning {
+  color: var(--ink-3);
+}
+
+.progress {
+  height: 6px;
+  background: var(--rule);
+  overflow: hidden;
+}
+
+.progress__fill {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transition: width 0.3s ease;
+}
+
+.roadmap-summary__route {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.roadmap-summary__note {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-3);
+  border-left: 2px solid var(--rule);
+  padding-left: 10px;
+}
+
+.roadmap-summary__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn--danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.roadmap-routes {
+  margin-top: 4px;
+}
+
+.roadmap-route {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.roadmap-route__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: 8px;
+}
+
+.roadmap-route__head h2 {
+  font-size: 20px;
+  margin: 0;
+}
+
+.roadmap-route__meta {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.roadmap-route__summary {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  max-width: 62em;
+}
+
+.roadmap-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.roadmap-item {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 14px;
+  padding: 16px 2px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.roadmap-item[data-status='done'] {
+  background: color-mix(in srgb, var(--accent-soft) 45%, transparent);
+}
+
+.roadmap-item[data-status='learning'] {
+  box-shadow: inset 2px 0 0 var(--ink);
+}
+
+.roadmap-item__no {
+  font-size: 12px;
+  color: var(--ink-4);
+  font-variant-numeric: tabular-nums;
+  padding-top: 3px;
+}
+
+.roadmap-item__body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.roadmap-item__head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.roadmap-item__link {
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--line);
+}
+
+.roadmap-item__link:hover {
+  border-color: var(--ink);
+}
+
+.roadmap-item__summary {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.roadmap-item__prereq {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.roadmap-item__prereq a {
+  color: var(--ink-2);
+}
+
+.status-group {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  overflow: hidden;
+  align-self: flex-start;
+  margin-top: 2px;
+}
+
+.status-chip {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-3);
+  font: inherit;
+  font-size: 11.5px;
+  padding: 4px 10px;
+  cursor: pointer;
+  border-right: 1px solid var(--rule);
+}
+
+.status-chip:last-child {
+  border-right: 0;
+}
+
+.status-chip:hover {
+  color: var(--ink);
+}
+
+.status-chip.is-active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.status-chip:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.roadmap-foot {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-4);
+}
+
+/* 教材ページの進捗と前提 */
+.lesson-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 14px 0 0;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.lesson-progress .status-group {
+  margin: 0;
+}
+
+.lesson-prereq {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.lesson-prereq a {
+  color: var(--ink-2);
+}

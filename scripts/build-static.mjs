@@ -121,6 +121,7 @@ const ROUTES = [
   ['cves', 'CVE・CWE の参照', '代表的な CVE と CWE を、教材への導線つきで整理しています。', 'CVE and CWE reference', 'Representative CVEs and CWEs, linked to lessons.'],
   ['cases/quiz', '事故ケーススタディ', '公開情報で確認できたことだけを根拠に、最初の確認を選ぶ 10 問。', 'Incident case study', 'Ten questions on what to check first, grounded only in public disclosures.'],
   ['quiz', '実務クイズ', '状況に対して、まず何を確認するかを問うクイズです。', 'Practice quiz', 'Quiz yourself on what to check first in a given situation.'],
+  ['roadmap', '学習ロードマップ', '読む順の候補と、教材ごとの進捗をまとめています。順番は強制ではありません。', 'Learning roadmap', 'Suggested reading order with per-lesson progress. The order is not enforced.'],
   ['about', 'この教材について', '方針・使い方・出典・限界をまとめています。', 'About this site', 'Policy, how to use it, sources and limits.'],
 ];
 

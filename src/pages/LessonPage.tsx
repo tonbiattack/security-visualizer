@@ -9,9 +9,11 @@ import { beginnerEntry } from '../data/beginner';
 import { DIFFICULTY_LABEL, lessonDifficulty } from '../data/lessonLevels';
 import { LESSONS, getLesson, getLessonEn } from '../data/lessons';
 import { lessonEn } from '../data/lessonsI18n';
+import { prerequisitesOf } from '../data/roadmap';
 import { useHomeText, useLessonText } from '../lib/i18n';
 import type { Lesson } from '../types';
 import { useShell } from '../lib/lang';
+import { PROGRESS_STATUSES, setStatus, useProgress } from '../lib/progress';
 import { SITE_URL, copyText, lessonImageUrl, lessonUrl } from '../lib/share';
 import {
   LAST_REVIEWED,
@@ -158,6 +160,9 @@ export function LessonPage() {
   if (!shown) return null;
   const Demo = shown.demo.Component;
   const guide = beginnerEntry(shown.slug);
+  const progress = useProgress();
+  const lessonStatus = progress[lesson.slug] ?? 'unstarted';
+  const prerequisites = prerequisitesOf(lesson.slug);
   const level = lessonDifficulty(shown);
   const pagerTitle = (item: Lesson | null) => (item ? (lang === 'en' ? getLessonEn(item.slug)?.title ?? item.title : item.title) : '');
 
@@ -226,6 +231,57 @@ export function LessonPage() {
       </header>
 
       <BeginnerGuide lesson={shown} />
+
+      <div className="lesson-progress">
+        <span>{lang === 'en' ? 'Progress' : '読む進捗'}</span>
+        <div
+          className="status-group"
+          role="group"
+          aria-label={lang === 'en' ? `Progress for ${lesson.title}` : `${lesson.title} の進捗`}
+        >
+          {PROGRESS_STATUSES.map((value) => (
+            <button
+              key={value}
+              type="button"
+              className={`status-chip${lessonStatus === value ? ' is-active' : ''}`}
+              aria-pressed={lessonStatus === value}
+              onClick={() => setStatus(lesson.slug, value)}
+            >
+              {value === 'unstarted'
+                ? lang === 'en'
+                  ? 'Not started'
+                  : '未着手'
+                : value === 'learning'
+                  ? lang === 'en'
+                    ? 'Learning'
+                    : '学習中'
+                  : lang === 'en'
+                    ? 'Done'
+                    : '完了'}
+            </button>
+          ))}
+        </div>
+        <Link to="/roadmap" className="lesson-progress__roadmap">
+          {lang === 'en' ? 'Open the roadmap' : 'ロードマップで見る'}
+        </Link>
+      </div>
+
+      {prerequisites.length > 0 ? (
+        <p className="lesson-prereq">
+          <span>{lang === 'en' ? 'Easier after' : '先に読むと分かりやすい'}:</span>{' '}
+          {prerequisites.map((slug, index) => {
+            const prior = getLesson(slug);
+            if (!prior) return null;
+            const priorTitle = lang === 'en' ? getLessonEn(slug)?.title ?? prior.title : prior.title;
+            return (
+              <span key={slug}>
+                {index > 0 ? ', ' : null}
+                <Link to={`/lessons/${slug}`}>{priorTitle}</Link>
+              </span>
+            );
+          })}
+        </p>
+      ) : null}
 
       <div className="lesson__layout">
         <nav className="toc" aria-label={lt.tocAria}>

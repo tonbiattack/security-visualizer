@@ -16,6 +16,7 @@ Everything runs in the browser. There is no scanning, exploitation or probing of
 - **Risk assessment**: answer questions about a real configuration and get the conditions, reasons, remaining risk and sources for 12 themes, with a level (low / medium / high / urgent).
 - **Practice tools**: architecture simulator, defenses comparison, findings triage, impact chains, owner roles, OWASP Top 10 mapping, cross search, design-review checklist, before/after comparison and a diagram builder.
 - **Quiz and incident cases**: what to check first in a given situation, and six real incidents built from primary sources — with confirmed facts, unknowns, roles, timelines, source links and a last-checked date, kept separate from generalised scenarios.
+- **Learning roadmap**: five routes (basics, attack flow, defenses, crypto and auth, AI) with per-lesson not-started / learning / done progress kept in the browser. The order is suggested, never enforced.
 - **Machine-readable output**: JSON export and a CLI for the finding finder and risk assessment.
 - **Static entry pages** per lesson and per language, with OGP, `hreflang` and a sitemap.
 

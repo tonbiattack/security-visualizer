@@ -130,6 +130,8 @@ export function HomePage() {
           <p className="hero__meta">
             {t.heroMeta(LESSONS.length, CATEGORIES.length)}{' '}
             <Link to="/about">{lang === 'en' ? 'About the lessons' : '教材の方針'}</Link>
+            <span aria-hidden="true"> · </span>
+            <Link to="/roadmap">{lang === 'en' ? 'Learning roadmap' : '学習ロードマップ'}</Link>
           </p>
         </div>
       </section>
