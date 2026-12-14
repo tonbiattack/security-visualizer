@@ -51,6 +51,7 @@ export const ROADMAP_ROUTES: RoadmapRoute[] = [
       'ai-agency',
       'mcp-tool-security',
       'agent-sandbox',
+      'rag-security',
     ],
   },
   {

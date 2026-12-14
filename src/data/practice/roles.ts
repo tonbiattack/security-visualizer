@@ -402,6 +402,32 @@ export const OWNERSHIP: LessonOwnership[] = [
         verify: '確認なしの書き込み・コマンドが無く、トークンの期限とスコープが記録されていること',
       },
     ],
-  },];
+  },
+  {
+    slug: 'rag-security',
+    items: [
+      {
+        measure: '回答の根拠とする文書を、検索の前にテナントと ACL で絞る',
+        roles: ['app', 'infra'],
+        joint: ['security'],
+        confirm: 'アプリケーション担当',
+        verify: '検索クエリ自体にテナントと権限の条件が入っているか、取得後に絞っていないかを確認する。',
+      },
+      {
+        measure: '取り込んだ文書の指示を命令として扱わず、出典と信頼度を付けて扱う',
+        roles: ['app'],
+        joint: ['security'],
+        confirm: 'アプリケーション担当',
+        verify: '外部由来の文書が信頼済みとして生成に渡っていないか、出典が表示されるかを確認する。',
+      },
+      {
+        measure: '削除・権限変更を索引へ反映し、再索引の遅れを運用で補う',
+        roles: ['infra'],
+        joint: ['app'],
+        confirm: '基盤・運用の担当',
+        verify: '文書の削除・権限変更が検索結果に反映されるまでの時間を把握しているか確認する。',
+      },
+    ],
+  }];
 
 export const OWNERSHIP_MAP = new Map(OWNERSHIP.map((entry) => [entry.slug, entry]));

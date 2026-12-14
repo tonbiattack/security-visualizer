@@ -281,6 +281,18 @@ export const TAXONOMY: LessonTaxonomy[] = [
     owasp: [
       { category: 'A01', level: 'partial', note: '権限の設計として A01 にも通じる。OWASP LLM06（過剰な自律性）と LLM08（過剰な権限）が直接の分類。' },
     ],
-  },];
+  },
+  {
+    slug: 'rag-security',
+    aliases: ['RAG', 'ベクトルDB', '検索拡張生成', '文書ACL', 'テナント分離', 'LLM08'],
+    cwes: [],
+    techniques: ['検索前の認可', '文書ACL', 'テナント分離', '出典表示', '再索引'],
+    verify: '検索クエリにテナントと ACL の条件が入っているか、取り込んだ文書の指示を命令として扱っていないかを確認する。',
+    owasp: [
+      { category: 'A01', level: 'partial', note: 'テナント・文書の認可として A01 にも通じる。OWASP LLM08（ベクトルと埋め込みの弱点）が直接の分類。' },
+      { category: 'A02', level: 'partial', note: '索引と ACL の設定不備として扱う。' },
+    ],
+  },
+];
 
 export const TAXONOMY_MAP = new Map(TAXONOMY.map((item) => [item.slug, item]));

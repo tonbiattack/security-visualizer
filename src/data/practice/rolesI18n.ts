@@ -260,4 +260,22 @@ export const OWNERSHIP_EN: Record<string, OwnershipEn[]> = {
       confirm: 'Application owner',
       verify: 'No unapproved writes or commands, and tokens record their scope and expiry',
     },
-  ],};
+  ],
+  'rag-security': [
+    {
+      measure: 'Filter documents to the tenant and ACL before retrieval, not after',
+      confirm: 'Application owner',
+      verify: 'The retrieval query itself carries tenant and permission conditions',
+    },
+    {
+      measure: 'Never treat instructions inside imported documents as commands; carry sources and trust level',
+      confirm: 'Application owner',
+      verify: 'Externally sourced documents are not passed as trusted, and sources are shown',
+    },
+    {
+      measure: 'Propagate deletions and permission changes to the index, and cover lag in operations',
+      confirm: 'Platform and operations',
+      verify: 'The team knows the delay before deletions and permission changes reach search results',
+    },
+  ],
+};

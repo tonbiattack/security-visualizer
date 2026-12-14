@@ -36,6 +36,7 @@ export const LESSON_LEVELS: Record<string, Difficulty> = {
   'ai-agency': 'advanced',
   'mcp-tool-security': 'advanced',
   'agent-sandbox': 'advanced',
+  'rag-security': 'standard',
 };
 
 export const DIFFICULTY_ORDER: Difficulty[] = ['intro', 'standard', 'advanced'];
