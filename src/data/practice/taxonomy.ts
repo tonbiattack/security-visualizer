@@ -272,6 +272,15 @@ export const TAXONOMY: LessonTaxonomy[] = [
       { category: 'A02', level: 'partial', note: '外部ツールの許可と権限の設計不備として A02 にも通じる。OWASP LLM01（プロンプトインジェクション）と LLM03（サプライチェーン）が直接の分類。' },
     ],
   },
-];
+  {
+    slug: 'agent-sandbox',
+    aliases: ['サンドボックス', '隔離', 'コンテナ', 'VM', 'エージェント実行', '過剰な権限'],
+    cwes: [],
+    techniques: ['読み取り専用から開始', '許可パスの限定', '通信先の許可リスト', '人の承認', '短命トークン', 'コンテナとVMの使い分け'],
+    verify: 'エージェントの書き込み範囲・通信先・実行ユーザー・秘密の渡し方が、要求された操作に必要な分だけかを確認する。',
+    owasp: [
+      { category: 'A01', level: 'partial', note: '権限の設計として A01 にも通じる。OWASP LLM06（過剰な自律性）と LLM08（過剰な権限）が直接の分類。' },
+    ],
+  },];
 
 export const TAXONOMY_MAP = new Map(TAXONOMY.map((item) => [item.slug, item]));

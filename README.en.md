@@ -11,7 +11,7 @@ Everything runs in the browser. There is no scanning, exploitation or probing of
 
 ## Features
 
-- **27 lessons** across the network, browser, crypto, authentication and application layers. Each one has a diagram, a step-by-step mechanism, conditions for the weakness to hold, a before/after simulation, mitigations and references.
+- **28 lessons** across the network, browser, crypto, authentication and application layers. Each one has a diagram, a step-by-step mechanism, conditions for the weakness to hold, a before/after simulation, mitigations and references.
 - **Finding finder**: look up a lesson from a finding name, alias or CWE number in a report (25 entries). CVE numbers are not treated as a classification.
 - **Risk assessment**: answer questions about a real configuration and get the conditions, reasons, remaining risk and sources for 12 themes, with a level (low / medium / high / urgent).
 - **Practice tools**: architecture simulator, defenses comparison, findings triage, impact chains, owner roles, OWASP Top 10 mapping, cross search, design-review checklist, before/after comparison and a diagram builder.
@@ -59,12 +59,12 @@ Short GIFs show the diagram in motion, with burned-in captions in each language.
 To regenerate: start the site with `npm run preview`, then run `node scripts/make-demo-gif.mjs http://127.0.0.1:4188 csrf` (arguments: base URL and lesson slug). The GIFs are written to `docs/media/`.
 ## Review notes
 
-The technical claims and the Japanese/English structure of all 27 lessons were checked in December 2026. The record is in [docs/LESSON_REVIEW.md](docs/LESSON_REVIEW.md) (Japanese); spelling consistency is enforced by `src/lessons/consistency.test.ts`.
+The technical claims and the Japanese/English structure of all 28 lessons were checked in December 2026. The record is in [docs/LESSON_REVIEW.md](docs/LESSON_REVIEW.md) (Japanese); spelling consistency is enforced by `src/lessons/consistency.test.ts`.
 Difficulty levels (Intro/Standard/Advanced) and the beginner guide shown at the top of lessons are described in [docs/BEGINNER_GUIDE.md](docs/BEGINNER_GUIDE.md) (Japanese). The catalog can be filtered by difficulty.
 
 ## Language
 
-The UI shell, home page, lesson titles and summaries, About, every practice tool (architecture simulator, defenses, attack chains, triage, diagram builder, design review, before/after comparison), the risk check, the cross-cutting search, OWASP mapping, fix ownership, quiz and incident cases are available in Japanese and English. The bodies of all 27 lessons are translated, including the diagram labels, simulations and code notes. The cross-cutting search excludes Japanese-only glossary terms in English mode.
+The UI shell, home page, lesson titles and summaries, About, every practice tool (architecture simulator, defenses, attack chains, triage, diagram builder, design review, before/after comparison), the risk check, the cross-cutting search, OWASP mapping, fix ownership, quiz and incident cases are available in Japanese and English. The bodies of all 28 lessons are translated, including the diagram labels, simulations and code notes. The cross-cutting search excludes Japanese-only glossary terms in English mode.
 
 - URL: `/en/` is English, `/` is Japanese. The URL wins over a saved preference, which wins over the browser language.
 - Switching language keeps you on the same lesson or tool.

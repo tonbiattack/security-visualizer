@@ -47,6 +47,7 @@ const ORDER = [
   'ai-data-handling',
   'ai-agency',
   'mcp-tool-security',
+  'agent-sandbox',
 ]
 
 export const LESSONS: Lesson[] = ORDER.map((slug) => {

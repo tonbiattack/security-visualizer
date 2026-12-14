@@ -384,6 +384,24 @@ export const OWNERSHIP: LessonOwnership[] = [
       },
     ],
   },
-];
+  {
+    slug: 'agent-sandbox',
+    items: [
+      {
+        measure: 'エージェントの作業ディレクトリと通信先を、タスクに必要な範囲へ限定する',
+        roles: ['infra'],
+        joint: ['app', 'security'],
+        confirm: '基盤・運用の担当',
+        verify: '実行ログで、許可したパスと宛先の外へのアクセスが無いこと',
+      },
+      {
+        measure: '書き込み・コマンド実行を承認制にし、秘密は短命・最小スコープで渡す',
+        roles: ['app'],
+        joint: ['ops'],
+        confirm: 'アプリケーション担当',
+        verify: '確認なしの書き込み・コマンドが無く、トークンの期限とスコープが記録されていること',
+      },
+    ],
+  },];
 
 export const OWNERSHIP_MAP = new Map(OWNERSHIP.map((entry) => [entry.slug, entry]));

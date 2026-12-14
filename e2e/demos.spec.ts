@@ -59,4 +59,14 @@ test.describe('対策前後の比較デモ', () => {
     await demo.locator('#mcp-call').selectOption('summarize');
     await expect(demo.getByText(/緊急/)).toBeVisible();
   });
+  test('Sandbox: ホスト権限の自動実行を危険と判定し、読み取り専用では実行不可と表示する', async ({ page }) => {
+    await page.goto('/#/lessons/agent-sandbox');
+    const demo = page.locator('#demo');
+    await demo.locator('#sandbox-task').selectOption('test');
+    await expect(demo.getByText(/承認なし/)).toBeVisible();
+    await demo.locator('#sandbox-profile').selectOption('strict');
+    await expect(demo.getByText(/実行できません/)).toBeVisible();
+    await demo.locator('#sandbox-task').selectOption('summarize');
+    await expect(demo.locator('.verdict--ok')).toBeVisible();
+  });
 });

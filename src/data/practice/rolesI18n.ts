@@ -249,4 +249,15 @@ export const OWNERSHIP_EN: Record<string, OwnershipEn[]> = {
       verify: 'Each server runs with separate permissions and audit logs record the caller',
     },
   ],
-};
+  'agent-sandbox': [
+    {
+      measure: 'Limit the agent’s working directory and network destinations to what the task needs',
+      confirm: 'Platform and operations',
+      verify: 'Execution logs show no access outside the allowed paths and destinations',
+    },
+    {
+      measure: 'Require approval for writes and commands, and inject short-lived, least-privilege secrets',
+      confirm: 'Application owner',
+      verify: 'No unapproved writes or commands, and tokens record their scope and expiry',
+    },
+  ],};
