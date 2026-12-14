@@ -211,6 +211,27 @@ export const TAXONOMY: LessonTaxonomy[] = [
       { category: 'A01', level: 'partial', note: '誘導による認可回避として扱う。' },
     ],
   },
+  {
+    slug: 'secrets-management',
+    aliases: ['秘密情報', 'シークレット', 'API キー', 'ハードコード', 'CWE-798'],
+    cwes: [],
+    techniques: ['シークレットストア', '実行時注入', 'ローテーション', '公開ビルドの確認'],
+    verify: 'コード・設定・ビルド成果物に秘密が含まれないこと、公開接頭辞の変数にサーバー秘密がないことを確認する。',
+    owasp: [
+      { category: 'A02', level: 'direct', note: '直書きの認証情報は設定不備として扱う。' },
+      { category: 'A07', level: 'partial', note: '認証情報の保護の一部。認証方式そのものは扱わない。' },
+    ],
+  },
+  {
+    slug: 'api-rate-limiting',
+    aliases: ['レート制限', 'スロットリング', '総当たり', 'ブルートフォース', 'CWE-307'],
+    cwes: [],
+    techniques: ['スライディング窓', 'キー設計', '429 と Retry-After', '共有ストア'],
+    verify: 'ログイン・検索・再発行に上限があり、単位（IP・アカウント・トークン）と窓が決まっていることを確認する。',
+    owasp: [
+      { category: 'A07', level: 'partial', note: 'ログイン試行の制限として扱う。認証全体は扱わない。' },
+    ],
+  },
 ];
 
 export const TAXONOMY_MAP = new Map(TAXONOMY.map((item) => [item.slug, item]));

@@ -182,4 +182,23 @@ export const OWNERSHIP_EN: Record<string, OwnershipEn[]> = {
       verify: 'External URLs and values starting with // are rejected',
     },
   ],
+  'secrets-management': [
+    {
+      measure: 'Keep secrets out of code and inject them at runtime from a secrets store',
+      confirm: 'Owner of build and release configuration',
+      verify: 'No secret appears in the repository, build output or browser JavaScript',
+    },
+    {
+      measure: 'Prepare revocation and reissue for a suspected leak',
+      confirm: 'Credential administrator',
+      verify: 'The blast radius can be identified and rotated in a short time',
+    },
+  ],
+  'api-rate-limiting': [
+    {
+      measure: 'Set limits with explicit keys and windows for login, reset and search',
+      confirm: 'API designer',
+      verify: 'Over-limit requests return 429 with Retry-After and counts live in a shared store',
+    },
+  ],
 };

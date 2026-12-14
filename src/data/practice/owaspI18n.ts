@@ -79,6 +79,9 @@ export const OWASP_NOTE_EN: Record<string, string> = {
   'error-information-leak:A02': 'Treated as misconfigured error responses.',
   'ssrf:A01': 'No separate category in Top 10:2025; linked to A01 as control of the destination.',
   'open-redirect:A01': 'Treated as authorization bypass through redirection.',
+  'secrets-management:A02': 'Hard-coded credentials are treated as misconfiguration.',
+  'secrets-management:A07': 'Part of protecting credentials; authentication methods themselves are out of scope.',
+  'api-rate-limiting:A07': 'Treated as limiting login attempts; authentication as a whole is out of scope.',
 };
 
 

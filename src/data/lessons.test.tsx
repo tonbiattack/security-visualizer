@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { LESSONS } from './lessons';
 
 describe('教材レジストリ', () => {
-  it('21 本の教材が登録されている', () => {
-    expect(LESSONS).toHaveLength(21);
+  it('23 本の教材が登録されている', () => {
+    expect(LESSONS).toHaveLength(23);
   });
 
   it('slug が重複しない', () => {
@@ -28,7 +28,7 @@ describe('教材レジストリ', () => {
       expect(lesson.references.length).toBeGreaterThanOrEqual(1);
       expect(lesson.minutes).toBeGreaterThan(0);
       expect(lesson.issue).toBeGreaterThanOrEqual(1);
-      expect(lesson.issue).toBeLessThanOrEqual(20);
+      expect(lesson.issue).toBeLessThanOrEqual(100);
       expect(typeof lesson.demo.Component).toBe('function');
     },
   );

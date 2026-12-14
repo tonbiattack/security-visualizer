@@ -41,6 +41,8 @@ const ORDER = [
   'error-information-leak',
   'session-fixation',
   'open-redirect',
+  'secrets-management',
+  'api-rate-limiting',
 ]
 
 export const LESSONS: Lesson[] = ORDER.map((slug) => {

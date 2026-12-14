@@ -277,6 +277,37 @@ export const OWNERSHIP: LessonOwnership[] = [
       },
     ],
   },
+  {
+    slug: 'secrets-management',
+    items: [
+      {
+        measure: '秘密をコードから分離し、実行時にシークレットストアから注入する',
+        roles: ['app'],
+        joint: ['infra', 'security'],
+        confirm: '配布物とビルド設定を管理する担当',
+        verify: 'リポジトリ・ビルド成果物・ブラウザの JavaScript に秘密が含まれないこと',
+      },
+      {
+        measure: '漏洩を前提に、キーの失効と再発行の手順を用意する',
+        roles: ['infra'],
+        joint: ['security'],
+        confirm: '認証情報の管理者',
+        verify: '漏洩時に影響範囲を特定でき、短期間でローテーションできること',
+      },
+    ],
+  },
+  {
+    slug: 'api-rate-limiting',
+    items: [
+      {
+        measure: 'ログイン・再発行・検索に、単位と窓を決めた上限を設ける',
+        roles: ['app'],
+        joint: ['infra'],
+        confirm: 'API の設計者',
+        verify: '上限超過が 429 と Retry-After で返り、共有ストアで数えられていること',
+      },
+    ],
+  },
 ];
 
 export const OWNERSHIP_MAP = new Map(OWNERSHIP.map((entry) => [entry.slug, entry]));
