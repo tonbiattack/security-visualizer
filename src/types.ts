@@ -32,7 +32,7 @@ export interface Reference {
   /** 英語表示用のタイトル。未指定なら title を使う。 */
   titleEn?: string;
   url: string;
-  source: 'MDN' | 'OWASP' | 'RFC' | 'WHATWG' | 'W3C' | 'その他';
+  source: 'MDN' | 'OWASP' | 'RFC' | 'WHATWG' | 'W3C' | 'NIST' | 'その他';
 }
 
 export interface Lesson {

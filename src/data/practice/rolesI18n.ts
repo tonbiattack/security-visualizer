@@ -201,4 +201,40 @@ export const OWNERSHIP_EN: Record<string, OwnershipEn[]> = {
       verify: 'Over-limit requests return 429 with Retry-After and counts live in a shared store',
     },
   ],
+'prompt-injection': [
+    {
+      measure: 'Separate system instructions from external data, and never treat text from fetched documents as commands',
+      confirm: 'AI feature designer and implementer',
+      verify: 'A test that plants instructions in a fetched document shows the model does not follow them',
+    },
+    {
+      measure: 'Do not pass model output straight into external actions, HTML or shell commands',
+      confirm: 'Owner of the feature that uses the output',
+      verify: 'Validation, escaping or confirmation is applied for each use of the output',
+    },
+  ],
+  'ai-data-handling': [
+    {
+      measure: 'Minimize and mask personal data and secrets before sending them to an external AI',
+      confirm: 'Owner of the AI feature and its data handling',
+      verify: 'A sample of the payload shows no unnecessary personal data',
+    },
+    {
+      measure: 'Check the vendor storage and training settings and the contract',
+      confirm: 'Procurement, legal and security',
+      verify: 'Settings and contract that exclude training are in force',
+    },
+  ],
+  'ai-agency': [
+    {
+      measure: 'Require human confirmation for irreversible actions (send, delete, permission change)',
+      confirm: 'Operator of the AI agent',
+      verify: 'High-risk actions are not auto-executed and go through approval',
+    },
+    {
+      measure: 'Scope agent permissions per action and record executions',
+      confirm: 'Platform and operations',
+      verify: 'Logs record who did what, with which permission',
+    },
+  ],
 };

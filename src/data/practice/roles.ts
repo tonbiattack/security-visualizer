@@ -308,6 +308,63 @@ export const OWNERSHIP: LessonOwnership[] = [
       },
     ],
   },
+  {
+    slug: 'prompt-injection',
+    items: [
+      {
+        measure: 'システム指示と外部データを明確に区切り、取得した文書の文字列を命令として扱わない',
+        roles: ['app'],
+        joint: ['security'],
+        confirm: 'AI 機能の設計・実装担当',
+        verify: '外部文書に指示文を混ぜたテストで、指示に従わないこと',
+      },
+      {
+        measure: 'モデルの出力をそのまま外部操作・HTML・コマンドに渡さない',
+        roles: ['app'],
+        joint: [],
+        confirm: '出力を利用する機能の担当',
+        verify: '出力の用途ごとに検証・エスケープ・確認が入っていること',
+      },
+    ],
+  },
+  {
+    slug: 'ai-data-handling',
+    items: [
+      {
+        measure: '外部 AI へ渡す前に個人情報・秘密を最小化し、ダミー化する',
+        roles: ['app'],
+        joint: ['security'],
+        confirm: 'AI 機能とデータの取り扱いの担当',
+        verify: '送信内容のサンプルを確認し、不要な個人情報が含まれないこと',
+      },
+      {
+        measure: 'ベンダーの保存・学習利用の設定と契約を確認する',
+        roles: ['security'],
+        joint: ['ops'],
+        confirm: '調達・法務・セキュリティの担当',
+        verify: '学習に利用されない設定・契約が有効であること',
+      },
+    ],
+  },
+  {
+    slug: 'ai-agency',
+    items: [
+      {
+        measure: '取り消せない操作（送信・削除・権限変更）には人の確認を入れる',
+        roles: ['app'],
+        joint: ['ops'],
+        confirm: 'AI エージェントの運用担当',
+        verify: '高リスク操作が自動実行されず、承認を経ること',
+      },
+      {
+        measure: 'エージェントの権限を操作単位に絞り、実行を記録する',
+        roles: ['ops'],
+        joint: ['security', 'infra'],
+        confirm: '基盤・運用の担当',
+        verify: '操作ログに「誰が・何を・どの権限で」が残ること',
+      },
+    ],
+  },
 ];
 
 export const OWNERSHIP_MAP = new Map(OWNERSHIP.map((entry) => [entry.slug, entry]));

@@ -19,6 +19,8 @@ import { ReviewPage } from './pages/ReviewPage';
 import { ComparePage } from './pages/ComparePage';
 import { BuilderPage } from './pages/BuilderPage';
 import { CasesPage } from './pages/CasesPage';
+import { CvesPage } from './pages/CvesPage';
+import { CaseQuizPage } from './pages/CaseQuizPage';
 import { QuizPage } from './pages/QuizPage';
 import { LangContext, useShell } from './lib/lang';
 import { LANG_STORAGE_KEY, langFromPath, pathForLang, readLang, writeLang, SHELL_TEXT, type Lang } from './lib/i18n';
@@ -158,7 +160,7 @@ function Shell() {
           <Route path="/review" element={<ReviewPage />} />
           <Route path="/compare" element={<ComparePage />} />
           <Route path="/build" element={<BuilderPage />} />
-          <Route path="/cases" element={<CasesPage />} />
+          <Route path="/cases" element={<CasesPage />} />`n          <Route path="/cves" element={<CvesPage />} />`n          <Route path="/cases/quiz" element={<CaseQuizPage />} />
           <Route path="/quiz" element={<QuizPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>

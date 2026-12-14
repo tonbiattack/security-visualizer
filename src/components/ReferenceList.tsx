@@ -6,6 +6,7 @@ const SOURCE_LABEL: Record<Reference['source'], string> = {
   OWASP: 'OWASP',
   RFC: 'RFC',
   WHATWG: 'WHATWG',
+  NIST: 'NIST',
   W3C: 'W3C',
   その他: '参考',
 };

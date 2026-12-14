@@ -43,6 +43,9 @@ const ORDER = [
   'open-redirect',
   'secrets-management',
   'api-rate-limiting',
+  'prompt-injection',
+  'ai-data-handling',
+  'ai-agency',
 ]
 
 export const LESSONS: Lesson[] = ORDER.map((slug) => {

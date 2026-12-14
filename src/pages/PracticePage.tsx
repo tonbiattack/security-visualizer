@@ -97,6 +97,19 @@ const TOOLS: Tool[] = [
     },
   },
   {
+    to: '/cves',
+    ja: { title: 'CVE・CWE 参照', body: '代表的な CVE を、悪用の確認状況と教材への導線つきで引く。' },
+    en: {
+      title: 'CVE / CWE reference',
+      body: 'Look up representative CVEs with exploitation status and links to lessons.',
+    },
+  },
+  {
+    to: '/cases/quiz',
+    ja: { title: '事故ケーススタディ', body: '公開情報で確認できたことだけを根拠に、最初の確認を選ぶ。' },
+    en: { title: 'Incident case study', body: 'Decide what to check first, grounded only in public disclosures.' },
+  },
+  {
     to: '/quiz',
     ja: { title: '実務クイズ', body: '状況に対して、まず何を確認し、どこまでを不明として残すかを問う。' },
     en: {

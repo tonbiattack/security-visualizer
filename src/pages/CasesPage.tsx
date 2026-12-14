@@ -1,13 +1,24 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   CASE_STUDIES,
   INCIDENT_KIND_LABELS,
   INCIDENT_ROLE_LABELS,
   REAL_INCIDENTS,
-  filterIncidents,
   type IncidentKind,
 } from '../data/cases';
+import {
+  CASE_SORTS,
+  caseHref,
+  filterCases,
+  filtersToParams,
+  organizationOptions,
+  parseCaseFilters,
+  sortCases,
+  todayIso,
+  type CaseFilters,
+  type CaseSort,
+} from '../lib/caseSearch';
 import { lessonLabel } from '../lib/review';
 import { useShell } from '../lib/lang';
 
@@ -21,20 +32,40 @@ const TEXT = {
     summary:
       '実在の事故は、企業・当局の一次資料に基づいて、確認できたことと不明なことを分けて整理します。一般化された学習シナリオは、実在の個別事故とは区別して掲載します。',
     meta: (real: number, generalized: number) => `実在事例 ${real} 件 / 一般化シナリオ ${generalized} 件`,
+    quizLink: 'ケーススタディクイズ（10 問）を始める',
     noticeTitle: '読み方と限界',
     notice:
       '実在事例は、公表資料に書かれた事実だけを載せています。原因・侵入経路・悪用の有無が公表されていない場合は「不明」と明示し、推測で補いません。組織名は被害・提供元・委託先の役割を区別して表記し、責任や過失を推測しません。リンクは公開時点のものです。',
     realTitle: '実在事例',
     realLead:
-      '企業・ベンダー・当局の公式発表を出典にしています。日付は「発生・検知・公表・最終確認」を区別し、各事例の確認日を記載しています。',
+      '企業・ベンダー・当局の公式発表を出典にしています。日付は「発生・検知・公表・最終確認」を区別し、各事例の確認日を記載しています。発生日が不明な事例は、日付の絞り込みでは除外されます。',
     searchLabel: '組織名・教材・キーワードで検索',
     searchPlaceholder: '例: 委託先 / cloud / 1Password',
+    orgLabel: '企業・組織',
+    allOrgs: 'すべての組織',
+    dateLabel: '発生日の範囲',
+    fromLabel: '開始',
+    toLabel: '終了',
+    recentLabel: '直近',
+    recent30: '30日',
+    recent90: '90日',
+    recentAll: '全期間',
     kindLabel: '種別',
     allKinds: 'すべて',
     sortLabel: '並び順',
-    sortNewest: '公表日の新しい順',
-    sortOldest: '公表日の古い順',
-    empty: '条件に合う実在事例がありません。検索語や種別を変えてください。',
+    sorts: {
+      'disclosed-desc': '公表日の新しい順',
+      'disclosed-asc': '公表日の古い順',
+      'occurred-desc': '発生日の新しい順',
+      'occurred-asc': '発生日の古い順',
+    } as Record<CaseSort, string>,
+    reset: '条件をクリア',
+    result: (shown: number, total: number) => `${shown} 件を表示（実在事例 全 ${total} 件）`,
+    excluded: (count: number) =>
+      `発生日が不明な ${count} 件は、日付の絞り込みでは表示していません。「全期間」にすると確認できます。`,
+    occurred: '発生日',
+    occurredUnknown: '発生日: 不明（公表資料で確認できず）',
+    empty: '条件に合う実在事例がありません。検索語・組織・期間を変えてください。',
     org: '組織',
     role: '役割',
     kind: '種別',
@@ -50,12 +81,17 @@ const TEXT = {
     secondary: '補助資料',
     lesson: '対応する教材:',
     checked: '最終確認',
+    share: 'この事例のリンク',
+    copied: 'リンクをコピーしました',
     generalTitle: '一般化された学習シナリオ',
     generalLead:
       'こちらは特定の企業・時期の事故ではありません。公的資料で一般的に説明されている「型」を、教材と対応づけたものです。実在事例とは混ぜていません。',
     whatHappened: '何が起きたか',
     whyItHappened: 'なぜ起きたか',
     source: '出典:',
+    feedTitle: '更新の購読',
+    feedJa: 'RSS（日本語）',
+    feedEn: 'RSS（English）',
   },
   en: {
     breadcrumb: 'Breadcrumb',
@@ -66,20 +102,40 @@ const TEXT = {
     summary:
       'Real incidents are organised from primary sources published by companies and authorities, separating what is confirmed from what is unknown. Generalised learning scenarios are kept separate from real incidents.',
     meta: (real: number, generalized: number) => `${real} real incidents / ${generalized} learning scenarios`,
+    quizLink: 'Try the case study quiz (10 questions)',
     noticeTitle: 'How to read this, and its limits',
     notice:
       'Real incidents contain only facts stated in published material. When the cause, intrusion path or misuse is not published, the entry says “unknown” instead of guessing. Organizations are labeled by role (affected, provider, customer), without inferring fault. Links were valid when checked.',
     realTitle: 'Real incidents',
     realLead:
-      'Sources are official statements from companies, vendors and authorities. Dates distinguish occurrence, detection, disclosure and last check, and each entry records when it was last verified.',
+      'Sources are official statements from companies, vendors and authorities. Dates distinguish occurrence, detection, disclosure and last check, and each entry records when it was last verified. Incidents without a confirmed occurrence date are excluded when filtering by date.',
     searchLabel: 'Search by organization, lesson or keyword',
     searchPlaceholder: 'e.g. vendor / cloud / 1Password',
+    orgLabel: 'Company or organization',
+    allOrgs: 'All organizations',
+    dateLabel: 'Occurrence date range',
+    fromLabel: 'From',
+    toLabel: 'To',
+    recentLabel: 'Last',
+    recent30: '30 days',
+    recent90: '90 days',
+    recentAll: 'All time',
     kindLabel: 'Category',
     allKinds: 'All',
     sortLabel: 'Sort',
-    sortNewest: 'Newest disclosure first',
-    sortOldest: 'Oldest disclosure first',
-    empty: 'No real incident matches. Try another keyword or category.',
+    sorts: {
+      'disclosed-desc': 'Newest disclosure first',
+      'disclosed-asc': 'Oldest disclosure first',
+      'occurred-desc': 'Newest occurrence first',
+      'occurred-asc': 'Oldest occurrence first',
+    } as Record<CaseSort, string>,
+    reset: 'Clear filters',
+    result: (shown: number, total: number) => `${shown} shown (of ${total} real incidents)`,
+    excluded: (count: number) =>
+      `${count} incident(s) with no confirmed occurrence date are not shown while a date range is active. Choose “All time” to see them.`,
+    occurred: 'Occurred',
+    occurredUnknown: 'Occurred: unknown (not confirmed in published material)',
+    empty: 'No real incident matches. Try another keyword, organization or period.',
     org: 'Organization',
     role: 'Role',
     kind: 'Category',
@@ -95,29 +151,51 @@ const TEXT = {
     secondary: 'Secondary',
     lesson: 'Related lesson:',
     checked: 'Last checked',
+    share: 'Link to this case',
+    copied: 'Link copied',
     generalTitle: 'Generalised learning scenarios',
     generalLead:
       'These are not incidents of a specific company or date. They map patterns described in public material to lessons, and are kept separate from the real incidents.',
     whatHappened: 'What happened',
     whyItHappened: 'Why it happened',
     source: 'Source:',
+    feedTitle: 'Subscribe to updates',
+    feedJa: 'RSS (Japanese)',
+    feedEn: 'RSS (English)',
   },
 };
 
 export function CasesPage() {
   const { lang } = useShell();
   const t = TEXT[lang];
-  const [query, setQuery] = useState('');
-  const [kind, setKind] = useState<IncidentKind | 'all'>('all');
-  const [newestFirst, setNewestFirst] = useState(true);
+  const [params, setParams] = useSearchParams();
+  const filters = useMemo(() => parseCaseFilters(params), [params]);
+  const [copiedId, setCopiedId] = useState('');
 
-  const incidents = useMemo(() => {
-    const filtered = filterIncidents(REAL_INCIDENTS, query, kind);
-    return [...filtered].sort((a, b) => {
-      const order = a.disclosedOn.localeCompare(b.disclosedOn);
-      return newestFirst ? -order : order;
-    });
-  }, [query, kind, newestFirst]);
+  const today = todayIso();
+  const organizations = useMemo(() => organizationOptions(REAL_INCIDENTS), []);
+  const result = useMemo(() => {
+    const filtered = filterCases(REAL_INCIDENTS, filters, today);
+    return { ...filtered, items: sortCases(filtered.items, filters.sort) };
+  }, [filters, today]);
+
+  const update = (patch: Partial<CaseFilters>) => {
+    const next = filtersToParams({ ...filters, ...patch });
+    setParams(next, { replace: true });
+  };
+
+  const reset = () => setParams(new URLSearchParams(), { replace: true });
+
+  async function copyLink(id: string) {
+    const url = `${window.location.origin}${window.location.pathname}#${caseHref(id)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedId(id);
+      window.setTimeout(() => setCopiedId(''), 2000);
+    } catch {
+      setCopiedId('');
+    }
+  }
 
   return (
     <article className="about">
@@ -131,6 +209,11 @@ export function CasesPage() {
         <h1 className="lesson__title">{t.heading}</h1>
         <p className="lesson__summary">{t.summary}</p>
         <p className="lesson__meta">{t.meta(REAL_INCIDENTS.length, CASE_STUDIES.length)}</p>
+        <p className="case-quiz__link">
+          <Link className="btn" to="/cases/quiz">
+            {t.quizLink}
+          </Link>
+        </p>
       </header>
 
       <section className="block" aria-labelledby="cases-notice">
@@ -159,10 +242,28 @@ export function CasesPage() {
               id="case-search"
               className="field__input"
               type="search"
-              value={query}
+              value={filters.query}
               placeholder={t.searchPlaceholder}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => update({ query: event.target.value })}
             />
+          </div>
+          <div className="field">
+            <label className="field__label" htmlFor="case-org">
+              {t.orgLabel}
+            </label>
+            <select
+              id="case-org"
+              className="field__input"
+              value={filters.org}
+              onChange={(event) => update({ org: event.target.value })}
+            >
+              <option value="">{t.allOrgs}</option>
+              {organizations.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label[lang]}
+                </option>
+              ))}
+            </select>
           </div>
           <div className="field">
             <label className="field__label" htmlFor="case-kind">
@@ -171,8 +272,8 @@ export function CasesPage() {
             <select
               id="case-kind"
               className="field__input"
-              value={kind}
-              onChange={(event) => setKind(event.target.value as IncidentKind | 'all')}
+              value={filters.kind}
+              onChange={(event) => update({ kind: event.target.value as IncidentKind | 'all' })}
             >
               <option value="all">{t.allKinds}</option>
               {(Object.keys(INCIDENT_KIND_LABELS) as IncidentKind[]).map((key) => (
@@ -189,23 +290,95 @@ export function CasesPage() {
             <select
               id="case-sort"
               className="field__input"
-              value={newestFirst ? 'new' : 'old'}
-              onChange={(event) => setNewestFirst(event.target.value === 'new')}
+              value={filters.sort}
+              onChange={(event) => update({ sort: event.target.value as CaseSort })}
             >
-              <option value="new">{t.sortNewest}</option>
-              <option value="old">{t.sortOldest}</option>
+              {CASE_SORTS.map((sort) => (
+                <option key={sort} value={sort}>
+                  {t.sorts[sort]}
+                </option>
+              ))}
             </select>
           </div>
+          <div className="field">
+            <span className="field__label">{t.dateLabel}</span>
+            <div className="case-dates">
+              <label className="visually-hidden" htmlFor="case-from">
+                {t.fromLabel}
+              </label>
+              <input
+                id="case-from"
+                className="field__input"
+                type="date"
+                value={filters.from}
+                max={filters.to || undefined}
+                onChange={(event) => update({ from: event.target.value, recentDays: 0 })}
+              />
+              <span aria-hidden="true">—</span>
+              <label className="visually-hidden" htmlFor="case-to">
+                {t.toLabel}
+              </label>
+              <input
+                id="case-to"
+                className="field__input"
+                type="date"
+                value={filters.to}
+                min={filters.from || undefined}
+                onChange={(event) => update({ to: event.target.value, recentDays: 0 })}
+              />
+            </div>
+          </div>
+          <div className="field">
+            <span className="field__label">{t.recentLabel}</span>
+            <div className="case-recent" role="group" aria-label={t.recentLabel}>
+              {[
+                { days: 30, label: t.recent30 },
+                { days: 90, label: t.recent90 },
+              ].map((option) => (
+                <button
+                  key={option.days}
+                  type="button"
+                  className="btn"
+                  aria-pressed={filters.recentDays === option.days}
+                  onClick={() => update({ recentDays: option.days, from: '', to: '' })}
+                >
+                  {option.label}
+                </button>
+              ))}
+              <button
+                type="button"
+                className="btn"
+                aria-pressed={filters.recentDays === 0 && !filters.from && !filters.to}
+                onClick={() => update({ recentDays: 0, from: '', to: '' })}
+              >
+                {t.recentAll}
+              </button>
+            </div>
+          </div>
+
         </div>
 
-        {incidents.length === 0 ? (
-          <p className="panel" role="status">
-            {t.empty}
+        <div className="case-summary">
+          <p className="case-result" role="status">
+            {t.result(result.items.length, REAL_INCIDENTS.length)}
           </p>
+          <button type="button" className="btn case-reset" onClick={reset}>
+            {t.reset}
+          </button>
+        </div>
+        {result.excludedUnknownDate > 0 ? (
+          <p className="case-hint">{t.excluded(result.excludedUnknownDate)}</p>
         ) : null}
 
-        {incidents.map((incident) => (
-          <section key={incident.id} id={`incident-${incident.id}`} className="case-card" aria-labelledby={`case-${incident.id}`}>
+        {result.items.length === 0 ? <p className="panel">{t.empty}</p> : null}
+
+        {result.items.map((incident) => (
+          <section
+            key={incident.id}
+            id={`incident-${incident.id}`}
+            className={`case-card${filters.caseId === incident.id ? ' case-card--focus' : ''}`}
+            aria-labelledby={`case-${incident.id}`}
+          >
             <div className="case-card__head">
               <h3 id={`case-${incident.id}`} className="case-card__title">
                 {lang === 'en' ? incident.organizationEn : incident.organization}
@@ -216,6 +389,20 @@ export function CasesPage() {
                 <span className="case-badge">{INCIDENT_ROLE_LABELS[incident.role][lang]}</span>
               </p>
             </div>
+            <p className="case-card__dates">
+              {incident.occurredOn ? (
+                <>
+                  <span>
+                    {t.occurred}: <time dateTime={incident.occurredOn}>{incident.occurredOn}</time>
+                  </span>
+                  <span>
+                    {t.checked}: <time dateTime={incident.lastChecked}>{incident.lastChecked}</time>
+                  </span>
+                </>
+              ) : (
+                <span>{t.occurredUnknown}</span>
+              )}
+            </p>
             <dl className="checklist__meta">
               <div>
                 <dt>{t.affected}</dt>
@@ -255,6 +442,12 @@ export function CasesPage() {
 
             <p className="checklist__links">
               {t.lesson} <Link to={`/lessons/${incident.primaryLesson}`}>{lessonLabel(incident.primaryLesson)}</Link>
+              <button type="button" className="case-link" onClick={() => copyLink(incident.id)}>
+                {copiedId === incident.id ? t.copied : t.share}
+              </button>
+              <Link className="case-link" to={caseHref(incident.id)}>
+                #{incident.id}
+              </Link>
             </p>
             <ul className="case-sources">
               {incident.sources.map((source) => (
@@ -324,6 +517,12 @@ export function CasesPage() {
           );
         })}
       </section>
+
+      <p className="case-feed">
+        {t.feedTitle}: <a href="/feed.xml">{t.feedJa}</a>
+        <span aria-hidden="true"> / </span>
+        <a href="/feed-en.xml">{t.feedEn}</a>
+      </p>
     </article>
   );
 }

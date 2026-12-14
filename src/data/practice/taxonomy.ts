@@ -232,6 +232,36 @@ export const TAXONOMY: LessonTaxonomy[] = [
       { category: 'A07', level: 'partial', note: 'ログイン試行の制限として扱う。認証全体は扱わない。' },
     ],
   },
+  {
+    slug: 'prompt-injection',
+    aliases: ['プロンプトインジェクション', '間接注入', 'LLM01', 'AI エージェント', '指示の混入'],
+    cwes: [],
+    techniques: ['システム指示とデータの区切り', '出力の確認', 'ツール権限の分離'],
+    verify: '参照した文書の文字列を命令として扱っていないか、出力を確認なしで外部操作に使っていないかを確認する。',
+    owasp: [
+      { category: 'A02', level: 'partial', note: 'AI への入力・権限の設計不備として現れる。OWASP LLM01（プロンプトインジェクション）が直接の分類。' },
+    ],
+  },
+  {
+    slug: 'ai-data-handling',
+    aliases: ['AI 機密情報', '個人情報', 'LLM02', '学習利用', '入力の最小化'],
+    cwes: [],
+    techniques: ['入力の最小化', 'ダミー化', '保存・学習の設定確認'],
+    verify: '外部 AI に渡す前に個人情報・秘密を除いているか、契約と保存設定を確認しているかを確認する。',
+    owasp: [
+      { category: 'A02', level: 'partial', note: 'データの取り扱いの不備として A02 にも通じる。OWASP LLM02（機密情報の開示）が直接の分類。' },
+    ],
+  },
+  {
+    slug: 'ai-agency',
+    aliases: ['AI 権限', '過剰な自律性', 'LLM06', '最小権限', 'ツール実行'],
+    cwes: [],
+    techniques: ['操作ごとの権限', '人の確認', '監査ログ', '取り消し手段'],
+    verify: '取り消せない操作（送信・削除・権限変更）に確認が入っているか、権限が操作単位に絞られているかを確認する。',
+    owasp: [
+      { category: 'A01', level: 'partial', note: '権限の設計として A01 にも通じる。OWASP LLM06（過剰な自律性）が直接の分類。' },
+    ],
+  },
 ];
 
 export const TAXONOMY_MAP = new Map(TAXONOMY.map((item) => [item.slug, item]));

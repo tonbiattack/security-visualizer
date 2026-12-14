@@ -82,7 +82,7 @@ export const OWASP_NOTE_EN: Record<string, string> = {
   'secrets-management:A02': 'Hard-coded credentials are treated as misconfiguration.',
   'secrets-management:A07': 'Part of protecting credentials; authentication methods themselves are out of scope.',
   'api-rate-limiting:A07': 'Treated as limiting login attempts; authentication as a whole is out of scope.',
+  'prompt-injection:A02': 'Shows up as a design and permission defect in AI input handling. The direct classification is OWASP LLM01 (prompt injection).',
+  'ai-data-handling:A02': 'Related to mishandling of data. The direct classification is OWASP LLM02 (sensitive information disclosure).',
+  'ai-agency:A01': 'Related to permission design. The direct classification is OWASP LLM06 (excessive agency).',
 };
-
-
-

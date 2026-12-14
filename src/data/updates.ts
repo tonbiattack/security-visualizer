@@ -1,0 +1,97 @@
+/**
+ * 公開した変更の履歴。RSS / Atom フィードの元データになる。
+ *
+ * ルール:
+ * - 公開済みで、内容を確認したものだけを載せる。未確認の候補・下書きは載せない。
+ * - URL はサイト内のパス（`/#/...`）。フィード側で絶対 URL に変換する。
+ * - 同じ id を再利用しない（GUID の安定性のため）。訂正したときは updated を進める。
+ * - 出来事の日付（published）と、最後に直した日（updated）を分けて持つ。
+ */
+export interface UpdateEntry {
+  id: string;
+  published: string;
+  updated?: string;
+  kind: 'lesson' | 'case' | 'tool' | 'fix';
+  url: string;
+  ja: { title: string; summary: string };
+  en: { title: string; summary: string };
+}
+
+export const UPDATES: UpdateEntry[] = [
+  {
+    id: '2026-12-14-secrets-rate-limit',
+    published: '2026-12-14',
+    kind: 'lesson',
+    url: '/#/lessons/secrets-management',
+    ja: {
+      title: '教材を追加: 秘密情報の管理 / API レート制限',
+      summary:
+        'API キーの直書きと公開ビルドへの混入、試行回数の設計を扱う 2 教材を追加しました。ブラウザ内の模擬で確認できます。',
+    },
+    en: {
+      title: 'New lessons: managing secrets / API rate limiting',
+      summary:
+        'Two new lessons cover hard-coded API keys leaking through a public build, and designing request limits. Both include in-browser simulations.',
+    },
+  },
+  {
+    id: '2026-12-14-case-filters',
+    published: '2026-12-14',
+    kind: 'tool',
+    url: '/#/cases',
+    ja: {
+      title: '事故ケース: 発生日の範囲・企業名で絞り込み、URL で共有',
+      summary:
+        '実在事例を発生日の範囲や企業名で絞り込み、並び順を選べるようにしました。条件は URL に残るので共有できます。',
+    },
+    en: {
+      title: 'Incident cases: filter by occurrence date and company, share by URL',
+      summary:
+        'Filter real incidents by occurrence date or company and choose the sort order. The filters stay in the URL, so you can share them.',
+    },
+  },
+  {
+    id: '2026-12-14-cases',
+    published: '2026-12-14',
+    kind: 'case',
+    url: '/#/cases',
+    ja: {
+      title: '実在事故 6 件と学習シナリオ 6 件を公開',
+      summary:
+        '企業・当局の一次資料に基づく実在事例と、一般化した学習シナリオを分けて掲載しました。確認できたことと不明なことを区別しています。',
+    },
+    en: {
+      title: 'Six real incidents and six learning scenarios published',
+      summary:
+        'Real incidents based on primary sources from companies and authorities, kept separate from generalised learning scenarios, with confirmed facts and unknowns separated.',
+    },
+  },
+  {
+    id: '2026-12-13-quiz-stats',
+    published: '2026-12-13',
+    kind: 'tool',
+    url: '/#/quiz',
+    ja: {
+      title: '実務クイズ: 分野別の正答率と復習',
+      summary: 'クイズの結果を分野別に集計し、苦手な分野を復習できるようにしました。履歴はブラウザ内にのみ保存します。',
+    },
+    en: {
+      title: 'Practice quiz: accuracy by area and review',
+      summary: 'Quiz results are summarised by area so you can review weak spots. History is stored only in your browser.',
+    },
+  },
+  {
+    id: '2026-12-11-lesson-bodies-en',
+    published: '2026-12-11',
+    kind: 'lesson',
+    url: '/#/lessons',
+    ja: {
+      title: '教材本文の英語表示を追加',
+      summary: '各教材の本文・図解・模擬操作を英語でも読めるようにしました。画面右上の表示切り替えで選べます。',
+    },
+    en: {
+      title: 'English lesson bodies added',
+      summary: 'Lesson bodies, diagrams and simulations can now be read in English. Switch the language from the top-right control.',
+    },
+  },
+];

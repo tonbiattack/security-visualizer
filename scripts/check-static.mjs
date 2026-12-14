@@ -59,6 +59,8 @@ const ROUTES = [
   'compare',
   'build',
   'cases',
+  'cves',
+  'cases/quiz',
   'quiz',
   'about',
 ];
@@ -76,6 +78,37 @@ if (sitemap) {
   for (const url of urls) {
     if (!url.startsWith(SITE)) errors.push(`sitemap URL outside the site: ${url}`);
   }
+}
+
+// Atom フィード（日英）の検査: 必須要素、GUID の一意性、日付、リンク先。
+for (const [file, lang] of [
+  ['feed.xml', 'ja'],
+  ['feed-en.xml', 'en'],
+]) {
+  const xml = read(file);
+  if (!xml) continue;
+  if (!xml.includes(`<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="${lang}">`))
+    errors.push(`feed lang != ${lang}: ${file}`);
+  if (!xml.includes(`<id>${SITE}/${file}</id>`)) errors.push(`feed self id missing: ${file}`);
+  const ids = [...xml.matchAll(/<entry>[\s\S]*?<id>([^<]+)<\/id>/g)].map((match) => match[1]);
+  if (ids.length === 0) errors.push(`feed has no entries: ${file}`);
+  if (new Set(ids).size !== ids.length) errors.push(`feed has duplicate ids: ${file}`);
+  for (const id of ids) {
+    if (!id.startsWith('tag:security-visualizer,')) errors.push(`feed id has no stable tag prefix: ${file} ${id}`);
+  }
+  const dates = [...xml.matchAll(/<(published|updated)>([^<]+)<\/\1>/g)].map((match) => match[2]);
+  for (const date of dates) {
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(date)) errors.push(`feed date is not RFC 3339: ${file} ${date}`);
+  }
+  const links = [...xml.matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
+  for (const link of links) {
+    if (!link.startsWith(SITE)) errors.push(`feed link outside the site: ${file} ${link}`);
+  }
+}
+
+for (const page of ['index.html', 'en/index.html']) {
+  const html = read(page);
+  if (html && !html.includes('type="application/atom+xml"')) errors.push(`feed discovery link missing: ${page}`);
 }
 
 if (errors.length > 0) {

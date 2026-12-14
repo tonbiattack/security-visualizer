@@ -88,6 +88,28 @@ test.describe('実務で使う', () => {
     await expect(page.getByRole('heading', { name: '一般化された学習シナリオ' })).toBeVisible();
   });
 
+  test('事故ケースの絞り込みは URL に残り、再読み込みで復元される', async ({ page }) => {
+    await page.goto('/#/cases');
+    await page.getByLabel('企業・組織').selectOption('1Password');
+    await expect(page).toHaveURL(/org=/);
+    await expect(page.getByRole('heading', { name: '1Password' })).toBeVisible();
+
+    await page.getByLabel('並び順').selectOption('occurred-asc');
+    await expect(page).toHaveURL(/sort=occurred-asc/);
+
+    await page.reload();
+    await expect(page.getByLabel('企業・組織')).toHaveValue('1Password');
+    await expect(page.getByLabel('並び順')).toHaveValue('occurred-asc');
+    await expect(page.getByRole('heading', { name: '1Password' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'プレイド（KARTE）' })).toHaveCount(0);
+
+    await page.getByRole('button', { name: '全期間' }).click();
+    await page.getByLabel('開始', { exact: true }).fill('2026-09-01');
+    await page.getByLabel('終了', { exact: true }).fill('2026-09-30');
+    await expect(page).toHaveURL(/from=2026-09-01/);
+    await expect(page.getByText(/件を表示/)).toBeVisible();
+  });
+
   test('実務ツールの主要画面に重大なアクセシビリティ違反が無い', async ({ page }) => {
     for (const path of [
       '/#/practice',
@@ -105,4 +127,26 @@ test.describe('実務で使う', () => {
       expect(await seriousViolations(page), path).toEqual([]);
     }
   });
+});
+
+test('CVE 参照は CWE で絞り込め、教材へ移動できる', async ({ page }) => {
+  await page.goto('/#/cves');
+  await expect(page.getByRole('heading', { level: 1, name: /CVE・CWE — 脆弱性と教材の相互参照/ })).toBeVisible();
+  await page.getByLabel('CVE ID・製品・CWE・教材で検索').fill('CWE-89');
+  await expect(page.getByRole('heading', { level: 3, name: /CVE-2023-34362/ })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 3, name: /CVE-2024-3094/ })).toHaveCount(0);
+  expect(await page.locator('.lesson').count()).toBe(0);
+  expect(await seriousViolations(page)).toEqual([]);
+});
+
+test('事故ケーススタディは開始直後に問題へ進め、回答に根拠が出る', async ({ page }) => {
+  await page.goto('/#/cases/quiz');
+  await page.getByRole('button', { name: '1 問目から始める' }).click();
+  await expect(page.getByRole('heading', { level: 2 })).toContainText('最初に確認するのは');
+  await page.getByRole('button', { name: /誰がそのファイルを読める設定/ }).click();
+  await expect(page.getByText('正しい', { exact: true })).toBeVisible();
+  await expect(page.getByText(/根拠:/)).toBeVisible();
+  await page.getByRole('button', { name: '次の問題' }).click();
+  await expect(page.getByText('2 / 10 問')).toBeVisible();
+  expect(await seriousViolations(page)).toEqual([]);
 });
