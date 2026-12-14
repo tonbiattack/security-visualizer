@@ -1,4 +1,4 @@
-import type { QuizFilters, QuizSession } from './quizGen';
+import type { QuizCategory, QuizFilters, QuizSession } from './quizGen';
 
 const STORAGE_KEY = 'sv-quiz-history';
 const MAX_ENTRIES = 20;
@@ -9,6 +9,8 @@ export interface QuizHistoryEntry {
   seed: string;
   version: string;
   filters: QuizFilters;
+  /** 苦手分野の優先出題で使ったカテゴリ。 */
+  focus?: QuizCategory[];
   /** 問題 ID → 選んだ選択肢 ID。 */
   answers: Record<string, string>;
   total: number;
@@ -24,6 +26,7 @@ export function createEntry(session: QuizSession, startedAt = Date.now()): QuizH
     seed: session.seed,
     version: session.version,
     filters: session.filters,
+    focus: session.focus,
     answers: {},
     total: session.questions.length,
     correct: null,

@@ -77,6 +77,8 @@ export interface QuizSession {
   seed: string;
   version: string;
   filters: QuizFilters;
+  /** 苦手分野の優先出題に使うカテゴリ。共有 URL と履歴にも残す。 */
+  focus: QuizCategory[];
   questions: GeneratedQuestion[];
 }
 
@@ -621,18 +623,22 @@ export function generateSession(
   seedInput: string | number,
   filters: QuizFilters = DEFAULT_FILTERS,
   count = 10,
+  focus: QuizCategory[] = [],
 ): QuizSession {
   const seed = typeof seedInput === 'number' ? seedInput >>> 0 : parseSeed(String(seedInput));
   const rng = createRng(seed);
   const allowed = QUIZ_CATEGORIES.filter((category) => categoryAllowed(category, filters));
   const pool = allowed.length > 0 ? allowed : [...QUIZ_CATEGORIES];
+  const focusPool = focus.filter((category) => pool.includes(category));
   const questions: GeneratedQuestion[] = [];
   const seen = new Set<string>();
 
   let guard = 0;
   while (questions.length < count && guard < count * 60) {
     guard += 1;
-    const category = pick(rng, pool);
+    // 苦手分野を指定したときは 3/4 をその分野から出し、残りで周辺も確認する。
+    const category =
+      focusPool.length > 0 && rng() < 0.75 ? pick(rng, focusPool) : pick(rng, pool);
     const question = GENERATORS[category](rng);
     if (seen.has(question.id)) continue;
     seen.add(question.id);
@@ -643,6 +649,7 @@ export function generateSession(
     seed: formatSeed(seed),
     version: QUIZ_GEN_VERSION,
     filters: { ...filters, categories: [...filters.categories] },
+    focus: [...focusPool],
     questions,
   };
 }
@@ -698,21 +705,27 @@ export function shareQuery(session: QuizSession): string {
   params.set('v', session.version);
   params.set('cat', session.filters.categories.join(','));
   params.set('diff', session.filters.difficulty);
+  if (session.focus.length > 0) params.set('focus', session.focus.join(','));
   return params.toString();
 }
 
-export function filtersFromQuery(search: URLSearchParams): { filters: QuizFilters; seed?: string } {
+export function filtersFromQuery(search: URLSearchParams): { filters: QuizFilters; seed?: string; focus: QuizCategory[] } {
   const cat = search.get('cat');
   const categories = cat
     ? (cat.split(',').filter((item): item is QuizCategory => QUIZ_CATEGORIES.includes(item as QuizCategory)))
     : [];
   const diff = search.get('diff');
   const difficulty = diff === 'basic' || diff === 'standard' || diff === 'advanced' ? diff : 'all';
+  const focusParam = search.get('focus');
+  const focus = focusParam
+    ? focusParam.split(',').filter((item): item is QuizCategory => QUIZ_CATEGORIES.includes(item as QuizCategory))
+    : [];
   return {
     filters: {
       categories: categories.length > 0 ? categories : [...QUIZ_CATEGORIES],
       difficulty,
     },
+    focus,
     seed: search.get('seed') ?? undefined,
   };
 }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { QUIZ_QUESTIONS, scoreQuiz } from '../data/quiz';
 import type { QuizQuestion } from '../data/quiz';
@@ -29,6 +29,7 @@ import {
   upsertEntry,
 } from '../lib/quizHistory';
 import type { QuizHistoryEntry } from '../lib/quizHistory';
+import { analyzeHistory, reviewFocus } from '../lib/quizStats';
 
 const TEXT = {
   ja: {
@@ -80,6 +81,17 @@ const TEXT = {
     choosePrompt: '1つ選んでください',
     filterHint: '条件を変えると、出題される問題が変わります。',
     generated: '自動生成された問題です。固定のダミーデータのみを使います。',
+    statsTitle: 'これまでの記録',
+    statsLine: '正解',
+    statsEmpty: 'まだ記録がありません。1回解くと、苦手分野の傾向が出ます。',
+    reviewWeak: '苦手分野を復習する',
+    reviewWrong: '間違えた分野を復習する',
+    focusBadge: '苦手優先',
+    wrongTitle: '次に読むとよい教材',
+    wrongEmpty: '全問正解です。別の seed で試してみてください。',
+    improvement: '前回までの平均より',
+    baselineMissing: '前回までの比較はまだありません。',
+    cleared: '克服した分野',
   },
   en: {
     title: 'Check quiz',
@@ -130,6 +142,17 @@ const TEXT = {
     choosePrompt: 'Choose one',
     filterHint: 'Changing the settings changes the generated questions.',
     generated: 'Generated questions. Only fixed dummy data is used.',
+    statsTitle: 'Your record so far',
+    statsLine: 'Correct',
+    statsEmpty: 'No record yet. One round shows where you are weakest.',
+    reviewWeak: 'Review weak areas',
+    reviewWrong: 'Review the areas you missed',
+    focusBadge: 'Weak-area focus',
+    wrongTitle: 'Lessons to read next',
+    wrongEmpty: 'All correct. Try a different seed.',
+    improvement: 'Compared with your earlier average',
+    baselineMissing: 'No earlier average to compare yet.',
+    cleared: 'Improved areas',
   },
 };
 
@@ -323,12 +346,27 @@ function RandomQuiz({ lang }: { lang: Lang }) {
   const [graded, setGraded] = useState(false);
   const [history, setHistory] = useState<QuizHistoryEntry[]>(() => loadHistory());
   const [notice, setNotice] = useState('');
+  const baseline = useRef<number | null>(null);
 
   const incomplete = useMemo(() => latestIncomplete(history), [history]);
+  const analysis = useMemo(() => analyzeHistory(history), [history]);
 
-  const begin = (seedValue: string | number, nextFilters: QuizFilters, restoreAnswers: Record<string, string> = {}) => {
+  const baselineOf = () => {
+    const completed = loadHistory().filter((entry) => entry.correct !== null);
+    const recent = completed.slice(-3);
+    if (!recent.length) return null;
+    return recent.reduce((sum, entry) => sum + (entry.correct ?? 0) / entry.total, 0) / recent.length;
+  };
+
+  const begin = (
+    seedValue: string | number,
+    nextFilters: QuizFilters,
+    restoreAnswers: Record<string, string> = {},
+    focus: QuizCategory[] = [],
+  ) => {
+    baseline.current = baselineOf();
     const seed = typeof seedValue === 'number' ? formatSeed(seedValue) : seedValue;
-    const next = generateSession(seed, nextFilters, 10);
+    const next = generateSession(seed, nextFilters, 10, focus);
     const entry = createEntry(next);
     const saved = upsertEntry({ ...entry, answers: restoreAnswers });
     setSession(next);
@@ -342,7 +380,8 @@ function RandomQuiz({ lang }: { lang: Lang }) {
   };
 
   const resume = (entry: QuizHistoryEntry) => {
-    const next = generateSession(entry.seed, entry.filters, entry.total);
+    baseline.current = null;
+    const next = generateSession(entry.seed, entry.filters, entry.total, entry.focus ?? []);
     setSession(next);
     setEntryId(entry.id);
     setAnswers(entry.answers);
@@ -356,7 +395,7 @@ function RandomQuiz({ lang }: { lang: Lang }) {
   useEffect(() => {
     const parsed = filtersFromQuery(searchParams);
     if (parsed.seed) {
-      const next = generateSession(parsed.seed, parsed.filters, 10);
+      const next = generateSession(parsed.seed, parsed.filters, 10, parsed.focus);
       const existing = loadHistory().find(
         (entry) => entry.seed === parsed.seed && JSON.stringify(entry.filters) === JSON.stringify(next.filters),
       );
@@ -381,6 +420,14 @@ function RandomQuiz({ lang }: { lang: Lang }) {
 
   const answeredCount = Object.keys(answers).length;
   const score = session ? gradeSession(session.questions, answers) : null;
+
+  const wrongCurrent = session
+    ? session.questions.filter((question) => answers[question.id] && answers[question.id] !== question.correctId)
+    : [];
+  const failFocus = [...new Set(wrongCurrent.map((question) => question.category))];
+  const missedLessons = [...new Set(wrongCurrent.map((question) => question.lessonSlug))];
+  const improvement =
+    baseline.current !== null && score ? score.correct / score.total - baseline.current : null;
 
   const choose = (question: GeneratedQuestion, choiceId: string) => {
     if (!session || graded) return;
@@ -492,6 +539,58 @@ function RandomQuiz({ lang }: { lang: Lang }) {
             </button>
           </div>
           <p className="quiz-start__note">{t.generated}</p>
+          {analysis.totalAnswered > 0 ? (
+            <section className="quiz-stats" aria-labelledby="quiz-stats-title">
+              <h3 id="quiz-stats-title" className="quiz-stats__title">
+                {t.statsTitle}
+              </h3>
+              <p className="quiz-stats__line">
+                {t.statsLine}: <strong>{analysis.totalCorrect}</strong> / {analysis.totalAnswered}（
+                {Math.round((analysis.totalCorrect / analysis.totalAnswered) * 100)}%）
+              </p>
+              <ul className="quiz-stats__cats">
+                {QUIZ_CATEGORIES.filter((category) => analysis.stats[category].answered > 0).map((category) => {
+                  const stat = analysis.stats[category];
+                  const ratio = Math.round((stat.correct / stat.answered) * 100);
+                  return (
+                    <li key={category} className={analysis.weak.includes(category) ? 'is-weak' : ''}>
+                      <span className="quiz-stats__label">{categoryLabel(category, lang)}</span>
+                      <span className="quiz-stats__bar" aria-hidden="true">
+                        <span style={{ width: `${ratio}%` }} />
+                      </span>
+                      <span className="quiz-stats__num">
+                        {stat.correct} / {stat.answered}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+              {analysis.weak.length > 0 ? (
+                <div className="quiz-stats__actions">
+                  <button
+                    type="button"
+                    className="btn btn--accent"
+                    data-testid="quiz-review-weak"
+                    onClick={() =>
+                      begin(
+                        formatSeed(hashSeed(`${Date.now()}-${Math.random()}`)),
+                        filters,
+                        {},
+                        reviewFocus(analysis),
+                      )
+                    }
+                  >
+                    {t.reviewWeak}
+                  </button>
+                  <span className="quiz-stats__weak">
+                    {analysis.weak.map((category) => categoryLabel(category, lang)).join(' / ')}
+                  </span>
+                </div>
+              ) : null}
+            </section>
+          ) : (
+            <p className="quiz-stats__empty">{t.statsEmpty}</p>
+          )}
         </div>
       ) : (
         <div className="quiz-session">
@@ -501,6 +600,7 @@ function RandomQuiz({ lang }: { lang: Lang }) {
             </p>
             <p className="quiz-session__seed">
               {t.seedLabel}: <code>{session.seed}</code>
+              {session.focus.length > 0 ? <span className="quiz-focus-badge">{t.focusBadge}</span> : null}
             </p>
             <button type="button" className="btn" onClick={share} data-testid="quiz-share">
               {t.share}
@@ -553,6 +653,35 @@ function RandomQuiz({ lang }: { lang: Lang }) {
                     <p>{t.noWeak}</p>
                   )}
                 </div>
+                <p className="quiz-result__trend">
+                  {improvement === null
+                    ? t.baselineMissing
+                    : `${t.improvement}: ${improvement >= 0 ? '+' : ''}${Math.round(improvement * 100)}pt`}
+                </p>
+                {wrongCurrent.length > 0 ? (
+                  <div className="quiz-result__next">
+                    <h4>{t.wrongTitle}</h4>
+                    <ul>
+                      {missedLessons.map((slug) => (
+                        <li key={slug}>
+                          <Link to={`/lessons/${slug}`}>{lessonLabel(slug, lang)}</Link>
+                        </li>
+                      ))}
+                    </ul>
+                    <button
+                      type="button"
+                      className="btn"
+                      data-testid="quiz-review-wrong"
+                      onClick={() =>
+                        begin(formatSeed(hashSeed(`${Date.now()}-${Math.random()}`)), filters, {}, failFocus)
+                      }
+                    >
+                      {t.reviewWrong}
+                    </button>
+                  </div>
+                ) : (
+                  <p className="quiz-result__perfect">{t.wrongEmpty}</p>
+                )}
                 <div className="quiz__actions">
                   <button type="button" className="btn" onClick={() => begin(session.seed, session.filters)}>
                     {t.restart}
@@ -600,7 +729,10 @@ function RandomQuiz({ lang }: { lang: Lang }) {
           <ul className="quiz-history__list">
             {history.map((entry) => (
               <li key={entry.id} className="quiz-history__item">
-                <span className="quiz-history__seed">{entry.seed}</span>
+                <span className="quiz-history__seed">
+                  {entry.seed}
+                  {entry.focus?.length ? <span className="quiz-focus-badge">{t.focusBadge}</span> : null}
+                </span>
                 <span className="quiz-history__meta">
                   {entry.correct === null ? t.incomplete : `${t.score}: ${entry.correct} / ${entry.total}`}
                   {' · '}
@@ -670,4 +802,5 @@ export function QuizPage() {
     </div>
   );
 }
+
 

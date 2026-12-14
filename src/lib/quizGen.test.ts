@@ -176,4 +176,24 @@ describe('quizGen: 履歴と共有', () => {
     const b = createRng(123);
     expect([a(), a(), a()]).toEqual([b(), b(), b()]);
   });
+  it('苦手分野を指定すると 3/4 程度をその分野から出題する', () => {
+    const session = generateSession('focus-seed', undefined, 10, ['tls']);
+    expect(session.focus).toEqual(['tls']);
+    const withFocus = session.questions.filter((question) => question.category === 'tls').length;
+    const without = generateSession('focus-seed', undefined, 10).questions.filter(
+      (question) => question.category === 'tls',
+    ).length;
+    expect(withFocus).toBeGreaterThan(without);
+  });
+
+  it('共有 URL に苦手分野が含まれ、読み戻せる', () => {
+    const session = generateSession('focus-url', undefined, 10, ['tls', 'xss']);
+    const query = shareQuery(session);
+    expect(query).toContain('focus=tls%2Cxss');
+    const parsed = filtersFromQuery(new URLSearchParams(query));
+    expect(parsed.focus).toEqual(['tls', 'xss']);
+    expect(generateSession(parsed.seed ?? '', parsed.filters, 10, parsed.focus).questions.map((q) => q.id)).toEqual(
+      session.questions.map((q) => q.id),
+    );
+  });
 });

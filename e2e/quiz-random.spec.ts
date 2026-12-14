@@ -56,7 +56,7 @@ test.describe('ランダム生成クイズ', () => {
     await page.getByTestId('quiz-start').click();
     await expect(page.getByTestId('quiz-item')).toHaveCount(10);
     for (let index = 0; index < 10; index += 1) {
-      await page.getByTestId('quiz-item').nth(index).getByRole('radio').first().check();
+      await page.getByTestId('quiz-item').nth(index).getByRole('radio').nth(1).check();
     }
     await page.getByTestId('quiz-finish').click();
     await expect(page.getByTestId('quiz-result')).toBeVisible();
@@ -82,5 +82,35 @@ test.describe('ランダム生成クイズ', () => {
     await history.getByRole('button', { name: '復元' }).click();
     await expect(page.getByTestId('quiz-item')).toHaveCount(10);
   });
-});
+  test('苦手分野の記録から復習できる', async ({ page }) => {
+    await page.goto('/#/quiz');
+    await page.getByTestId('quiz-mode-random').click();
+    const chips = page.locator('.quiz-chip');
+    const chipCount = await chips.count();
+    for (let index = 0; index < chipCount; index += 1) {
+      const chip = chips.nth(index);
+      const isTls = (await chip.innerText()).includes('HTTPS / TLS');
+      const checked = await chip.getByRole('checkbox').isChecked();
+      if (checked !== isTls) await chip.click();
+    }
 
+    for (let round = 0; round < 2; round += 1) {
+      if (round === 0) await page.getByTestId('quiz-start').click();
+      const total = await page.getByTestId('quiz-item').count();
+      for (let index = 0; index < total; index += 1) {
+        await page.getByTestId('quiz-item').nth(index).getByRole('radio').first().check();
+      }
+      await page.getByTestId('quiz-finish').click();
+      await expect(page.getByTestId('quiz-result')).toBeVisible();
+      if (round === 0) await page.getByRole('button', { name: '別の問題に挑戦' }).click();
+    }
+
+    await page.goto('/#/quiz');
+    await page.reload();
+    await page.getByTestId('quiz-mode-random').click();
+    await expect(page.getByTestId('quiz-review-weak')).toBeVisible();
+    await page.getByTestId('quiz-review-weak').click();
+    await expect(page.locator('.quiz-focus-badge').first()).toBeVisible();
+    expect(await page.getByTestId('quiz-item').count()).toBeGreaterThan(0);
+  });
+});

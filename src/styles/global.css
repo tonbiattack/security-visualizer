@@ -3201,8 +3201,61 @@ kbd {
 .quiz-history__actions { margin-left: auto; display: flex; gap: 0.3rem; }
 .quiz-history__actions .btn { padding: 0.2rem 0.5rem; font-size: 0.74rem; }
 
+/* 苦手分野の記録と復習 */
+.quiz-stats {
+  margin-top: 2rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--line);
+}
+.quiz-stats__title {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.quiz-stats__line { margin: 0; color: var(--ink-2); font-size: 0.9rem; }
+.quiz-stats__line strong { color: var(--ink); font-size: 1.1rem; }
+.quiz-stats__cats {
+  display: grid;
+  gap: 0.45rem;
+  max-width: 40rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.quiz-stats__cats li {
+  display: grid;
+  grid-template-columns: 13.5rem 12rem 3rem;
+  gap: 0.8rem;
+  align-items: center;
+  font-size: 0.84rem;
+}
+.quiz-stats__label { color: var(--ink-2); }
+.quiz-stats__bar { display: block; height: 6px; background: var(--line); }
+.quiz-stats__bar > span { display: block; height: 100%; background: var(--ink-3); }
+.quiz-stats__cats li.is-weak .quiz-stats__bar > span { background: var(--accent); }
+.quiz-stats__cats li.is-weak .quiz-stats__label { color: var(--ink); font-weight: 600; }
+.quiz-stats__num { text-align: right; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.quiz-stats__actions { display: flex; flex-wrap: wrap; gap: 0.9rem; align-items: center; margin-top: 1.1rem; }
+.quiz-stats__weak { color: var(--ink-2); font-size: 0.82rem; }
+.quiz-stats__empty { margin-top: 1.4rem; color: var(--ink-2); font-size: 0.88rem; }
+.quiz-focus-badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-size: 0.68rem;
+  vertical-align: middle;
+}
+.quiz-result__trend { margin-top: 0.9rem; font-size: 0.86rem; color: var(--ink-2); }
+.quiz-result__next { margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--line); }
+.quiz-result__next ul { margin: 0.5rem 0 0.9rem; padding-left: 1.2rem; }
+.quiz-result__perfect { margin-top: 0.9rem; color: var(--ink-2); font-size: 0.86rem; }
+
 @media (max-width: 700px) {
   .quiz-start__row { flex-direction: column; align-items: stretch; }
   .quiz-session__bar .btn { margin-left: 0; }
   .quiz-history__actions { margin-left: 0; }
 }
+
