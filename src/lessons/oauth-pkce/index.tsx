@@ -115,12 +115,12 @@ function OAuthDemo() {
   const [challenge, setChallenge] = useState('')
 
   useEffect(() => {
-    let cancelled = false
+    let canceled = false
     void challengeFor(verifier).then((value) => {
-      if (!cancelled) setChallenge(value)
+      if (!canceled) setChallenge(value)
     })
     return () => {
-      cancelled = true
+      canceled = true
     }
   }, [verifier])
 

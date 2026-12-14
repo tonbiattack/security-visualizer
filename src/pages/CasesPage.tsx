@@ -68,11 +68,11 @@ const TEXT = {
     meta: (real: number, generalized: number) => `${real} real incidents / ${generalized} learning scenarios`,
     noticeTitle: 'How to read this, and its limits',
     notice:
-      'Real incidents contain only facts stated in published material. When the cause, intrusion path or misuse is not published, the entry says “unknown” instead of guessing. Organisations are labelled by role (affected, provider, customer), without inferring fault. Links were valid when checked.',
+      'Real incidents contain only facts stated in published material. When the cause, intrusion path or misuse is not published, the entry says “unknown” instead of guessing. Organizations are labeled by role (affected, provider, customer), without inferring fault. Links were valid when checked.',
     realTitle: 'Real incidents',
     realLead:
       'Sources are official statements from companies, vendors and authorities. Dates distinguish occurrence, detection, disclosure and last check, and each entry records when it was last verified.',
-    searchLabel: 'Search by organisation, lesson or keyword',
+    searchLabel: 'Search by organization, lesson or keyword',
     searchPlaceholder: 'e.g. vendor / cloud / 1Password',
     kindLabel: 'Category',
     allKinds: 'All',
@@ -80,7 +80,7 @@ const TEXT = {
     sortNewest: 'Newest disclosure first',
     sortOldest: 'Oldest disclosure first',
     empty: 'No real incident matches. Try another keyword or category.',
-    org: 'Organisation',
+    org: 'Organization',
     role: 'Role',
     kind: 'Category',
     affected: 'Impact (as published)',

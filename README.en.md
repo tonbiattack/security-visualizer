@@ -45,6 +45,10 @@ Everything runs in the browser. There is no scanning, exploitation or probing of
 | session-fixation | Session fixation — logging in with a pre-set ID |
 | open-redirect | Open redirect — when the return target points outside |
 
+## Review notes
+
+The technical claims and the Japanese/English structure of all 21 lessons were checked in December 2026. The record is in [docs/LESSON_REVIEW.md](docs/LESSON_REVIEW.md) (Japanese); spelling consistency is enforced by `src/lessons/consistency.test.ts`.
+
 ## Language
 
 The UI shell, home page, lesson titles and summaries, About, every practice tool (architecture simulator, defenses, attack chains, triage, diagram builder, design review, before/after comparison), the risk check, the cross-cutting search, OWASP mapping, fix ownership, quiz and incident cases are available in Japanese and English. The bodies of all 21 lessons are translated, including the diagram labels, simulations and code notes. The cross-cutting search excludes Japanese-only glossary terms in English mode.

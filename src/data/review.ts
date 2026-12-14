@@ -26,7 +26,7 @@ export const REVIEW_SCOPE =
 export const REVIEW_SCOPE_EN =
   'The layout and simulated interactions are checked in a Chromium-based browser (the one bundled with ' +
   'Playwright). Behaviour that depends on the real browser, such as whether a cookie is sent or a CSP is ' +
-  'applied, is modelled from the specifications; it has not been observed on a real device.';
+  'applied, is modeled from the specifications; it has not been observed on a real device.';
 
 export const VOLATILE_LESSONS: Record<string, string> = {
   'cookie-attributes':

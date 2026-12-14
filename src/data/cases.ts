@@ -69,7 +69,7 @@ export const INCIDENT_KIND_LABELS: Record<IncidentKind, Localized> = {
 };
 
 export const INCIDENT_ROLE_LABELS: Record<IncidentRole, Localized> = {
-  victim: { ja: '被害組織（自社）', en: 'Affected organisation (self)' },
+  victim: { ja: '被害組織（自社）', en: 'Affected organization (self)' },
   vendor: { ja: '製品・サービスの提供元', en: 'Product or service provider' },
   customer: { ja: '委託先の事故の影響を受けた組織', en: 'Customer affected by a vendor incident' },
 };

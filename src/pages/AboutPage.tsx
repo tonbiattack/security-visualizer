@@ -13,12 +13,12 @@ import {
 import { useShell } from '../lib/lang';
 
 const VOLATILE_EN: Record<string, string> = {
-  'cookie-attributes': 'SameSite defaults and browser behaviour change over time; check the current browser documentation first.',
+  'cookie-attributes': 'SameSite defaults and browser behavior change over time; check the current browser documentation first.',
   'same-origin-cors': 'Preflight rules and credential handling depend on current specs and browser versions.',
   'csp-clickjacking': 'CSP directives and browser support are revised often; verify the current specification.',
   'jwt': 'JWT best practice (algorithms, claim validation) is updated by RFCs and library guidance.',
   'oauth-pkce': 'OAuth 2.0 security guidance and PKCE requirements evolve with the BCP.',
-  'http-tls': 'TLS versions, cipher suites and HSTS behaviour follow current standards and browser policy.',
+  'http-tls': 'TLS versions, cipher suites and HSTS behavior follow current standards and browser policy.',
 };
 
 export function AboutPage() {
@@ -150,7 +150,7 @@ export function AboutPage() {
         </div>
         <p>
           {en
-            ? 'Code samples are aids for understanding. When applying them to real systems, prefer your framework defaults and your organisation guidelines.'
+            ? 'Code samples are aids for understanding. When applying them to real systems, prefer your framework defaults and your organization guidelines.'
             : '教材のコード例は理解の補助です。実際のシステムに適用するときは、フレームワークの標準機能と組織のガイドラインを優先してください。'}
         </p>
       </section>
@@ -162,7 +162,7 @@ export function AboutPage() {
         </h2>
         <p>
           {en
-            ? `Lessons depend on specifications and browser behaviour, so each reference section shows "last checked ${formatDate(LAST_REVIEWED)}", the number of sources, and "next review ${formatDate(nextReviewDate())}". Reviews happen every six months or when a major specification or browser change lands, by comparing primary sources with the text. Lessons past their review date say so in the references section.`
+            ? `Lessons depend on specifications and browser behavior, so each reference section shows "last checked ${formatDate(LAST_REVIEWED)}", the number of sources, and "next review ${formatDate(nextReviewDate())}". Reviews happen every six months or when a major specification or browser change lands, by comparing primary sources with the text. Lessons past their review date say so in the references section.`
             : `教材は仕様とブラウザ実装に依存するため、各教材の参考資料に「最終確認 ${formatDate(LAST_REVIEWED)}」「出典の件数」「次回見直しの目安 ${formatDate(nextReviewDate())}」を表示しています。見直しは 6 か月ごと、または主要な仕様・ブラウザの変更があったときに、出典の一次資料と本文を突き合わせて行います。目安を過ぎた教材には、その旨を参考資料の節に表示します。`}
         </p>
         {!en ? <p>{REVIEW_SCOPE}</p> : null}
@@ -233,7 +233,7 @@ export function AboutPage() {
         </h2>
         <p>
           {en
-            ? 'Built with React, TypeScript and Vite; diagrams are SVG. Cryptography lessons use the Web Crypto API on dummy data (labelled separately from simulations). The site is served as static files on GitHub Pages, so there is no server-side processing.'
+            ? 'Built with React, TypeScript and Vite; diagrams are SVG. Cryptography lessons use the Web Crypto API on dummy data (labeled separately from simulations). The site is served as static files on GitHub Pages, so there is no server-side processing.'
             : 'React + TypeScript + Vite で構築し、図解は SVG で描いています。暗号の教材では Web Crypto API を使い、ダミーデータに対して実際に計算します（模擬表示と区別して表示しています）。静的ファイルとして GitHub Pages で公開しているため、サーバー側の処理はありません。'}
         </p>
       </section>

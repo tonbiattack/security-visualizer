@@ -79,7 +79,7 @@ function JwtDemo() {
   const [verification, setVerification] = useState<{ valid: boolean; reason: string } | null>(null)
 
   useEffect(() => {
-    let cancelled = false
+    let canceled = false
 
     async function build() {
       const now = Math.floor(Date.now() / 1000)
@@ -104,7 +104,7 @@ function JwtDemo() {
       }
 
       const result = await verifyJwt(nextToken, secret, lang)
-      if (!cancelled) {
+      if (!canceled) {
         setToken(nextToken)
         setVerification(result)
       }
@@ -112,7 +112,7 @@ function JwtDemo() {
 
     void build()
     return () => {
-      cancelled = true
+      canceled = true
     }
   }, [secret, tamper, expired, algNone, lang])
 

@@ -158,7 +158,7 @@ export const HOME_TEXT: Record<Lang, HomeText> = {
     heroLine1: 'Understand the mechanism,',
     heroLine2: 'and you can choose the control.',
     heroLead:
-      'XSS, CSRF, SQL injection, TLS, CORS, JWT — the names are familiar, but where each failure actually happens is not. Each lesson pairs the attack and the defence with a diagram and an in-browser simulation, so you can compare before and after under the same conditions.',
+      'XSS, CSRF, SQL injection, TLS, CORS, JWT — the names are familiar, but where each failure actually happens is not. Each lesson pairs the attack and the defense with a diagram and an in-browser simulation, so you can compare before and after under the same conditions.',
     heroMeta: (lessons, categories) =>
       `${lessons} lessons across ${categories} categories. No attack code is executed; only the outcome is shown. See the About page for how to read them.`,
     entriesLabel: 'Finding and risk entry points',

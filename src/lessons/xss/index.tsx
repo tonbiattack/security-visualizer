@@ -174,7 +174,7 @@ function buildLesson(lang: Lang): Lesson {
       ? [
           'XSS is a vulnerability where user input is interpreted as code rather than data. Every place that echoes user input is a candidate: forum comments, search terms, URL query strings, and display names on a profile.',
           'What matters is that the same input carries a different risk and needs a different fix depending on where it is embedded. In HTML text, converting < and > to character references is enough. In attribute values, quotes must be escaped as well. In a JavaScript string literal, backslashes and line breaks matter too. URLs need percent-encoding plus scheme validation.',
-          'When XSS works, arbitrary JavaScript runs with the permissions of the page: stealing cookies, rewriting the screen, logging keystrokes, or sending requests that look like the user made them. HttpOnly blocks cookie reads but does not stop XSS itself. CSP is defence in depth; the root fix is escaping at output.',
+          'When XSS works, arbitrary JavaScript runs with the permissions of the page: stealing cookies, rewriting the screen, logging keystrokes, or sending requests that look like the user made them. HttpOnly blocks cookie reads but does not stop XSS itself. CSP is defense in depth; the root fix is escaping at output.',
         ]
       : [
           'XSS は、利用者が入力した文字列が「データ」ではなく「コード」として解釈される脆弱性です。掲示板のコメント、検索語、URL のクエリ、プロフィールの表示名など、画面に反映される場所すべてが候補になります。',
@@ -187,7 +187,7 @@ function buildLesson(lang: Lang): Lesson {
           'Attribute values are written without quotes, or quotes are not escaped.',
           'Query strings or URL fragments are rendered back into the page as-is.',
           'Values are interpolated into JavaScript string literals without escaping.',
-          'Rich text accepts HTML without validating the allowed tags (no sanitising).',
+          'Rich text accepts HTML without validating the allowed tags (no sanitizing).',
         ]
       : [
           '利用者の入力を、エスケープせずに HTML に連結している（innerHTML、テンプレート文字列、サーバー側の文字列連結）。',
@@ -327,7 +327,7 @@ const link = document.createElement('a')
 link.href = url.toString()
 link.textContent = 'Search'
 
-// 3. When rich text needs sanitising, use an allowlist-based library.
+// 3. When rich text needs sanitizing, use an allowlist-based library.
 //    (Do not strip tags with your own regular expressions: attributes and
 //    encodings will slip through.)`
         : `const params = new URLSearchParams(location.search)
@@ -352,7 +352,7 @@ link.textContent = '検索する'
     limits: je
       ? [
           'This lesson does not build a DOM; it compares strings and explains the result. Real browser rendering can differ in detail.',
-          'Escaping is not a complete answer. Rich text that allows HTML needs allowlist-based sanitising.',
+          'Escaping is not a complete answer. Rich text that allows HTML needs allowlist-based sanitizing.',
           'CSP and HttpOnly reduce the damage of XSS but do not remove the cause.',
           'Automatic escaping in frameworks (such as JSX) only covers values passed as children. Attributes and URLs need separate validation.',
           'DOM-based XSS never reaches the server. Validate input in client-side code too.',

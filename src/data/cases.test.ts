@@ -129,7 +129,7 @@ describe('filterIncidents', () => {
     expect(result.every((incident) => incident.kind === 'supply-chain')).toBe(true);
   });
 
-  it('searches organisation names in both languages', () => {
+  it('searches organization names in both languages', () => {
     expect(filterIncidents(REAL_INCIDENTS, '1Password', 'all').map((incident) => incident.id)).toContain(
       '1password-github',
     );

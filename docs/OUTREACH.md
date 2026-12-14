@@ -46,7 +46,7 @@ r/netsec は**自作コンテンツの投稿規則**（開示・低品質な宣�
 | Is this a scanner? | No. It only explains and simulates; there are no requests to third-party sites. |
 | Where is my input sent? | Nowhere. Inputs and quiz answers are processed in the browser; only page views are measured (Cloudflare Web Analytics, no cookies). |
 | Is it a certification or compliance tool? | No. It is learning material, not an assessment or a compliance certificate. |
-| Are the incidents real? | Lesson examples are fictional; where real incidents are cited, they are labelled and linked to primary sources. |
+| Are the incidents real? | Lesson examples are fictional; where real incidents are cited, they are labeled and linked to primary sources. |
 | Why Japanese and English? | The lessons were written in Japanese first; the English text is held to the same section structure so both can be reviewed together. |
 
 ## 4. 投稿前チェックリスト
