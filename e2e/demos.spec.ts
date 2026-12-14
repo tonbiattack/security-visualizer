@@ -47,4 +47,16 @@ test.describe('対策前後の比較デモ', () => {
     await expect(demo.locator('.verdict--warn')).toBeVisible();
     await expect(demo.getByText('拒否される', { exact: true })).toBeVisible();
   });
+
+  test('MCP: 出所不明サーバーとトークン転送・外部送信の組み合わせを緊急と判定する', async ({ page }) => {
+    await page.goto('/#/lessons/mcp-tool-security');
+    const demo = page.locator('#demo');
+    await expect(demo.locator('.verdict--bad')).toBeVisible();
+    await demo.locator('#mcp-server').selectOption('docs');
+    await demo.locator('#mcp-call').selectOption('search');
+    await expect(demo.locator('.verdict--ok')).toBeVisible();
+    await demo.locator('#mcp-server').selectOption('public');
+    await demo.locator('#mcp-call').selectOption('summarize');
+    await expect(demo.getByText(/緊急/)).toBeVisible();
+  });
 });

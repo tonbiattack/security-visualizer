@@ -85,4 +85,5 @@ export const OWASP_NOTE_EN: Record<string, string> = {
   'prompt-injection:A02': 'Shows up as a design and permission defect in AI input handling. The direct classification is OWASP LLM01 (prompt injection).',
   'ai-data-handling:A02': 'Related to mishandling of data. The direct classification is OWASP LLM02 (sensitive information disclosure).',
   'ai-agency:A01': 'Related to permission design. The direct classification is OWASP LLM06 (excessive agency).',
+  'mcp-tool-security:A02': 'Shows up as a defect in tool allowlisting and permission design. The direct classifications are OWASP LLM01 (prompt injection) and LLM03 (supply chain).',
 };

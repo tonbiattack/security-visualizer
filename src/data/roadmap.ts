@@ -49,6 +49,7 @@ export const ROADMAP_ROUTES: RoadmapRoute[] = [
       'prompt-injection',
       'ai-data-handling',
       'ai-agency',
+      'mcp-tool-security',
     ],
   },
   {
@@ -95,6 +96,7 @@ export const ROADMAP_ROUTES: RoadmapRoute[] = [
       'dependency-risk',
       'ai-data-handling',
       'ai-agency',
+      'mcp-tool-security',
     ],
   },
   {
@@ -124,7 +126,7 @@ export const ROADMAP_ROUTES: RoadmapRoute[] = [
       en: 'Read AI input, data and agency together with familiar web attacks.',
     },
     level: 'mixed',
-    steps: ['prompt-injection', 'ai-data-handling', 'ai-agency', 'xss', 'ssrf'],
+    steps: ['prompt-injection', 'ai-data-handling', 'ai-agency', 'mcp-tool-security', 'xss', 'ssrf'],
   },
 ];
 

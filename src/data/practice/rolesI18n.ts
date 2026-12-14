@@ -237,4 +237,16 @@ export const OWNERSHIP_EN: Record<string, OwnershipEn[]> = {
       verify: 'Logs record who did what, with which permission',
     },
   ],
+  'mcp-tool-security': [
+    {
+      measure: 'Keep an allowlist of MCP servers and re-check the publisher, version and description on updates',
+      confirm: 'Security owner',
+      verify: 'Only allowlisted servers connect, and updates are re-reviewed',
+    },
+    {
+      measure: 'Give each server its own scope and never forward the client token',
+      confirm: 'Application owner',
+      verify: 'Each server runs with separate permissions and audit logs record the caller',
+    },
+  ],
 };

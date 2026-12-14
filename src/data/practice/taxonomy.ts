@@ -262,6 +262,16 @@ export const TAXONOMY: LessonTaxonomy[] = [
       { category: 'A01', level: 'partial', note: '権限の設計として A01 にも通じる。OWASP LLM06（過剰な自律性）が直接の分類。' },
     ],
   },
+  {
+    slug: 'mcp-tool-security',
+    aliases: ['MCP', '外部ツール', 'ツールポイズニング', 'LLM01', 'token passthrough', '過剰な権限'],
+    cwes: [],
+    techniques: ['サーバーの許可リスト', 'スコープ分離', 'トークン転送の禁止', '説明文の検証', '監査ログ'],
+    verify: 'MCP サーバーごとに権限が分かれているか、クライアントのトークンを転送していないか、ツール呼び出しが記録されるかを確認する。',
+    owasp: [
+      { category: 'A02', level: 'partial', note: '外部ツールの許可と権限の設計不備として A02 にも通じる。OWASP LLM01（プロンプトインジェクション）と LLM03（サプライチェーン）が直接の分類。' },
+    ],
+  },
 ];
 
 export const TAXONOMY_MAP = new Map(TAXONOMY.map((item) => [item.slug, item]));

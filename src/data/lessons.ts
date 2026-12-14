@@ -46,6 +46,7 @@ const ORDER = [
   'prompt-injection',
   'ai-data-handling',
   'ai-agency',
+  'mcp-tool-security',
 ]
 
 export const LESSONS: Lesson[] = ORDER.map((slug) => {

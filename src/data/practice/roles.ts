@@ -365,6 +365,25 @@ export const OWNERSHIP: LessonOwnership[] = [
       },
     ],
   },
+  {
+    slug: 'mcp-tool-security',
+    items: [
+      {
+        measure: 'MCP サーバーを許可リストで管理し、出所・版・説明文の変更を確認する',
+        roles: ['security'],
+        joint: ['infra', 'ops'],
+        confirm: 'セキュリティ担当',
+        verify: '許可したサーバーだけが接続され、更新時に再確認されること',
+      },
+      {
+        measure: 'サーバーごとにスコープを分け、クライアントのトークンを転送しない',
+        roles: ['app'],
+        joint: ['ops', 'security'],
+        confirm: 'アプリケーション担当',
+        verify: 'サーバーごとに別の権限で動作し、監査ログに呼び出し元が残ること',
+      },
+    ],
+  },
 ];
 
 export const OWNERSHIP_MAP = new Map(OWNERSHIP.map((entry) => [entry.slug, entry]));
