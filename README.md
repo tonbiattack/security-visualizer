@@ -132,6 +132,17 @@ URL は / が日本語、/en/ が英語です。URL の言語が最優先で、�
 5. `npx tsc -b`、`npx vitest run`、`npx playwright test` を通し、英語表示で本文が切り替わることを確認する
 
 
+## フィードバックと訂正
+
+教材の誤り・リンク切れ・判断への異議は、Issue テンプレートから受け付けます。
+
+- [教材の訂正](https://github.com/tonbiattack/security-visualizer/issues/new?template=lesson_correction.yml): 教材 URL・該当箇所・現在の記述・訂正案・一次資料・確認日を添える
+- [不具合](https://github.com/tonbiattack/security-visualizer/issues/new?template=bug_report.yml): 再現手順・期待と実際・ブラウザ/OS/言語
+- [感想・題材の希望](https://github.com/tonbiattack/security-visualizer/issues/new?template=feedback.yml)
+
+サイトの About にも同じ導線があります。第三者のサイトへのスキャン・攻撃・診断の依頼は対象外です。
+英語圏への公開時の投稿文・確認手順は [docs/OUTREACH.md](docs/OUTREACH.md) にまとめています（投稿は人間が行います）。
+
 ## 開発
 
 Node.js 22 以上を想定しています。

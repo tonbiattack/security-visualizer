@@ -1,0 +1,63 @@
+name: 不具合・表示の崩れ / Bug report
+description: 画面が動かない、リンクが切れる、表示や読み上げがおかしい
+title: '[不具合] '
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        再現手順が分かると助かります。秘密情報（実在の認証情報・顧客データ）は書かないでください。
+        このサイトは静的配信で、外部への診断・スキャン機能はありません。
+
+  - type: input
+    id: url
+    attributes:
+      label: 発生したページの URL
+      description: 例) https://tonbiattack.github.io/security-visualizer/#/practice/review
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 再現手順
+      placeholder: |
+        1. …を開く
+        2. …を選ぶ
+        3. …が起こる
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期待した動作と、実際の動作
+    validations:
+      required: true
+
+  - type: input
+    id: env
+    attributes:
+      label: ブラウザ・OS・言語設定
+      description: 例) Chrome 131 / Windows 11 / 日本語、Safari / iOS 18 / English
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: 影響する範囲
+      options:
+        - 教材ページ
+        - 逆引き検索・リスク判定
+        - 実務で使う（設計レビュー・整理ツール）
+        - 実務クイズ
+        - サイト全体（ヘッダー・テーマ・言語）
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: 補足（スクリーンショット・コンソールのエラーなど）
+      description: 画像はドラッグ&ドロップできます。認証情報や個人情報は写さないでください。

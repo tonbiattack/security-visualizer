@@ -1,0 +1,47 @@
+name: 感想・使い方の相談 / Feedback
+description: 分かりにくかった点、使ってみた感想、教材にしてほしい題材
+title: '[感想] '
+labels: ['feedback']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        学習用の教材として、どこで詰まったか・何が役立ったかを教えてください。
+        特定の製品やサイトの診断・攻撃の依頼は対象外です。
+
+  - type: dropdown
+    id: role
+    attributes:
+      label: 立場に近いもの
+      options:
+        - 学習中（学生・独学）
+        - 開発・運用（日常的に設計やレビューをする）
+        - 教育・研修の担当
+        - その他
+    validations:
+      required: true
+
+  - type: input
+    id: page
+    attributes:
+      label: 使ったページ（任意）
+      description: 例) /lessons/sql-injection/、/practice/architecture
+
+  - type: textarea
+    id: stuck
+    attributes:
+      label: 分かりにくかった点・迷った点
+      description: どの画面で、何を判断しようとして、どこで止まったかを書いてください
+    validations:
+      required: true
+
+  - type: textarea
+    id: useful
+    attributes:
+      label: 役に立った点（任意）
+
+  - type: input
+    id: want
+    attributes:
+      label: 教材にしてほしい題材（任意）
+      description: 例) 秘密情報の管理、MFA の運用、クラウド IAM の設計

@@ -301,6 +301,39 @@ export function AboutPage() {
             : 'コードは MIT ライセンスです。教材本文の引用・参考にした仕様やドキュメントは、各教材の参考資料に出典を記載しています。'}
         </p>
       </section>
+
+      <section className="block" aria-labelledby="about-feedback">
+        <h2 id="about-feedback" className="section-title">
+          <span className="section-title__no">10</span>
+          {en ? 'Feedback and corrections' : 'フィードバックと訂正'}
+        </h2>
+        <p>
+          {en ? (
+            <>
+              If you find an error, a broken link or a judgement you disagree with, open an issue from the{' '}
+              <a href="https://github.com/tonbiattack/security-visualizer/issues/new/choose" target="_blank" rel="noopener noreferrer">
+                issue templates
+              </a>{' '}
+              (lesson correction, bug report or feedback). For corrections, include the lesson URL, the section,
+              the current text and a primary source. Requests to scan or attack third-party sites are out of scope.
+            </>
+          ) : (
+            <>
+              誤り・リンク切れ・判断に納得できない点があれば、
+              <a href="https://github.com/tonbiattack/security-visualizer/issues/new/choose" target="_blank" rel="noopener noreferrer">
+                Issue テンプレート
+              </a>
+              （教材の訂正・不具合・感想）から報告できます。訂正の場合は、教材の URL・該当箇所・現在の記述・一次資料を添えてください。
+              第三者のサイトへのスキャンや攻撃の依頼は対象外です。
+            </>
+          )}
+        </p>
+        <p className="about__hint">
+          {en
+            ? 'This site is learning material. It is not a scanner, a diagnosis service or a compliance certificate.'
+            : 'このサイトは学習用の教材です。スキャナーや正式な診断サービス、準拠証明の代わりではありません。'}
+        </p>
+      </section>
     </article>
   );
 }

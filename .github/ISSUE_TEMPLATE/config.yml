@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 使い方と方針 / How to use
+    url: https://tonbiattack.github.io/security-visualizer/#/about
+    about: 教材の読み方、限界、ライセンス、フィードバックの範囲
+  - name: サイトを見る / Open the site
+    url: https://tonbiattack.github.io/security-visualizer/
+    about: 学習用の教材です。外部サイトへの診断・攻撃は行いません

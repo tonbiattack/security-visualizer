@@ -1,0 +1,70 @@
+name: 教材の訂正 / Lesson correction
+description: 教材の誤り・古い記述・リンク切れを、一次資料つきで報告する
+title: '[訂正] '
+labels: ['lesson-correction']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ありがとうございます。教材は学習用で、訂正は歓迎します。
+        第三者のサイトへのスキャン・攻撃・診断の依頼は対象外です。
+        秘密情報（実在の認証情報・顧客データ）は書かないでください。
+
+  - type: input
+    id: url
+    attributes:
+      label: 教材の URL またはファイル
+      description: 例) https://tonbiattack.github.io/security-visualizer/lessons/csrf/ または src/lessons/csrf/index.tsx
+    validations:
+      required: true
+
+  - type: dropdown
+    id: language
+    attributes:
+      label: 言語
+      options:
+        - 日本語
+        - 英語
+        - 両方
+    validations:
+      required: true
+
+  - type: input
+    id: section
+    attributes:
+      label: 該当箇所
+      description: 見出しや節の名前（例: 03 攻撃の流れ / 脆弱な例のコード）
+    validations:
+      required: true
+
+  - type: textarea
+    id: current
+    attributes:
+      label: 現在の記述
+      description: 問題だと考える文をそのまま引用してください
+    validations:
+      required: true
+
+  - type: textarea
+    id: correction
+    attributes:
+      label: 訂正案
+      description: どう直すべきか、根拠となる仕様の該当箇所も書いてください
+    validations:
+      required: true
+
+  - type: input
+    id: source
+    attributes:
+      label: 一次資料の URL
+      description: RFC・仕様・ベンダー公式ドキュメントなど（ブログ記事のみの場合はその旨を書いてください）
+    validations:
+      required: true
+
+  - type: input
+    id: checked
+    attributes:
+      label: 確認日
+      description: 資料を確認した日（例: 2026-12-14）
+    validations:
+      required: true
