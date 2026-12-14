@@ -59,6 +59,7 @@ To regenerate: start the site with `npm run preview`, then run `node scripts/mak
 ## Review notes
 
 The technical claims and the Japanese/English structure of all 26 lessons were checked in December 2026. The record is in [docs/LESSON_REVIEW.md](docs/LESSON_REVIEW.md) (Japanese); spelling consistency is enforced by `src/lessons/consistency.test.ts`.
+Difficulty levels (Intro/Standard/Advanced) and the beginner guide shown at the top of lessons are described in [docs/BEGINNER_GUIDE.md](docs/BEGINNER_GUIDE.md) (Japanese). The catalog can be filtered by difficulty.
 
 ## Language
 

@@ -39,3 +39,30 @@ test.describe('教材一覧', () => {
   });
 });
 
+
+test.describe('難易度と入門ガイド（#82）', () => {
+  test('難易度で絞り込め、URL に残る', async ({ page }) => {
+    await page.goto('/');
+    const levels = page.getByRole('group', { name: '難易度' });
+    await levels.getByRole('button', { name: '入門', exact: true }).click();
+    await expect(page.getByRole('link', { name: /教材を開く/ })).toHaveCount(8);
+    expect(page.url()).toContain('level=intro');
+    await expect(page.getByText('8 件')).toBeVisible();
+  });
+
+  test('入門教材の冒頭に、ひとこと・用語・デモ前後の案内を出す', async ({ page }) => {
+    await page.goto('/#/lessons/xss');
+    const guide = page.getByRole('complementary', { name: '読み始める前に' });
+    await expect(guide).toBeVisible();
+    await expect(guide.getByText('ひとことでいうと')).toBeVisible();
+    await expect(guide.getByText('エスケープ（エンコード）')).toBeVisible();
+    await expect(page.getByText(/まず、同じ入力でも「どこに埋め込むか」で意味が変わる/)).toBeVisible();
+    await expect(page.getByText(/出力先ごとに結果を見比べ/)).toBeVisible();
+  });
+
+  test('標準教材には入門ガイドを出さない', async ({ page }) => {
+    await page.goto('/#/lessons/http-tls');
+    await expect(page.getByRole('complementary', { name: '読み始める前に' })).toHaveCount(0);
+    await expect(page.locator('.lesson__meta')).toContainText('標準');
+  });
+});

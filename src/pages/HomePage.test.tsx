@@ -91,3 +91,22 @@ describe('HomePage', () => {
 });
 
 
+
+  it('難易度で絞り込める（入門だけ）', () => {
+    renderHome('/?level=intro');
+    const links = lessonLinks();
+    expect(links.length).toBeGreaterThanOrEqual(6);
+    expect(links.length).toBeLessThan(26);
+    for (const link of links) {
+      expect(within(link).getByText('入門')).toBeInTheDocument();
+    }
+  });
+
+  it('難易度の絞り込みはカテゴリと組み合わせられる', () => {
+    renderHome('/?category=appsec&level=intro');
+    const links = lessonLinks();
+    expect(links.length).toBeGreaterThan(0);
+    for (const link of links) {
+      expect(within(link).getByText('入門')).toBeInTheDocument();
+    }
+  });

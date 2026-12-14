@@ -35,9 +35,14 @@ export interface Reference {
   source: 'MDN' | 'OWASP' | 'RFC' | 'WHATWG' | 'W3C' | 'NIST' | 'その他';
 }
 
+/** 読み始める難易度。一覧・教材ページ・ロードマップで共通に使う。 */
+export type Difficulty = 'intro' | 'standard' | 'advanced';
+
 export interface Lesson {
   slug: string;
   title: string;
+  /** 難易度。未指定の教材は `data/lessonLevels.ts` の対応表を使う。 */
+  difficulty?: Difficulty;
   category: CategoryId;
   /** 一覧カードに出す 1 行説明。 */
   summary: string;

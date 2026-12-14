@@ -773,7 +773,8 @@ html {
 
 .lesson__meta {
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 6px 10px;
   align-items: center;
   margin: 14px 0 0;
   font-size: 0.76rem;
@@ -790,6 +791,7 @@ html {
 
 .share {
   appearance: none;
+  white-space: nowrap;
   border: 0;
   padding: 0;
   margin: 0;
@@ -3459,4 +3461,117 @@ kbd {
 }
 .case-quiz__link {
   margin-top: 0.8rem;
+}
+/* --- 難易度・初心者ガイド（#82） --- */
+.chips--level {
+  gap: 18px;
+  border-bottom: 0;
+  margin-top: -14px;
+  margin-bottom: 30px;
+}
+.chips--level .chip { font-size: 0.8rem; }
+
+.level {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 0 8px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.7;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+  background: var(--paper);
+  white-space: nowrap;
+}
+.level--intro {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--rule));
+}
+.level--advanced { border-style: dashed; }
+
+.beginner {
+  display: grid;
+  gap: 14px;
+  margin: 34px 0 8px;
+  padding: 22px 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.beginner__level {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-3);
+}
+.beginner__prereq {
+  margin-left: auto;
+  font-family: var(--font-sans);
+}
+.beginner__one-liner {
+  max-width: 62ch;
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.85;
+  color: var(--ink);
+}
+.beginner__one-liner-label {
+  display: block;
+  margin-bottom: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+}
+.beginner__terms-title {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+}
+.beginner__terms dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px 24px;
+  margin: 0;
+}
+.beginner__term { display: grid; gap: 2px; }
+.beginner__term dt {
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.beginner__term dd {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+.beginner__fallback {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink-2);
+}
+
+.demo-guide {
+  margin: 0 0 16px;
+  padding-left: 12px;
+  border-left: 2px solid var(--accent);
+  font-size: 0.92rem;
+  line-height: 1.8;
+  color: var(--ink-2);
+}
+.demo-guide--after {
+  margin: 16px 0 0;
+  border-left-color: var(--rule-strong);
+}
+
+@media (max-width: 640px) {
+  .beginner__prereq { display: none; }
+  .beginner__one-liner { font-size: 1rem; }
 }

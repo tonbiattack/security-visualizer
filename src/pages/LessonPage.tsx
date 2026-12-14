@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { BeginnerGuide } from '../components/BeginnerGuide';
 import { CodeBlock } from '../components/CodeBlock';
 import { FlowDiagram } from '../components/FlowDiagram';
 import { ReferenceList } from '../components/ReferenceList';
 import { CATEGORY_MAP } from '../data/categories';
+import { beginnerEntry } from '../data/beginner';
+import { DIFFICULTY_LABEL, lessonDifficulty } from '../data/lessonLevels';
 import { LESSONS, getLesson, getLessonEn } from '../data/lessons';
 import { lessonEn } from '../data/lessonsI18n';
 import { useHomeText, useLessonText } from '../lib/i18n';
@@ -154,6 +157,8 @@ export function LessonPage() {
   const next = index >= 0 && index < LESSONS.length - 1 ? LESSONS[index + 1] : null;
   if (!shown) return null;
   const Demo = shown.demo.Component;
+  const guide = beginnerEntry(shown.slug);
+  const level = lessonDifficulty(shown);
   const pagerTitle = (item: Lesson | null) => (item ? (lang === 'en' ? getLessonEn(item.slug)?.title ?? item.title : item.title) : '');
 
   return (
@@ -171,6 +176,8 @@ export function LessonPage() {
         <p className="lesson__summary">{summary}</p>
         <p className="lesson__meta">
           <span>{categoryLabel}</span>
+          <span aria-hidden="true">·</span>
+          <span className={`level level--${level}`}>{DIFFICULTY_LABEL[level][lang]}</span>
           <span aria-hidden="true">·</span>
           <span>{lt.minutes(shown.minutes)}</span>
           <span aria-hidden="true">·</span>
@@ -217,6 +224,8 @@ export function LessonPage() {
         </div>
         {lang === 'en' && !enBody && lt.partial ? <p className="lesson__notice">{lt.partial}</p> : null}
       </header>
+
+      <BeginnerGuide lesson={shown} />
 
       <div className="lesson__layout">
         <nav className="toc" aria-label={lt.tocAria}>
@@ -289,7 +298,9 @@ export function LessonPage() {
               <span className="section-title__no">04</span>{sec('demo')}
             </h2>
             <p className="block__lead">{c.demoLead}</p>
+            {guide ? <p className="demo-guide">{guide.demo.before[lang]}</p> : null}
             <Demo />
+            {guide ? <p className="demo-guide demo-guide--after">{guide.demo.after[lang]}</p> : null}
           </section>
 
           <section id="code" className="block" aria-labelledby="h-code">

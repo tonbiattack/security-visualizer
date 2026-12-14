@@ -5,7 +5,8 @@ import { LESSONS } from '../data/lessons';
 import { lessonEn } from '../data/lessonsI18n';
 import { useHomeText } from '../lib/i18n';
 import { useShell } from '../lib/lang';
-import type { CategoryId, Lesson } from '../types';
+import { DIFFICULTY_LABEL, DIFFICULTY_ORDER, lessonDifficulty } from '../data/lessonLevels';
+import type { CategoryId, Difficulty, Lesson } from '../types';
 
 export function HomePage() {
   const { lang } = useShell();
@@ -13,6 +14,7 @@ export function HomePage() {
   const [params, setParams] = useSearchParams();
   const query = params.get('q') ?? '';
   const category = (params.get('category') ?? 'all') as CategoryId | 'all';
+  const level = (params.get('level') ?? 'all') as Difficulty | 'all';
   const searchRef = useRef<HTMLInputElement>(null);
   // 入力は即座にローカルへ反映し、URL への同期は少し遅らせる。
   // URL クエリだけを入力値にすると、高速入力時にルーターの更新が追いつかず文字が落ちる。
@@ -68,11 +70,14 @@ export function HomePage() {
   const filtered = useMemo(
     () =>
       LESSONS.filter(
-        (lesson) => (category === 'all' || lesson.category === category) && matches(lesson, query),
+        (lesson) =>
+          (category === 'all' || lesson.category === category) &&
+          (level === 'all' || lessonDifficulty(lesson) === level) &&
+          matches(lesson, query),
       ),
     // matches は lang にだけ依存する純粋関数なので、表示言語の変更で再評価する。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [category, query, lang],
+    [category, level, query, lang],
   );
 
   const grouped = useMemo(
@@ -84,7 +89,7 @@ export function HomePage() {
     [filtered],
   );
 
-  function update(next: { q?: string; category?: CategoryId | 'all' }) {
+  function update(next: { q?: string; category?: CategoryId | 'all'; level?: Difficulty | 'all' }) {
     const merged = new URLSearchParams(params);
     if (next.q !== undefined) {
       if (next.q) merged.set('q', next.q);
@@ -93,6 +98,10 @@ export function HomePage() {
     if (next.category !== undefined) {
       if (next.category === 'all') merged.delete('category');
       else merged.set('category', next.category);
+    }
+    if (next.level !== undefined) {
+      if (next.level === 'all') merged.delete('level');
+      else merged.set('level', next.level);
     }
     setParams(merged, { replace: true });
   }
@@ -210,6 +219,28 @@ export function HomePage() {
           ))}
         </div>
 
+        <div className="chips chips--level" role="group" aria-label={lang === 'en' ? 'Difficulty' : '難易度'}>
+          <button
+            type="button"
+            className={`chip${level === 'all' ? ' is-active' : ''}`}
+            onClick={() => update({ level: 'all' })}
+            aria-pressed={level === 'all'}
+          >
+            {lang === 'en' ? 'All levels' : 'すべての難易度'}
+          </button>
+          {DIFFICULTY_ORDER.map((item) => (
+            <button
+              key={item}
+              type="button"
+              className={`chip${level === item ? ' is-active' : ''}`}
+              onClick={() => update({ level: item })}
+              aria-pressed={level === item}
+            >
+              {DIFFICULTY_LABEL[item][lang]}
+            </button>
+          ))}
+        </div>
+
         {filtered.length === 0 ? (
           <div className="empty">
             <p className="empty__title">{t.emptyTitle}</p>
@@ -247,6 +278,10 @@ export function HomePage() {
                           <span className="index__title">{copy.title}</span>
                           <span className="index__summary">{copy.summary}</span>
                           <span className="index__meta">
+                            <span className={`level level--${lessonDifficulty(lesson)}`}>
+                              {DIFFICULTY_LABEL[lessonDifficulty(lesson)][lang]}
+                            </span>
+                            <span aria-hidden="true">·</span>
                             <span>{t.minutes(lesson.minutes)}</span>
                             <span aria-hidden="true">·</span>
                             <span>{copy.tags.slice(0, 2).join(' / ')}</span>

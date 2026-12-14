@@ -75,3 +75,26 @@ describe('LessonPage', () => {
     expect(screen.getByRole('heading', { level: 1, name: '教材が見つかりません' })).toBeInTheDocument();
   });
 });
+
+describe('入門ガイド（#82）', () => {
+  it('入門教材では、ひとこと・用語・デモ前後の案内を出す', () => {
+    renderLesson('xss');
+    const guide = screen.getByRole('complementary', { name: '読み始める前に' });
+    expect(within(guide).getByText(/入力した文字が、他の人のブラウザで/)).toBeInTheDocument();
+    expect(within(guide).getByText('エスケープ（エンコード）')).toBeInTheDocument();
+    expect(screen.getByText(/まず、同じ入力でも「どこに埋め込むか」で意味が変わる/)).toBeInTheDocument();
+    expect(screen.getByText(/出力先ごとに結果を見比べ/)).toBeInTheDocument();
+  });
+
+  it('英語表示ではガイドも英語になる', () => {
+    renderLesson('xss', 'en');
+    const guide = screen.getByRole('complementary', { name: 'Before you start' });
+    expect(within(guide).getByText(/Text you typed can run as an instruction/)).toBeInTheDocument();
+    expect(screen.getByText(/Start by noticing that the same input/)).toBeInTheDocument();
+  });
+
+  it('標準教材には入門ガイドを出さない', () => {
+    renderLesson('http-tls');
+    expect(screen.queryByRole('complementary', { name: '読み始める前に' })).not.toBeInTheDocument();
+  });
+});
