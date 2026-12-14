@@ -455,6 +455,37 @@ export const OWNERSHIP: LessonOwnership[] = [
       },
     ],
   },
+  {
+    slug: 'container-kubernetes-security',
+    items: [
+      {
+        measure: 'Pod を非 root・読み取り専用・capabilities 最小で動かし、特権と hostPath を禁止する',
+        roles: ['infra'],
+        joint: ['app', 'security'],
+        confirm: '基盤・運用の担当',
+        verify: 'Pod Security Admission が restricted 相当で適用され、例外に承認と期限があること',
+      },
+      {
+        measure: 'ServiceAccount の RBAC を必要な API と名前空間に限定する',
+        roles: ['infra'],
+        confirm: '基盤・運用の担当',
+        verify: 'アプリの ServiceAccount に cluster-admin 相当が無く、権限が名前空間内に収まっていること',
+      },
+      {
+        measure: 'NetworkPolicy で通信を既定拒否にし、必要な宛先だけ許可する',
+        roles: ['infra'],
+        joint: ['network'],
+        confirm: 'ネットワーク担当',
+        verify: '既定拒否の NetworkPolicy があり、許可した通信だけが通ることを確認していること',
+      },
+      {
+        measure: 'Secret はファイルとしてマウントし、環境変数やログに出さない',
+        roles: ['app'],
+        confirm: 'アプリケーション担当',
+        verify: 'Secret が環境変数で渡っておらず、ログに値が出ていないこと',
+      },
+    ],
+  },
 ];
 
 export const OWNERSHIP_MAP = new Map(OWNERSHIP.map((entry) => [entry.slug, entry]));

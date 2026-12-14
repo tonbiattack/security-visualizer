@@ -295,4 +295,26 @@ export const OWNERSHIP_EN: Record<string, OwnershipEn[]> = {
       verify: 'No long-lived access keys remain, and credential expiry is recorded',
     },
   ],
+  'container-kubernetes-security': [
+    {
+      measure: 'Run Pods as non-root with a read-only filesystem and minimal capabilities; forbid privileged and hostPath',
+      confirm: 'Platform and operations',
+      verify: 'Pod Security Admission enforces restricted-equivalent settings, and exceptions have approval and expiry',
+    },
+    {
+      measure: 'Scope the ServiceAccount RBAC to the needed APIs and namespaces',
+      confirm: 'Platform and operations',
+      verify: 'The application ServiceAccount has no cluster-admin equivalent and stays within its namespace',
+    },
+    {
+      measure: 'Default-deny with NetworkPolicy, allowing only required destinations',
+      confirm: 'Network',
+      verify: 'A default-deny NetworkPolicy exists and only allowed traffic passes',
+    },
+    {
+      measure: 'Mount Secrets as files instead of environment variables or logs',
+      confirm: 'Application owner',
+      verify: 'Secrets are not passed as environment variables and never appear in logs',
+    },
+  ],
 };

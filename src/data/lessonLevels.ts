@@ -38,6 +38,7 @@ export const LESSON_LEVELS: Record<string, Difficulty> = {
   'agent-sandbox': 'advanced',
   'rag-security': 'standard',
   'cloud-iam': 'standard',
+  'container-kubernetes-security': 'advanced',
 };
 
 export const DIFFICULTY_ORDER: Difficulty[] = ['intro', 'standard', 'advanced'];

@@ -30,13 +30,13 @@ describe('HomePage', () => {
     );
     expect(screen.getByRole('heading', { name: 'Explore lessons' })).toBeInTheDocument();
     expect(screen.getByText('HTTP and HTTPS — encrypting the wire')).toBeInTheDocument();
-    expect(screen.getByText('30 lessons')).toBeInTheDocument();
+    expect(screen.getByText('31 lessons')).toBeInTheDocument();
   });
 
-  it('30 本の教材カードを表示する', () => {
+  it('31 本の教材カードを表示する', () => {
     renderHome();
-    expect(lessonLinks()).toHaveLength(30);
-    expect(screen.getByText('30 件')).toBeInTheDocument();
+    expect(lessonLinks()).toHaveLength(31);
+    expect(screen.getByText('31 件')).toBeInTheDocument();
   });
 
   it('カテゴリで絞り込める', () => {

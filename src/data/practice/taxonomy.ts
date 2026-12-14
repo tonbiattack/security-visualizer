@@ -304,6 +304,17 @@ export const TAXONOMY: LessonTaxonomy[] = [
       { category: 'A02', level: 'partial', note: 'クラウド設定の不備として扱う。' },
     ],
   },
+  {
+    slug: 'container-kubernetes-security',
+    aliases: ['Docker', 'Kubernetes', 'コンテナ', 'Pod Security', 'RBAC', 'NetworkPolicy', '特権コンテナ'],
+    cwes: [],
+    techniques: ['非root', 'capabilities の削除', '読み取り専用FS', 'Pod Security Standards', 'NetworkPolicy', 'Secret のマウント'],
+    verify: '特権・hostPath・cluster-admin が無く、non-root・読み取り専用・通信制限・Secret の扱いが設定されているかを確認する。',
+    owasp: [
+      { category: 'A02', level: 'partial', note: 'コンテナとクラスタの設定不備として扱う。' },
+      { category: 'A01', level: 'partial', note: 'RBAC の過大な権限として A01 にも通じる。' },
+    ],
+  },
 ];
 
 export const TAXONOMY_MAP = new Map(TAXONOMY.map((item) => [item.slug, item]));

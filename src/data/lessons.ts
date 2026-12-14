@@ -50,6 +50,7 @@ const ORDER = [
   'agent-sandbox',
   'rag-security',
   'cloud-iam',
+  'container-kubernetes-security',
 ]
 
 export const LESSONS: Lesson[] = ORDER.map((slug) => {

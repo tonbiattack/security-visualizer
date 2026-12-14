@@ -53,6 +53,7 @@ export const ROADMAP_ROUTES: RoadmapRoute[] = [
       'agent-sandbox',
       'rag-security',
       'cloud-iam',
+      'container-kubernetes-security',
     ],
   },
   {
