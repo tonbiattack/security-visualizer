@@ -60,6 +60,9 @@ const ORDER = [
   'physical-security',
   'logging-monitoring',
   'devsecops-ci',
+  'ransomware-backup',
+  'toctou-race',
+  'unsafe-deserialization',
 ]
 
 export const LESSONS: Lesson[] = ORDER.map((slug) => {

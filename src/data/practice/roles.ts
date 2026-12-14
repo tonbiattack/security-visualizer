@@ -571,6 +571,27 @@ export const OWNERSHIP: LessonOwnership[] = [
       { measure: '退職・紛失時の失効と廃棄手順を決める', roles: ['infra'], confirm: '基盤・運用の担当', verify: '手順と記録が実在すること' },
     ],
   },
+  {
+    slug: 'ransomware-backup',
+    items: [
+      { measure: '不変・オフラインのコピーを運用する', roles: ['app'], confirm: 'アプリケーション担当', verify: '手順と実装が実在すること' },
+      { measure: '復旧演習と RTO を決める', roles: ['infra'], confirm: '基盤・運用の担当', verify: '設定と記録が実在すること' },
+    ],
+  },
+  {
+    slug: 'toctou-race',
+    items: [
+      { measure: '確認と使用を原子的な操作にする', roles: ['app'], confirm: 'アプリケーション担当', verify: '手順と実装が実在すること' },
+      { measure: '同時実行のロックと再検証を実装する', roles: ['infra'], confirm: '基盤・運用の担当', verify: '設定と記録が実在すること' },
+    ],
+  },
+  {
+    slug: 'unsafe-deserialization',
+    items: [
+      { measure: '信頼できないデータをデータとして読む', roles: ['app'], confirm: 'アプリケーション担当', verify: '手順と実装が実在すること' },
+      { measure: '許可リスト・署名・サイズ上限を設定する', roles: ['infra'], confirm: '基盤・運用の担当', verify: '設定と記録が実在すること' },
+    ],
+  },
 ];
 
 export const OWNERSHIP_MAP = new Map(OWNERSHIP.map((entry) => [entry.slug, entry]));

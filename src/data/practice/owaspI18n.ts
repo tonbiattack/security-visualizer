@@ -110,4 +110,8 @@ export const OWASP_NOTE_EN: Record<string, string> = {
   'logging-monitoring:A09': 'Direct: missing logging and monitoring.',
   'logging-monitoring:A02': 'Storage and retention configuration.',
   'physical-security:A02': 'Site and operational configuration.',
+  'ransomware-backup:A02': 'Backup configuration weaknesses.',
+  'toctou-race:A01': 'Access-control race.',
+  'unsafe-deserialization:A08': 'Direct: data-integrity failure.',
+  'unsafe-deserialization:A03': 'Can end in arbitrary code execution.',
 };

@@ -46,6 +46,9 @@ export const LESSON_LEVELS: Record<string, Difficulty> = {
   'email-security': 'standard',
   'phishing-human': 'intro',
   'devsecops-ci': 'standard',
+  'ransomware-backup': 'standard',
+  'toctou-race': 'standard',
+  'unsafe-deserialization': 'standard',
   'logging-monitoring': 'standard',
   'physical-security': 'intro',
 };

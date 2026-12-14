@@ -359,4 +359,16 @@ export const OWNERSHIP_EN: Record<string, OwnershipEn[]> = {
     { measure: 'Run per-person entry control with records', confirm: 'Site owner', verify: 'Entry records identify people' },
     { measure: 'Define revocation and disposal procedures', confirm: 'Infra owner', verify: 'Departure and loss are revoked quickly' },
   ],
+  'ransomware-backup': [
+    { measure: 'Backups are immutable and offline', confirm: 'App owner', verify: 'Procedure and code exist' },
+    { measure: 'Restore drills measure RTO', confirm: 'Infra owner', verify: 'Config and records exist' },
+  ],
+  'toctou-race': [
+    { measure: 'Check and use are one atomic step', confirm: 'App owner', verify: 'Procedure and code exist' },
+    { measure: 'Locks and re-validation exist', confirm: 'Infra owner', verify: 'Config and records exist' },
+  ],
+  'unsafe-deserialization': [
+    { measure: 'Untrusted input is read as data', confirm: 'App owner', verify: 'Procedure and code exist' },
+    { measure: 'Allowlist, signature and size caps exist', confirm: 'Infra owner', verify: 'Config and records exist' },
+  ],
 };

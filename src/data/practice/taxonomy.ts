@@ -412,6 +412,37 @@ export const TAXONOMY: LessonTaxonomy[] = [
       { category: 'A02', level: 'partial', note: '拠点と運用の設定不備として扱う。' },
     ],
   },
+  {
+    slug: 'ransomware-backup',
+    aliases: ['ransomware-backup'],
+    cwes: [],
+    techniques: ['不変バックアップ', 'オフラインコピー', '復旧演習', '分離', '検知'],
+    verify: '設定と実装の実態を確認する。',
+    owasp: [
+      { category: 'A02', level: 'partial', note: 'バックアップ設定の不備として扱う。' },
+    ],
+  },
+  {
+    slug: 'toctou-race',
+    aliases: ['toctou-race'],
+    cwes: [],
+    techniques: ['TOCTOU', '排他的作成', '原子的 rename', '再検証', 'ロック'],
+    verify: '設定と実装の実態を確認する。',
+    owasp: [
+      { category: 'A01', level: 'partial', note: 'アクセス制御の競合として扱う。' },
+    ],
+  },
+  {
+    slug: 'unsafe-deserialization',
+    aliases: ['unsafe-deserialization'],
+    cwes: [],
+    techniques: ['許可リスト', '署名検証', 'JSON 固定', 'サイズ上限', '依存更新'],
+    verify: '設定と実装の実態を確認する。',
+    owasp: [
+      { category: 'A08', level: 'direct', note: 'データ完全性の失敗。' },
+      { category: 'A03', level: 'partial', note: '任意コード実行につながる。' },
+    ],
+  },
 ];
 
 export const TAXONOMY_MAP = new Map(TAXONOMY.map((item) => [item.slug, item]));
