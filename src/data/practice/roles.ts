@@ -542,6 +542,14 @@ export const OWNERSHIP: LessonOwnership[] = [
       { measure: '送金・権限変更の依頼は別経路で確認する', roles: ['app'], confirm: 'アプリケーション担当', verify: 'メールだけで手続きが完了しないこと' },
     ],
   },
+  {
+    slug: 'phishing-human',
+    items: [
+      { measure: 'ワンクリックで報告できる経路を用意し、報告を歓迎する', roles: ['security'], confirm: 'セキュリティ担当', verify: '報告が数分で届き、分析結果が返ること' },
+      { measure: '送金・権限変更は別経路の確認を必須にする', roles: ['app'], confirm: 'アプリケーション担当', verify: 'メールだけで完了する手続きが無いこと' },
+      { measure: '重要操作にパスキーと承認を要求する', roles: ['infra'], confirm: '基盤・運用の担当', verify: '偽サイトでは認証できず、承認が残ること' },
+    ],
+  },
 ];
 
 export const OWNERSHIP_MAP = new Map(OWNERSHIP.map((entry) => [entry.slug, entry]));

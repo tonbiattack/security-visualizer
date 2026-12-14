@@ -44,6 +44,7 @@ export const LESSON_LEVELS: Record<string, Difficulty> = {
   'mfa-passkeys': 'standard',
   'dns-security': 'standard',
   'email-security': 'standard',
+  'phishing-human': 'intro',
 };
 
 export const DIFFICULTY_ORDER: Difficulty[] = ['intro', 'standard', 'advanced'];

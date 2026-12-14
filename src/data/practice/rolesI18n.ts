@@ -342,4 +342,9 @@ export const OWNERSHIP_EN: Record<string, OwnershipEn[]> = {
     { measure: 'Register and monitor lookalike domains so display names are not trusted alone', confirm: 'Security owner', verify: 'Monitoring and reporting for lookalike domains exist' },
     { measure: 'Confirm payment and permission changes through another channel', confirm: 'Application owner', verify: 'No workflow completes from email alone' },
   ],
+  'phishing-human': [
+    { measure: 'Provide a one-click reporting path and welcome reports', confirm: 'Security owner', verify: 'Reports arrive within minutes and get analysis' },
+    { measure: 'Require out-of-band confirmation for payments and permission changes', confirm: 'Application owner', verify: 'No process completes from email alone' },
+    { measure: 'Require passkeys and approvals for critical actions', confirm: 'Infrastructure owner', verify: 'Phishing sites cannot authenticate and approvals are logged' },
+  ],
 };

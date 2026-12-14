@@ -370,6 +370,16 @@ export const TAXONOMY: LessonTaxonomy[] = [
       { category: 'A07', level: 'partial', note: 'なりすましと認証の失敗に関係する。' },
     ],
   },
+  {
+    slug: 'phishing-human',
+    aliases: ['フィッシング', 'ソーシャルエンジニアリング', 'SMS', '電話', 'QR'],
+    cwes: [],
+    techniques: ['緊急性', '権威', '似たドメイン', '別経路での確認', '報告'],
+    verify: '報告経路・別経路での確認・パスキーの有無を確認する。',
+    owasp: [
+      { category: 'A07', level: 'partial', note: '認証情報の窃取となりすましに関係する。' },
+    ],
+  },
 ];
 
 export const TAXONOMY_MAP = new Map(TAXONOMY.map((item) => [item.slug, item]));

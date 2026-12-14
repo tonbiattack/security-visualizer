@@ -104,4 +104,5 @@ export const OWASP_NOTE_EN: Record<string, string> = {
   'dns-security:A07': 'Authentication of the domain management account.',
   'email-security:A02': 'Treated as email authentication configuration.',
   'email-security:A07': 'Related to spoofing and authentication failures.',
+  'phishing-human:A07': 'Related to credential theft and impersonation.',
 };

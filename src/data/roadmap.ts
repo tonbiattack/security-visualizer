@@ -59,6 +59,7 @@ export const ROADMAP_ROUTES: RoadmapRoute[] = [
       'mfa-passkeys',
       'dns-security',
       'email-security',
+      'phishing-human',
     ],
   },
   {
