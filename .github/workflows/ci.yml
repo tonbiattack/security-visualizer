@@ -28,6 +28,7 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run check:static
+      - run: npm run check:readme
 
   e2e:
     name: E2E・アクセシビリティ
