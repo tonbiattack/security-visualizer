@@ -16,6 +16,7 @@ import { SearchPage } from './pages/SearchPage';
 import { TriagePage } from './pages/TriagePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ReviewPage } from './pages/ReviewPage';
+import { ScenarioPage } from './pages/ScenarioPage';
 import { ComparePage } from './pages/ComparePage';
 import { BuilderPage } from './pages/BuilderPage';
 import { CasesPage } from './pages/CasesPage';
@@ -165,6 +166,7 @@ function Shell() {
           <Route path="/practice/search" element={<SearchPage />} />
           <Route path="/review" element={<ReviewPage />} />
           <Route path="/compare" element={<ComparePage />} />
+          <Route path="/practice/scenarios" element={<ScenarioPage />} />
           <Route path="/build" element={<BuilderPage />} />
           <Route path="/cases" element={<CasesPage />} />
           <Route path="/cves" element={<CvesPage />} />

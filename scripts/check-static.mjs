@@ -55,6 +55,7 @@ const ROUTES = [
   'practice/owners',
   'practice/owasp',
   'practice/search',
+  'practice/scenarios',
   'review',
   'compare',
   'build',

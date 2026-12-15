@@ -65,6 +65,17 @@ const TOOLS: Tool[] = [
     },
   },
   {
+    to: '/practice/scenarios',
+    ja: {
+      title: '総合シナリオ演習',
+      body: '架空の構成図・制約・ログ・診断指摘から、信頼境界・リスク・対策の位置づけ・追加確認を順に判断する。',
+    },
+    en: {
+      title: 'Scenario exercises',
+      body: 'Judge trust boundaries, risk, what a change does and what to confirm from fictional diagrams, constraints, logs and findings.',
+    },
+  },
+  {
     to: '/review',
     ja: { title: '設計レビュー', body: '構成の条件から、確認項目・理由・確認方法・教材リンク・出典をまとめる。' },
     en: {

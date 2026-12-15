@@ -26,6 +26,7 @@ test.describe('learning roadmap', () => {
     await expect(page).toHaveURL(/route=/);
     const active = chips.locator('.chip.is-active');
     await expect(active).toHaveAttribute('aria-pressed', 'true');
+    await expect(active).toHaveText('攻撃の流れで');
     await expect(page.locator('.roadmap-route__head h2')).toHaveText(await active.innerText());
   });
 

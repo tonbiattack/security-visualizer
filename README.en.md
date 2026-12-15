@@ -16,7 +16,7 @@ Everything runs in the browser. There is no scanning, exploitation or probing of
 <!-- lesson-count:end -->
 - **Finding finder**: look up a lesson from a finding name, alias or CWE number in a report (25 entries). CVE numbers are not treated as a classification.
 - **Risk assessment**: answer questions about a real configuration and get the conditions, reasons, remaining risk and sources for 12 themes, with a level (low / medium / high / urgent).
-- **Practice tools**: architecture simulator, defenses comparison, findings triage, impact chains, owner roles, OWASP Top 10 mapping, cross search, design-review checklist, before/after comparison and a diagram builder.
+- **Practice tools**: architecture simulator, defenses comparison, findings triage, impact chains, owner roles, OWASP Top 10 mapping, cross search, design-review checklist, before/after comparison, scenario exercises and a diagram builder.
 - **Quiz and incident cases**: what to check first in a given situation, and six real incidents built from primary sources — with confirmed facts, unknowns, roles, timelines, source links and a last-checked date, kept separate from generalised scenarios.
 - **Learning roadmap**: five routes (basics, attack flow, defenses, crypto and auth, AI) with per-lesson not-started / learning / done progress kept in the browser. The order is suggested, never enforced.
 - **Lesson graph**: prerequisites, related concepts, follow-on lessons and practice chains around a chosen lesson, with category filtering, an overview, a suggested order and links to the lessons. Relations come from lesson data, the roadmap and practice scenarios; tests check for prerequisite cycles and missing lesson ids.
@@ -89,7 +89,7 @@ Difficulty levels (Intro/Standard/Advanced) and the beginner guide shown at the 
 
 ## Language
 
-The UI shell, home page, lesson titles and summaries, About, every practice tool (architecture simulator, defenses, attack chains, triage, diagram builder, design review, before/after comparison), the risk check, the cross-cutting search, OWASP mapping, fix ownership, quiz and incident cases are available in Japanese and English. The bodies of all 43 lessons are translated, including the diagram labels, simulations and code notes. The cross-cutting search excludes Japanese-only glossary terms in English mode.
+The UI shell, home page, lesson titles and summaries, About, every practice tool (architecture simulator, defenses, attack chains, triage, diagram builder, design review, before/after comparison, scenario exercises), the risk check, the cross-cutting search, OWASP mapping, fix ownership, quiz and incident cases are available in Japanese and English. The bodies of all 43 lessons are translated, including the diagram labels, simulations and code notes. The cross-cutting search excludes Japanese-only glossary terms in English mode.
 
 - URL: `/en/` is English, `/` is Japanese. The URL wins over a saved preference, which wins over the browser language.
 - Switching language keeps you on the same lesson or tool.
