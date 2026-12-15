@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   CASE_STUDIES,
   INCIDENT_KIND_LABELS,
+  LESSON_RELATION_LABELS,
   REAL_INCIDENTS,
   filterIncidents,
   incidentById,
+  incidentsForLesson,
+  lessonsForIncident,
   type RealIncident,
 } from './cases';
 import { LESSONS } from './lessons';
@@ -102,6 +105,50 @@ describe('real incident data', () => {
         expect(slugs.has(slug)).toBe(true);
       }
     }
+  });
+
+  it('provides a bilingual reason for every linked lesson and no extra relation keys', () => {
+    for (const incident of REAL_INCIDENTS) {
+      const linked = Array.from(new Set([incident.primaryLesson, ...incident.relatedLessons]));
+      expect(Object.keys(incident.lessonRelations).sort()).toEqual([...linked].sort());
+      for (const slug of linked) {
+        const relation = incident.lessonRelations[slug];
+        expect(relation).toBeDefined();
+        expect(['direct', 'learning']).toContain(relation!.type);
+        expect(relation!.reason.ja.trim().length).toBeGreaterThan(10);
+        expect(relation!.reason.en.trim().length).toBeGreaterThan(10);
+        expect(JAPANESE.test(relation!.reason.en)).toBe(false);
+        expect(LESSON_RELATION_LABELS[relation!.type].ja.length).toBeGreaterThan(0);
+        expect(LESSON_RELATION_LABELS[relation!.type].en.length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('orders incident-to-lesson links with the primary lesson first', () => {
+    for (const incident of REAL_INCIDENTS) {
+      const links = lessonsForIncident(incident);
+      expect(links[0]?.slug).toBe(incident.primaryLesson);
+      expect(links[0]?.role).toBe('primary');
+      expect(new Set(links.map((link) => link.slug))).toEqual(
+        new Set([incident.primaryLesson, ...incident.relatedLessons]),
+      );
+      for (const link of links) {
+        expect(link.relation).toBe(incident.lessonRelations[link.slug]);
+      }
+    }
+  });
+
+  it('reverse-looks up real incidents from every linked lesson', () => {
+    for (const incident of REAL_INCIDENTS) {
+      for (const slug of [incident.primaryLesson, ...incident.relatedLessons]) {
+        const links = incidentsForLesson(slug);
+        const found = links.find((link) => link.incident.id === incident.id);
+        expect(found).toBeDefined();
+        expect(found?.role).toBe(incident.primaryLesson === slug ? 'primary' : 'related');
+        expect(found?.relation).toBe(incident.lessonRelations[slug]);
+      }
+    }
+    expect(incidentsForLesson('xss')).toEqual([]);
   });
 
   it('has a bilingual label for every incident kind', () => {

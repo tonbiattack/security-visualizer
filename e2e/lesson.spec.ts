@@ -117,5 +117,26 @@ test.describe('教材ページ', () => {
     await page.getByRole('group', { name: '検証の方法' }).getByRole('radio', { name: 'URL 解析' }).check();
     await expect(page.getByText(/外部への遷移を拒否しました/)).toBeVisible();
   });
+
+  test('教材から関連する実在事故の個別ケースへ移動できる', async ({ page }) => {
+    await page.goto('/#/lessons/defense-in-depth');
+    const section = page.locator('#incidents');
+    await expect(section.getByRole('heading', { level: 2, name: /関連する実在事故/ })).toBeVisible();
+    await expect(
+      section.getByRole('heading', { level: 3, name: 'サントリーホールディングス株式会社' }),
+    ).toBeVisible();
+    await expect(section.getByText('一般的な学習上の関連').first()).toBeVisible();
+    await expect(
+      section.getByRole('link', { name: '個別ケース: /cases?case=suntory-cloud-files' }),
+    ).toBeVisible();
+
+    await section
+      .getByRole('link', { name: '個別ケース: /cases?case=suntory-cloud-files' })
+      .click();
+    await expect(page).toHaveURL(/#\/cases\?case=suntory-cloud-files/);
+    const card = page.locator('#incident-suntory-cloud-files');
+    await expect(card).toBeVisible();
+    await expect(card).toBeFocused();
+  });
 });
 
