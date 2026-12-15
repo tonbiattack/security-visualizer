@@ -2780,6 +2780,16 @@ kbd {
 .owasp-card__cwes { margin: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: baseline; }
 .coverage { display: inline-block; margin-left: 0.4rem; padding: 0.02rem 0.4rem; border: 1px solid var(--rule-strong); font-size: 0.7rem; color: var(--ink-3); }
 .coverage--direct { border-color: var(--accent); color: var(--accent); }
+.coverage--partial { border-color: var(--warn); color: var(--warn); }
+.coverage--none { border-color: var(--rule-strong); color: var(--ink-3); }
+.syllabus-counts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.8rem 0 0; padding: 0; list-style: none; }
+.syllabus-count { padding: 0.3rem 0.7rem; border: 1px solid var(--rule-strong); font-size: 0.84rem; color: var(--ink-2); }
+.syllabus-count strong { font-family: var(--font-mono); font-size: 0.95rem; color: var(--ink); }
+.syllabus-count--direct { border-color: var(--accent); }
+.syllabus-count--partial { border-color: var(--warn); }
+.syllabus-major { margin-top: 1.6rem; }
+.syllabus-major__title { display: flex; align-items: baseline; gap: 0.6rem; margin: 0 0 0.7rem; font-size: 1.02rem; }
+.syllabus-major__no { font-family: var(--font-mono); font-size: 0.82rem; color: var(--accent); }
 .cwe { font-family: var(--font-mono); font-size: 0.76rem; text-decoration-color: var(--rule-strong); }
 
 .arch-form { display: grid; gap: 1rem; }

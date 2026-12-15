@@ -289,6 +289,13 @@ export function RoadmapPage() {
           ? 'Progress is stored only in this browser and is shared by the same lesson across every route. It is separate from quiz history.'
           : '進捗はこのブラウザ内にだけ保存され、どのルートでも同じ教材の進捗として共有されます。クイズの履歴とは別に管理されます。'}
       </p>
+      <p className="note">
+        <Link to="/syllabus">
+          {en
+            ? 'See how the lessons map to the Information Security Specialist Examination syllabus'
+            : '情報処理安全確保支援士試験のシラバスとの対応を見る'}
+        </Link>
+      </p>
     </div>
   );
 }

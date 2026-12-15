@@ -131,6 +131,7 @@ test.describe('実務で使う', () => {
   '/#/cases/timeline',
       '/#/cases/compare-incidents',
       '/#/review/ai',
+      '/#/syllabus',
     ]) {
       await page.goto(path);
       expect(await seriousViolations(page), path).toEqual([]);
@@ -239,6 +240,7 @@ test.describe('実務で使う', () => {
     await expect(page.getByRole('link', { name: '株式会社プレイド（KARTE）' }).first()).toBeVisible();
     await expect(page.getByRole('link', { name: '日本経済新聞社' }).first()).toBeVisible();
     await page.getByRole('button', { name: '条件をクリア' }).click();
+    await expect(page.getByText('6 件の事故 / 5 件のイベントを表示（収録 6 件 / 5 件）')).toBeVisible();
     await page.getByLabel('役割').selectOption('customer');
     await expect(page.getByText('2 件の事故 / 2 件のイベントを表示（収録 6 件 / 5 件）')).toBeVisible();
     await page.goto('/');
@@ -247,6 +249,20 @@ test.describe('実務で使う', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Compare similar real incidents across companies');
     await expect(page.getByRole('heading', { name: /Cross-company comparison table/ })).toBeVisible();
   });
+  test('支援士試験の対応表は版・確認日・対応教材・未収録を表示する', async ({ page }) => {
+    await page.goto('/#/syllabus');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('情報処理安全確保支援士試験と教材の対応');
+    await expect(page.getByText('Ver.2.1', { exact: true })).toBeVisible();
+    await expect(page.getByText('2026-12-16')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 4, name: 'セキュアプログラミング' })).toBeVisible();
+    await expect(page.getByRole('link', { name: '学習ロードマップを見る' })).toBeVisible();
+    await page.goto('/');
+    const root = new URL(page.url()).pathname;
+    await page.goto(`${root}en/#/syllabus`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Information security specialist exam and lesson mapping');
+    await expect(page.getByRole('heading', { level: 4, name: 'Secure programming' })).toBeVisible();
+  });
+
   test('AI・LLM 設計レビューは条件に応じて確認項目と残存リスクを表示する', async ({ page }) => {
     await page.goto('/#/review/ai');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('AI・LLM システム向け設計レビュー');

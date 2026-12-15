@@ -127,6 +127,7 @@ const ROUTES = [
   ['cases/compare-incidents', '同種の実在事故を企業横断で比較', '事故種別・信頼境界・原因・影響・対応・教訓を企業をまたいで比較し、同一イベントの重複集計を避けます。', 'Compare similar real incidents across companies', 'Compare kind, trust boundary, cause, impact, response and lessons across companies without double-counting the same event.'],
   ['quiz', '実務クイズ', '状況に対して、まず何を確認するかを問うクイズです。', 'Practice quiz', 'Quiz yourself on what to check first in a given situation.'],
   ['roadmap', '学習ロードマップ', '読む順の候補と、教材ごとの進捗をまとめています。順番は強制ではありません。', 'Learning roadmap', 'Suggested reading order with per-lesson progress. The order is not enforced.'],
+  ['syllabus', '支援士試験 対応表', '情報処理安全確保支援士試験のシラバスと教材の対応を整理しています。', 'Specialist exam mapping', 'Map the Information Security Specialist Examination syllabus to lessons.'],
   ['mastery', '習熟度マップ', '教材の進捗とクイズ履歴から、カテゴリ別の回答数・正答率・復習先をまとめています。', 'Mastery map', 'Lesson progress and quiz history by category, with answers, correct rates and review links.'],
   ['graph', '教材の関連図', '教材どうしの前提知識・関連概念・発展教材・演習の連鎖を表示します。', 'Lesson graph', 'Prerequisites, related concepts, follow-on lessons and practice chains between lessons.'],
   ['glossary', '用語集', '教材本文で説明している用語を、1 文の定義と教材への導線でまとめています。', 'Glossary', 'Terms explained in the lessons, with one-sentence definitions and links to the lessons.'],
