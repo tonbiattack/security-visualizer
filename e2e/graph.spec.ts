@@ -31,9 +31,9 @@ test.describe('教材の関連図', () => {
     const chips = page.getByRole('group', { name: 'カテゴリで絞り込み' });
     await chips.getByRole('button', { name: '認証と認可' }).click();
     const select = page.getByRole('combobox', { name: '表示する教材' });
+    await expect.poll(async () => (await select.locator('option').allTextContents()).length).toBeLessThan(43);
     const options = await select.locator('option').allTextContents();
     expect(options.length).toBeGreaterThan(0);
-    expect(options.length).toBeLessThan(43);
     await expect(page.getByRole('button', { name: '認証と認可' })).toHaveAttribute('aria-pressed', 'true');
 
     await select.selectOption('jwt');
