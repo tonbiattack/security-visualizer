@@ -1,4 +1,10 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+/** 配信ルート（ローカルは / 、GitHub Actions は /security-visualizer/）。 */
+async function siteRoot(page: Page): Promise<string> {
+  await page.goto('/');
+  return new URL(page.url()).pathname;
+}
 
 test.describe('用語集', () => {
   test('ナビから開き、用語を検索して教材へ移動できる', async ({ page }) => {
@@ -16,7 +22,8 @@ test.describe('用語集', () => {
   });
 
   test('英語表示では英語の用語で引ける', async ({ page }) => {
-    await page.goto('./en/#/glossary');
+    const root = await siteRoot(page);
+    await page.goto(`${root}en/#/glossary`);
     await expect(page.getByRole('heading', { level: 1, name: /Look up the words/ })).toBeVisible();
     await page.getByRole('searchbox').fill('clickjacking');
     await expect(page.getByRole('heading', { level: 2, name: 'Clickjacking' })).toBeVisible();

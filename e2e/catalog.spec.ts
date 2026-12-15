@@ -48,6 +48,8 @@ test.describe('難易度と入門ガイド（#82）', () => {
     expect(page.url()).toContain('level=intro');
     const cards = page.getByRole('link', { name: /教材を開く/ });
     await expect(cards.first()).toBeVisible();
+    // 絞り込みの再描画を待ってから件数を数える（URL は先に変わる）。
+    await expect.poll(async () => cards.count()).toBeLessThan(43);
     const count = await cards.count();
     expect(count).toBeGreaterThan(0);
     await expect(page.getByText(`${count} 件`)).toBeVisible();
