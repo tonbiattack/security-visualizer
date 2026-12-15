@@ -33,6 +33,10 @@ test.describe('アクセシビリティ', () => {
     await page.goto('/#/glossary');
     expect(await seriousViolations(page)).toEqual([]);
   });
+  test('教材の関連図に重大な違反が無い', async ({ page }) => {
+    await page.goto('/#/graph');
+    expect(await seriousViolations(page)).toEqual([]);
+  });
 
 
   test('リスク判定に重大な違反が無い', async ({ page }) => {

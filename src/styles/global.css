@@ -3981,3 +3981,267 @@ kbd {
     font-size: 1.18rem;
   }
 }
+
+/* ---- 教材の関連図 (#84) ---- */
+.graph {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.graph-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.graph__select {
+  max-width: 560px;
+}
+
+.graph-overview,
+.graph-focus {
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--surface);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.graph-overview h2,
+.graph-focus h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.graph-overview__note {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.graph-overview__group h3 {
+  margin: 8px 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.graph-overview__count,
+.graph-neighbors__count {
+  color: var(--ink-3);
+  font-weight: 400;
+}
+
+.graph-overview__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.graph-overview__item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+  padding: 4px 0;
+  border-bottom: 1px dotted var(--rule);
+  font-size: 14px;
+}
+
+.graph-overview__item.is-current a {
+  font-weight: 600;
+}
+
+.graph-overview__item a {
+  color: var(--ink);
+}
+
+.graph-overview__item a:hover {
+  color: var(--accent);
+}
+
+.graph-overview__meta {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.graph-focus__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+
+.graph-focus__open {
+  font-size: 13px;
+}
+
+.graph-diagram {
+  margin: 0;
+  border: 1px solid var(--rule);
+  background: var(--paper-2);
+  padding: 10px;
+}
+
+.graph-diagram__svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.graph-diagram__line {
+  stroke-width: 1.4;
+}
+
+.graph-diagram__line--prerequisite {
+  stroke: var(--accent);
+}
+
+.graph-diagram__line--related {
+  stroke: var(--ink-3);
+  stroke-dasharray: 4 4;
+}
+
+.graph-diagram__line--defense {
+  stroke: var(--accent-2);
+  stroke-dasharray: 2 4;
+}
+
+.graph-diagram__node rect {
+  fill: var(--paper-2);
+  stroke: var(--rule-strong);
+  stroke-width: 1.2;
+}
+
+.graph-diagram__node text {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  fill: var(--ink);
+}
+
+.graph-diagram__node--prerequisite rect {
+  stroke: var(--accent);
+}
+
+.graph-diagram__node--related rect {
+  stroke: var(--ink-3);
+}
+
+.graph-diagram__node--defense rect {
+  stroke: var(--accent-2);
+}
+
+.graph-diagram__node--center rect {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+
+.graph-diagram__node--center text {
+  font-weight: 600;
+}
+
+.graph-diagram__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.graph-legend__item::before {
+  content: '';
+  display: inline-block;
+  width: 18px;
+  height: 0;
+  border-top: 2px solid var(--ink-3);
+  vertical-align: middle;
+  margin-right: 6px;
+}
+
+.graph-legend__item--prerequisite::before {
+  border-color: var(--accent);
+}
+
+.graph-legend__item--related::before {
+  border-top-style: dashed;
+  border-color: var(--ink-3);
+}
+
+.graph-legend__item--defense::before {
+  border-top-style: dotted;
+  border-color: var(--accent-2);
+}
+
+.graph-neighbors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 28px;
+}
+
+.graph-neighbors__group h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.graph-neighbors__group ul,
+.graph-order {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.graph-neighbors__none {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.graph-order__current {
+  color: var(--ink-3);
+  font-size: 12px;
+  margin-left: 8px;
+}
+
+.graph-foot {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 12px;
+  border-left: 2px solid var(--rule);
+  padding-left: 10px;
+}
+
+.graph-empty {
+  color: var(--ink-3);
+}
+
+@media (max-width: 700px) {
+  .graph-neighbors {
+    grid-template-columns: 1fr;
+  }
+
+  .graph-overview__item {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .graph-diagram {
+    overflow-x: auto;
+  }
+
+  .graph-diagram__svg {
+    min-width: 640px;
+  }
+}
