@@ -303,7 +303,7 @@ scripts/                     静的ページ・サイトマップ・OGP 画像�
 
 教材とリスク判定は、MDN・OWASP Cheat Sheet・RFC を一次資料として定期的に点検しています。
 2026-12-05 のレビュー結果、修正した箇所、未確認の事項は [docs/REVIEW.md](docs/REVIEW.md) にまとめています。
-2026-12-14 に点検した 21 教材の結果は [docs/LESSON_REVIEW.md](docs/LESSON_REVIEW.md) に記録しています（対象と未確認の範囲は同ファイル参照。表記の揺れはテストで固定）。
+2026-12-14 と 2026-12-15 に点検した 39 教材の結果は [docs/LESSON_REVIEW.md](docs/LESSON_REVIEW.md) に記録しています（対象と未確認の範囲は同ファイル参照。表記の揺れはテストで固定）。
 初学者向けの難易度（入門/標準/上級）と教材冒頭の用語案内は [docs/BEGINNER_GUIDE.md](docs/BEGINNER_GUIDE.md) にまとめています。一覧の「難易度」で絞り込めます。
 実務クイズの追加問題と判断の根拠は [docs/QUIZ.md](docs/QUIZ.md) に記録しています。
 内容の誤りや古くなった記述を見つけた場合は、Issue で知らせてください。

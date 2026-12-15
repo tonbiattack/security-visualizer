@@ -85,7 +85,7 @@ Short GIFs show the diagram in motion, with burned-in captions in each language.
 To regenerate: start the site with `npm run preview`, then run `node scripts/make-demo-gif.mjs http://127.0.0.1:4188 csrf` (arguments: base URL and lesson slug). The GIFs are written to `docs/media/`.
 ## Review notes
 
-The technical claims and the Japanese/English structure of the 21 reviewed lessons (December 2026) are in [docs/LESSON_REVIEW.md](docs/LESSON_REVIEW.md) (Japanese; the scope and unchecked items are in that file); spelling consistency is enforced by `src/lessons/consistency.test.ts`.
+The technical claims and the Japanese/English structure of the 39 reviewed lessons (December 2026) are in [docs/LESSON_REVIEW.md](docs/LESSON_REVIEW.md) (Japanese; the scope and unchecked items are in that file); spelling consistency is enforced by `src/lessons/consistency.test.ts`.
 Difficulty levels (Intro/Standard/Advanced) and the beginner guide shown at the top of lessons are described in [docs/BEGINNER_GUIDE.md](docs/BEGINNER_GUIDE.md) (Japanese). The catalog can be filtered by difficulty.
 
 ## Language
