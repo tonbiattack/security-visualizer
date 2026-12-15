@@ -1,0 +1,431 @@
+import type { Localized } from './cases.ts';
+
+export type IncidentLessonTagId =
+  | 'least-privilege'
+  | 'data-minimization'
+  | 'vendor-management'
+  | 'environment-isolation'
+  | 'monitoring'
+  | 'recovery'
+  | 'credential-management'
+  | 'access-review'
+  | 'authentication'
+  | 'incident-response';
+
+export type LessonTagBasis = 'published' | 'learning';
+
+export interface IncidentLessonTag {
+  id: IncidentLessonTagId;
+  label: Localized;
+  summary: Localized;
+  /** 関連する教材の slug。 */
+  lessons: string[];
+  /** 関連する設計レビュー項目の id（src/lib/review.ts）。 */
+  reviewItems: string[];
+  /** 関連するクイズ問題の id（src/data/quiz.ts / quizNew.ts）。 */
+  quizIds: string[];
+  /** 関連する OWASP Top 10:2025 のカテゴリ id。 */
+  owasp: string[];
+  /** 関連する CWE 番号。 */
+  cwes: string[];
+}
+
+export interface IncidentLessonTagLink {
+  tagId: IncidentLessonTagId;
+  /** published: 公表された原因・対策に基づく。learning: 一般的な学習上の教訓。 */
+  basis: LessonTagBasis;
+  reason: Localized;
+}
+
+export const LESSON_TAG_BASIS_LABELS: Record<LessonTagBasis, Localized> = {
+  published: { ja: '公表された原因・対策', en: 'Published cause or response' },
+  learning: { ja: '学習上の教訓', en: 'Learning takeaway' },
+};
+
+export const INCIDENT_LESSON_TAGS: IncidentLessonTag[] = [
+  {
+    id: 'least-privilege',
+    label: { ja: '最小権限', en: 'Least privilege' },
+    summary: {
+      ja: '権限・鍵・トークンを、その処理に必要な範囲だけに絞る。侵害されても単独で大きな操作やデータ取得に使えないようにする。',
+      en: 'Limit permissions, keys and tokens to what the task needs, so a single compromise cannot perform broad actions or read unrelated data.',
+    },
+    lessons: ['session-idor', 'cloud-iam', 'zero-trust', 'mcp-tool-security'],
+    reviewItems: ['authz-admin', 'db-privilege'],
+    quizIds: ['q2', 'q13', 'q16', 'q19'],
+    owasp: ['A01'],
+    cwes: ['CWE-639'],
+  },
+  {
+    id: 'data-minimization',
+    label: { ja: 'データ最小化', en: 'Data minimisation' },
+    summary: {
+      ja: '集める・保存する・外部に渡すデータを必要な範囲に絞る。テスト環境や委託先、生成AIへの入力に本番データを置かない。',
+      en: 'Collect, store and share only the data you need. Do not put production data in test environments, vendor systems or generative AI prompts.',
+    },
+    lessons: ['cloud-iam', 'rag-security', 'ai-data-handling', 'logging-monitoring'],
+    reviewItems: ['data-personal', 'external-calls'],
+    quizIds: ['q15', 'q16'],
+    owasp: [],
+    cwes: [],
+  },
+  {
+    id: 'vendor-management',
+    label: { ja: '委託先管理', en: 'Vendor management' },
+    summary: {
+      ja: '委託先・再委託先の権限、契約終了後のデータ削除、侵害時の連絡と影響範囲の確認を事前に決める。',
+      en: 'Agree in advance on vendor and subprocessor access, data deletion after contract end, and how incidents and impact are reported.',
+    },
+    lessons: ['dependency-risk', 'software-supply-chain', 'mcp-tool-security', 'ai-data-handling'],
+    reviewItems: ['external-calls'],
+    quizIds: ['q13', 'q18'],
+    owasp: ['A03'],
+    cwes: ['CWE-1104', 'CWE-1395'],
+  },
+  {
+    id: 'environment-isolation',
+    label: { ja: '環境分離', en: 'Environment isolation' },
+    summary: {
+      ja: 'テスト環境・開発環境・本番環境を分け、テスト環境に本番同等のデータや権限を持ち込まない。',
+      en: 'Separate test, development and production environments, and avoid carrying production-equivalent data or permissions into test systems.',
+    },
+    lessons: ['defense-in-depth', 'reverse-proxy-tls', 'container-kubernetes-security', 'zero-trust'],
+    reviewItems: ['exposure-intranet', 'network-flat'],
+    quizIds: ['q17', 'q19'],
+    owasp: ['A02'],
+    cwes: [],
+  },
+  {
+    id: 'monitoring',
+    label: { ja: '監視', en: 'Monitoring' },
+    summary: {
+      ja: '異常を検知できるログとアラートを用意し、検知から確認・公表までの時間を測る。',
+      en: 'Keep logs and alerts that can detect anomalies, and measure the time from detection to confirmation and disclosure.',
+    },
+    lessons: ['logging-monitoring', 'error-information-leak'],
+    reviewItems: [],
+    quizIds: ['q25'],
+    owasp: ['A09'],
+    cwes: [],
+  },
+  {
+    id: 'recovery',
+    label: { ja: '復旧', en: 'Recovery' },
+    summary: {
+      ja: 'バックアップと復旧手順を、復元できることまで確認する。身代金要求時も復旧できる状態を保つ。',
+      en: 'Verify that backups and recovery procedures actually restore the service, including after a ransomware demand.',
+    },
+    lessons: ['ransomware-backup', 'logging-monitoring'],
+    reviewItems: [],
+    quizIds: ['q27'],
+    owasp: [],
+    cwes: [],
+  },
+  {
+    id: 'credential-management',
+    label: { ja: '認証情報管理', en: 'Credential management' },
+    summary: {
+      ja: 'パスワード・トークン・鍵を最小限にし、漏えい時に失効・再発行できるようにする。生成AIやチャットに認証情報を貼らない。',
+      en: 'Keep passwords, tokens and keys to a minimum and make them revocable and rotatable. Do not paste credentials into generative AI or chat.',
+    },
+    lessons: ['mfa-passkeys', 'jwt', 'session-idor', 'cloud-iam'],
+    reviewItems: ['auth-none', 'authz-admin'],
+    quizIds: ['q12', 'q20', 'q2'],
+    owasp: ['A07'],
+    cwes: ['CWE-287'],
+  },
+  {
+    id: 'access-review',
+    label: { ja: '権限・アクセス見直し', en: 'Access review' },
+    summary: {
+      ja: '誰がどのデータ・管理画面・クラウドファイルに読めるかを定期的に見直し、不要な権限を外す。',
+      en: 'Regularly review who can read which data, admin screens and cloud files, and remove permissions that are no longer needed.',
+    },
+    lessons: ['session-idor', 'cloud-iam', 'zero-trust'],
+    reviewItems: ['authz-admin', 'exposure-intranet'],
+    quizIds: ['q2', 'q16'],
+    owasp: ['A01'],
+    cwes: ['CWE-639'],
+  },
+  {
+    id: 'authentication',
+    label: { ja: '認証強化', en: 'Authentication' },
+    summary: {
+      ja: 'パスキー・多要素認証・招待コードの強化など、認証情報の奪取だけでは侵入できない仕組みを増やす。',
+      en: 'Add passkeys, multi-factor authentication and stronger recovery codes so stolen credentials alone are not enough to get in.',
+    },
+    lessons: ['mfa-passkeys', 'jwt', 'session-idor'],
+    reviewItems: ['auth-none'],
+    quizIds: ['q20', 'q12'],
+    owasp: ['A07'],
+    cwes: ['CWE-287'],
+  },
+  {
+    id: 'incident-response',
+    label: { ja: '検知・対応・公表', en: 'Detection, response and disclosure' },
+    summary: {
+      ja: '検知、遮断、影響範囲の確認、当局への報告、対象者への連絡、第三者検証、再発防止を分けて記録する。',
+      en: 'Record detection, containment, impact assessment, regulator reporting, user notification, independent review and prevention separately.',
+    },
+    lessons: ['logging-monitoring', 'ransomware-backup', 'phishing-human'],
+    reviewItems: [],
+    quizIds: ['q25', 'q27'],
+    owasp: [],
+    cwes: [],
+  },
+];
+
+export const INCIDENT_LESSON_TAG_LINKS: Record<string, IncidentLessonTagLink[]> = {
+  'suntory-cloud-files': [
+    {
+      tagId: 'access-review',
+      basis: 'learning',
+      reason: {
+        ja: 'クラウド上のファイルは「誰が持っているか」ではなく「誰が読めるか」で点検する。侵入経路は公表されていないため、IDOR 等の原因を断定しない。',
+        en: 'Review cloud files by who can read them, not by who owns them. The intrusion path is not published, so this does not establish IDOR or another cause.',
+      },
+    },
+    {
+      tagId: 'monitoring',
+      basis: 'published',
+      reason: {
+        ja: '2026-10-28 に異常を検知し、10-29 に個人情報の含有を確認、11-02 に報告したと公表されている。',
+        en: 'The company states it detected the anomaly on 28 October 2026, confirmed personal data on 29 October and reported on 2 November.',
+      },
+    },
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: '不正アクセスの遮断、被害拡大の防止、個人情報保護委員会への報告、対象者への個別連絡、再発防止の強化が公表されている。',
+        en: 'The disclosure lists blocking access, containment, reporting to the regulator, notifying affected people and strengthening prevention.',
+      },
+    },
+    {
+      tagId: 'recovery',
+      basis: 'learning',
+      reason: {
+        ja: '遮断・再発防止は公表されているが、バックアップからの復旧手順や復旧時間は公表されていない。復旧手順を事前に確認する学習テーマ。',
+        en: 'Containment and prevention are published, but backup restoration steps and recovery time are not. This is a learning theme for checking recovery procedures in advance.',
+      },
+    },
+  ],
+  'rakuten-sec-test-env': [
+    {
+      tagId: 'environment-isolation',
+      basis: 'learning',
+      reason: {
+        ja: 'テスト環境に本番同等の個人情報を置く場合は、権限・分離・監視を本番同等にすることが学習上の教訓。',
+        en: 'When a test environment holds production-equivalent personal data, permissions, isolation and monitoring should match production.',
+      },
+    },
+    {
+      tagId: 'data-minimization',
+      basis: 'learning',
+      reason: {
+        ja: 'テスト環境に本番同等の個人情報を置かないことが学習上の教訓。',
+        en: 'Avoid placing production-equivalent personal data in test environments.',
+      },
+    },
+    {
+      tagId: 'monitoring',
+      basis: 'learning',
+      reason: {
+        ja: '検知の遅れが記録されている。監視を本番同等にすることが学習上の教訓。',
+        en: 'The disclosure records a delay in detection; matching production monitoring is the learning takeaway.',
+      },
+    },
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: '不正アクセスの遮断、影響範囲の確認、個人情報保護委員会への報告、対象者への連絡、再発防止が公表されている。',
+        en: 'The disclosure lists blocking access, assessing the impact, reporting to the regulator, notifying affected people and preventing recurrence.',
+      },
+    },
+    {
+      tagId: 'authentication',
+      basis: 'published',
+      reason: {
+        ja: 'パスキー認証の導入を推奨すると公表されている。',
+        en: 'The company states it recommends introducing passkey authentication.',
+      },
+    },
+    {
+      tagId: 'access-review',
+      basis: 'learning',
+      reason: {
+        ja: 'テスト環境の権限を本番同等に見直すことが学習上の教訓。',
+        en: 'Review test-environment permissions to the same standard as production.',
+      },
+    },
+  ],
+  'plaid-karte': [
+    {
+      tagId: 'vendor-management',
+      basis: 'published',
+      reason: {
+        ja: '委託先の内部処理の脆弱性を悪用され、管理画面へのアクセスに認証情報が使われた。契約終了後の削除がされていなかったと公表されている。',
+        en: 'A vulnerability in the vendor’s internal processing was abused and credentials were used to access an admin screen. The disclosure states data was not deleted after the contract ended.',
+      },
+    },
+    {
+      tagId: 'least-privilege',
+      basis: 'learning',
+      reason: {
+        ja: '連携鍵を最小権限・短命にすることが学習上の教訓。',
+        en: 'Limit integration keys to the minimum scope and a short lifetime.',
+      },
+    },
+    {
+      tagId: 'credential-management',
+      basis: 'published',
+      reason: {
+        ja: '認証情報の失効・再発行、アクセス元の遮断が公表されている。',
+        en: 'The disclosure lists revoking and reissuing credentials and blocking the source of access.',
+      },
+    },
+    {
+      tagId: 'data-minimization',
+      basis: 'published',
+      reason: {
+        ja: '契約終了後に削除すべきデータが残っていたと公表されている。',
+        en: 'The disclosure states that data which should have been deleted after the contract ended remained.',
+      },
+    },
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: '全サービス停止、第三者検証、再発防止が公表されている。',
+        en: 'The disclosure lists suspending all services, an independent review and prevention measures.',
+      },
+    },
+    {
+      tagId: 'access-review',
+      basis: 'learning',
+      reason: {
+        ja: '管理画面へのアクセス権限を見直すことが学習上の教訓。',
+        en: 'Review who can access admin screens.',
+      },
+    },
+  ],
+  'nikkei-karte': [
+    {
+      tagId: 'vendor-management',
+      basis: 'published',
+      reason: {
+        ja: '委託先 KARTE の侵害によりデータが漏えいしたと公表されている。',
+        en: 'The disclosure states that data leaked through a compromise of the vendor KARTE.',
+      },
+    },
+    {
+      tagId: 'data-minimization',
+      basis: 'learning',
+      reason: {
+        ja: '委託前に「自社の何が漏れるか」を列挙する。変換済みメール・電話も属性と組み合わせると再識別リスクがある。',
+        en: 'Before outsourcing, list what data of yours could leak. Masked email addresses and phone numbers can still be re-identified when combined with attributes.',
+      },
+    },
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: '共同で公表・報告・対象者への連絡、委託先管理の強化が公表されている。',
+        en: 'The disclosure lists joint disclosure and reporting, notifying affected people and strengthening vendor management.',
+      },
+    },
+  ],
+  'smarthr-notion-ai': [
+    {
+      tagId: 'vendor-management',
+      basis: 'published',
+      reason: {
+        ja: '再委託先 Fireworks AI の侵害により Notion AI のチャット履歴が漏えいしたと公表されている。',
+        en: 'The disclosure states that Notion AI chat history leaked through a compromise of the subprocessor Fireworks AI.',
+      },
+    },
+    {
+      tagId: 'data-minimization',
+      basis: 'learning',
+      reason: {
+        ja: '生成AIに貼った内容は再委託先に渡る。入力範囲を決め、認証情報は貼らない。',
+        en: 'Content pasted into generative AI reaches subprocessors. Decide what may be entered and never paste credentials.',
+      },
+    },
+    {
+      tagId: 'credential-management',
+      basis: 'learning',
+      reason: {
+        ja: '認証情報は貼らない。',
+        en: 'Do not paste credentials.',
+      },
+    },
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: 'Notion が再委託先を切り離し、データ削除、対象者への連絡を行ったと公表されている。',
+        en: 'The disclosure states that Notion disconnected the subprocessor, deleted data and notified affected people.',
+      },
+    },
+  ],
+  '1password-github': [
+    {
+      tagId: 'least-privilege',
+      basis: 'learning',
+      reason: {
+        ja: 'CI/CD 権限が顧客データへの到達経路になる。漏えい鍵・トークンが単独で悪用できない設計か確認する。',
+        en: 'CI/CD permissions can become a path to customer data. Check whether a leaked key or token can be abused on its own.',
+      },
+    },
+    {
+      tagId: 'credential-management',
+      basis: 'published',
+      reason: {
+        ja: '侵害されたアカウントの無効化、トークン失効、認証情報のローテーションが公表されている。',
+        en: 'The disclosure lists disabling compromised accounts, revoking tokens and rotating credentials.',
+      },
+    },
+    {
+      tagId: 'access-review',
+      basis: 'published',
+      reason: {
+        ja: 'GitHub・CI/CD・端末の管理を強化したと公表されている。',
+        en: 'The disclosure states that management of GitHub, CI/CD and devices was strengthened.',
+      },
+    },
+    {
+      tagId: 'environment-isolation',
+      basis: 'learning',
+      reason: {
+        ja: '配布経路と CI/CD 権限を分離することが学習上の教訓。',
+        en: 'Separate distribution paths from CI/CD permissions.',
+      },
+    },
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: '独立した第三者による検証が公表されている。',
+        en: 'The disclosure states that an independent third party reviewed the incident.',
+      },
+    },
+    {
+      tagId: 'authentication',
+      basis: 'published',
+      reason: {
+        ja: '招待・復旧コードを6桁から10桁に拡張したと公表されている。',
+        en: 'The disclosure states that invitation and recovery codes were extended from six to ten digits.',
+      },
+    },
+  ],
+};
+
+export function tagById(id: IncidentLessonTagId): IncidentLessonTag | undefined {
+  return INCIDENT_LESSON_TAGS.find((tag) => tag.id === id);
+}
+
+export function tagsForIncident(incidentId: string): IncidentLessonTagLink[] {
+  return INCIDENT_LESSON_TAG_LINKS[incidentId] ?? [];
+}

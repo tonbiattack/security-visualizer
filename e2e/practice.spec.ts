@@ -127,6 +127,7 @@ test.describe('実務で使う', () => {
       '/#/quiz',
       '/#/cases/compare',
       '/#/cases/compare?case=suntory-cloud-files',
+      '/#/cases/lessons',
       '/#/review/ai',
     ]) {
       await page.goto(path);
@@ -176,6 +177,28 @@ test.describe('実務で使う', () => {
     await page.goto(`${root}en/#/cases/compare?case=1password-github`);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Virtual before / after comparison from real incidents');
     await expect(page.getByRole('heading', { name: /Facts published about the real incident/ })).toBeVisible();
+  });
+
+  test('事故の教訓タグから関連事故・教材・レビュー項目・クイズを横断できる', async ({ page }) => {
+    await page.goto('/#/cases/lessons');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('事故の教訓タグから横断学習');
+    const card = page.locator('#vendor-management');
+    await expect(card.getByRole('heading', { name: '委託先管理' })).toBeVisible();
+    await expect(card.getByRole('link', { name: '株式会社プレイド（KARTE）' })).toHaveAttribute(
+      'href',
+      '#/cases?case=plaid-karte',
+    );
+    await expect(card.getByRole('link', { name: /A03/ })).toHaveAttribute('href', '#/owasp#A03');
+    await page.goto('/#/cases?case=plaid-karte');
+    await expect(page.locator('#incident-plaid-karte').getByRole('link', { name: '委託先管理' })).toHaveAttribute(
+      'href',
+      '#/cases/lessons#vendor-management',
+    );
+    await page.goto('/');
+    const root = new URL(page.url()).pathname;
+    await page.goto(`${root}en/#/cases/lessons`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cross-cutting learning from incident lesson tags');
+    await expect(page.locator('#vendor-management').getByRole('heading', { name: 'Vendor management' })).toBeVisible();
   });
 
   test('AI・LLM 設計レビューは条件に応じて確認項目と残存リスクを表示する', async ({ page }) => {

@@ -24,6 +24,7 @@ import {
 import { lessonLabel } from '../lib/review';
 import { useShell } from '../lib/lang';
 import { IncidentDiagram } from '../components/IncidentDiagram';
+import { INCIDENT_LESSON_TAGS, LESSON_TAG_BASIS_LABELS, tagsForIncident } from '../data/incidentLessonTags';
 
 const TEXT = {
   ja: {
@@ -236,6 +237,9 @@ export function CasesPage() {
           </Link>{' '}
           <Link className="btn btn--ghost" to="/cases/compare">
             {lang === 'en' ? 'Virtual before / after from an incident' : '事故から学ぶ仮想 Before / After'}
+          </Link>{' '}
+          <Link className="btn btn--ghost" to="/cases/lessons">
+            {lang === 'en' ? 'Lesson tags across incidents' : '事故の教訓タグから横断学習'}
           </Link>
         </p>
       </header>
@@ -487,6 +491,19 @@ export function CasesPage() {
               <Link className="case-link" to={caseHref(incident.id)}>
                 #{incident.id}
               </Link>
+            </p>
+            <p className="checklist__links">
+              {lang === 'en' ? 'Lesson tags:' : '教訓タグ:'}{' '}
+              {tagsForIncident(incident.id).map((link, index) => {
+                const tag = INCIDENT_LESSON_TAGS.find((entry) => entry.id === link.tagId);
+                return (
+                  <span key={link.tagId}>
+                    {index > 0 ? ' / ' : null}
+                    <Link to={`/cases/lessons#${link.tagId}`}>{tag?.label[lang] ?? link.tagId}</Link>{' '}
+                    <span className="case-badge">{LESSON_TAG_BASIS_LABELS[link.basis][lang]}</span>
+                  </span>
+                );
+              })}
             </p>
             <ul className="case-sources">
               {incident.sources.map((source) => (

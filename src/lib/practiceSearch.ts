@@ -7,9 +7,10 @@ import { OWASP_EN } from '../data/practice/owaspI18n';
 import { TAXONOMY } from '../data/practice/taxonomy';
 import { GLOSSARY } from '../data/practice/glossary';
 import { GLOSSARY_EN } from '../data/practice/glossaryEn';
+import { INCIDENT_LESSON_TAGS } from '../data/incidentLessonTags';
 import { normalize } from './findings';
 
-export type SearchKind = 'lesson' | 'term' | 'finding' | 'cwe' | 'owasp';
+export type SearchKind = 'lesson' | 'term' | 'finding' | 'cwe' | 'owasp' | 'tag';
 
 export interface SearchEntry {
   kind: SearchKind;
@@ -30,6 +31,7 @@ export const KIND_LABEL: Record<SearchKind, string> = {
   finding: '逆引き',
   cwe: 'CWE',
   owasp: '分類',
+  tag: '教訓タグ',
 };
 
 export const KIND_LABEL_EN: Record<SearchKind, string> = {
@@ -38,6 +40,7 @@ export const KIND_LABEL_EN: Record<SearchKind, string> = {
   finding: 'Findings',
   cwe: 'CWE',
   owasp: 'Categories',
+  tag: 'Lesson tags',
 };
 
 function add(entries: SearchEntry[], entry: Omit<SearchEntry, 'text'>) {
@@ -122,6 +125,19 @@ function buildIndex(): SearchEntry[] {
       detailEn: OWASP_EN[category.id].summary,
       href: `/owasp#${category.id}`,
       meta: [category.name, ...category.mappings.map((mapping) => mapping.lessonSlug)].join(' '),
+    });
+  }
+
+  for (const tag of INCIDENT_LESSON_TAGS) {
+    add(entries, {
+      kind: 'tag',
+      id: `tag:${tag.id}`,
+      title: tag.label.ja,
+      detail: tag.summary.ja,
+      titleEn: tag.label.en,
+      detailEn: tag.summary.en,
+      href: `/cases/lessons#${tag.id}`,
+      meta: [...tag.lessons, ...tag.owasp, ...tag.cwes].join(' '),
     });
   }
 

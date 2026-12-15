@@ -138,6 +138,17 @@ const TOOLS: Tool[] = [
     },
   },
   {
+    to: '/cases/lessons',
+    ja: {
+      title: '事故の教訓タグから横断学習',
+      body: '実在事故の持ち帰りをタグで分類し、関連する事故・教材・設計レビュー項目・クイズを横断して辿る。',
+    },
+    en: {
+      title: 'Cross-cutting learning from incident lesson tags',
+      body: 'Classify incident takeaways by tag and follow related incidents, lessons, design review items and quizzes.',
+    },
+  },
+  {
     to: '/cases/quiz',
     ja: { title: '事故ケーススタディ', body: '公開情報で確認できたことだけを根拠に、最初の確認を選ぶ。' },
     en: { title: 'Incident case study', body: 'Decide what to check first, grounded only in public disclosures.' },

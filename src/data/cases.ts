@@ -14,6 +14,10 @@
  */
 
 import { INCIDENT_DIAGRAMS, type IncidentDiagram } from './incidentDiagrams.ts';
+import {
+  INCIDENT_LESSON_TAG_LINKS,
+  type IncidentLessonTagLink,
+} from './incidentLessonTags.ts';
 
 export type Localized = { ja: string; en: string };
 
@@ -81,6 +85,8 @@ export interface RealIncident {
    * どの教材に関連付けるかは primaryLesson / relatedLessons を正本とし、ここには理由だけを置く。
    */
   lessonRelations: Record<string, LessonRelation>;
+  /** 事故の教訓を分類したタグ。公表された原因・対策と学習上の教訓を区別する。 */
+  lessonTags: IncidentLessonTagLink[];
   timeline: TimelineEntry[];
   sources: IncidentSource[];
   /** 公開資料から構成要素と関係を確認できる場合の構成図。 */
@@ -163,6 +169,7 @@ export const REAL_INCIDENTS: RealIncident[] = [
         },
       },
     },
+    lessonTags: INCIDENT_LESSON_TAG_LINKS['suntory-cloud-files'],
     timeline: [
       { date: '2026-10-28', ja: '外部クラウドサービスで異常を検知。不正アクセスを遮断し、漏えいしたファイル名を特定', en: 'Anomaly detected in the external cloud service; access blocked and leaked file names identified' },
       { date: '2026-10-29', ja: '漏えいファイルの一部に個人情報が含まれることを確認', en: 'Personal data confirmed in some of the leaked files' },
@@ -237,6 +244,7 @@ export const REAL_INCIDENTS: RealIncident[] = [
         },
       },
     },
+    lessonTags: INCIDENT_LESSON_TAG_LINKS['rakuten-sec-test-env'],
     timeline: [
       { date: '2026-11-11', ja: 'テスト環境の情報が外部へ漏えいしたおそれ', en: 'Test-environment data may have leaked' },
       { date: '2026-11-16', ja: '不正アクセスの可能性を検知し、遮断・修正', en: 'Possible intrusion detected; access blocked and fixed' },
@@ -319,6 +327,7 @@ export const REAL_INCIDENTS: RealIncident[] = [
         },
       },
     },
+    lessonTags: INCIDENT_LESSON_TAG_LINKS['plaid-karte'],
     timeline: [
       { date: '2026-11-13', ja: '未明に不正アクセスを検知。全サービスを停止し、初報を公表', en: 'Intrusion detected before dawn; all services suspended and first report published' },
       { date: '2026-11-16', ja: '影響範囲の一部（連携データ・認証情報）を公表', en: 'Part of the scope (linked data and credentials) published' },
@@ -401,6 +410,7 @@ export const REAL_INCIDENTS: RealIncident[] = [
         },
       },
     },
+    lessonTags: INCIDENT_LESSON_TAG_LINKS['nikkei-karte'],
     timeline: [
       { date: '2026-11-13', ja: '委託先の KARTE への不正アクセスが発生', en: 'Unauthorised access to the vendor’s KARTE service' },
       { date: '2026-11-17', ja: '漏えいの可能性を公表', en: 'Possibility of a leak announced' },
@@ -481,6 +491,7 @@ export const REAL_INCIDENTS: RealIncident[] = [
         },
       },
     },
+    lessonTags: INCIDENT_LESSON_TAG_LINKS['smarthr-notion-ai'],
     timeline: [
       { date: '2026-10-06', ja: '対象期間の開始（Notion AI のチャット記録）', en: 'Start of the affected period for Notion AI chat records' },
       { date: '2026-10-24', ja: '対象期間の終了', en: 'End of the affected period' },
@@ -563,6 +574,7 @@ export const REAL_INCIDENTS: RealIncident[] = [
         },
       },
     },
+    lessonTags: INCIDENT_LESSON_TAG_LINKS['1password-github'],
     timeline: [
       { date: '2026-11-19', ja: '従業員の GitHub アカウントへのアクセスを調査開始', en: 'Investigation started into access to an employee GitHub account' },
       { date: '2026-11-25', ja: '公表。影響範囲と対応を説明', en: 'Published the scope and response' },

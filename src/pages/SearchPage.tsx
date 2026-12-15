@@ -8,15 +8,15 @@ import {
 } from '../lib/practiceSearch';
 import { useShell } from '../lib/lang';
 
-const ALL_KINDS: (SearchKind | 'all')[] = ['all', 'lesson', 'term', 'finding', 'cwe', 'owasp'];
-const EN_KINDS: (SearchKind | 'all')[] = ['all', 'lesson', 'finding', 'cwe', 'owasp'];
+const ALL_KINDS: (SearchKind | 'all')[] = ['all', 'lesson', 'term', 'finding', 'cwe', 'owasp', 'tag'];
+const EN_KINDS: (SearchKind | 'all')[] = ['all', 'lesson', 'finding', 'cwe', 'owasp', 'tag'];
 
 const TEXT = {
   ja: {
     crumbHome: '教材一覧',
     crumb: '横断検索',
     title: '横断検索',
-    lead: '教材・用語・逆引き（脆弱性名）・CWE・OWASP の分類をまとめて検索します。複数の語を空白で区切ると、すべてを含む項目に絞り込みます。',
+    lead: '教材・用語・逆引き（脆弱性名）・CWE・OWASP の分類・事故の教訓タグをまとめて検索します。複数の語を空白で区切ると、すべてを含む項目に絞り込みます。',
     inputTitle: '検索',
     keyword: 'キーワード',
     placeholder: '例: CWE-79 / セッション / CSRF / A01',
@@ -34,7 +34,7 @@ const TEXT = {
     crumbHome: 'Lessons',
     crumb: 'Search',
     title: 'Search',
-    lead: 'Search lessons, findings (vulnerability names), CWEs and OWASP categories in one place. Separate words with spaces to narrow to items that contain all of them. Glossary terms are Japanese-only and are not included in English search.',
+    lead: 'Search lessons, findings (vulnerability names), CWEs, OWASP categories and incident lesson tags in one place. Separate words with spaces to narrow to items that contain all of them. Glossary terms are Japanese-only and are not included in English search.',
     inputTitle: 'Search',
     keyword: 'Keyword',
     placeholder: 'e.g. CWE-79 / session / CSRF / A01',

@@ -63,4 +63,15 @@ describe('横断検索（英語）', () => {
       expect(entry.detailEn).not.toMatch(/[\u3040-\u30ff\u4e00-\u9fff]/);
     }
   });
+
+  it('事故の教訓タグを検索できる', () => {
+    const results = practiceSearch('委託先管理', 'tag');
+    expect(results.some((entry) => entry.kind === 'tag' && entry.href === '/cases/lessons#vendor-management')).toBe(
+      true,
+    );
+    const english = practiceSearch('vendor management', 'tag');
+    expect(english.some((entry) => entry.kind === 'tag' && entry.href === '/cases/lessons#vendor-management')).toBe(
+      true,
+    );
+  });
 });
