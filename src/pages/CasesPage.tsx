@@ -23,6 +23,7 @@ import {
 } from '../lib/caseSearch';
 import { lessonLabel } from '../lib/review';
 import { useShell } from '../lib/lang';
+import { IncidentDiagram } from '../components/IncidentDiagram';
 
 const TEXT = {
   ja: {
@@ -77,6 +78,7 @@ const TEXT = {
     cause: '公表されている原因',
     response: '対応',
     takeaway: '持ち帰る判断',
+    diagram: '構成図',
     timeline: '時系列（公表資料に基づく）',
     sources: '出典',
     primary: '一次資料',
@@ -149,6 +151,7 @@ const TEXT = {
     cause: 'Published cause',
     response: 'Response',
     takeaway: 'What to take away',
+    diagram: 'Diagram',
     timeline: 'Timeline (based on published material)',
     sources: 'Sources',
     primary: 'Primary',
@@ -447,6 +450,13 @@ export function CasesPage() {
                 <dd>{incident.takeaway[lang]}</dd>
               </div>
             </dl>
+
+            {incident.diagram ? (
+              <>
+                <p className="case-card__sub">{t.diagram}</p>
+                <IncidentDiagram diagram={incident.diagram} sources={incident.sources} />
+              </>
+            ) : null}
 
             <p className="case-card__sub">{t.timeline}</p>
             <ol className="case-timeline">

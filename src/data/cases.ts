@@ -13,6 +13,8 @@
  * - 英語は同じ事実関係を保ち、断定を強めない。
  */
 
+import { INCIDENT_DIAGRAMS, type IncidentDiagram } from './incidentDiagrams.ts';
+
 export type Localized = { ja: string; en: string };
 
 export type IncidentKind =
@@ -81,6 +83,8 @@ export interface RealIncident {
   lessonRelations: Record<string, LessonRelation>;
   timeline: TimelineEntry[];
   sources: IncidentSource[];
+  /** 公開資料から構成要素と関係を確認できる場合の構成図。 */
+  diagram?: IncidentDiagram;
 }
 
 export const INCIDENT_KIND_LABELS: Record<IncidentKind, Localized> = {
@@ -337,6 +341,7 @@ export const REAL_INCIDENTS: RealIncident[] = [
         kind: 'primary',
       },
     ],
+    diagram: INCIDENT_DIAGRAMS['plaid-karte'],
   },
   {
     id: 'nikkei-karte',
@@ -497,6 +502,7 @@ export const REAL_INCIDENTS: RealIncident[] = [
         kind: 'primary',
       },
     ],
+    diagram: INCIDENT_DIAGRAMS['smarthr-notion-ai'],
   },
   {
     id: '1password-github',
@@ -571,6 +577,7 @@ export const REAL_INCIDENTS: RealIncident[] = [
         kind: 'primary',
       },
     ],
+    diagram: INCIDENT_DIAGRAMS['1password-github'],
   },
 ];
 

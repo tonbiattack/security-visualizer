@@ -50,3 +50,45 @@ describe('CasesPage の教材リンク（#93）', () => {
     expect(card!.querySelector('a[href="/lessons/error-information-leak"]')).not.toBeNull();
   });
 });
+
+describe('CasesPage の事故構成図（#94）', () => {
+  it('根拠が十分な事故には、構成要素・不明・出典つきの図を表示する', () => {
+    const { container } = renderCases('ja', '/cases?case=plaid-karte');
+    const card = document.getElementById('incident-plaid-karte');
+    expect(card).not.toBeNull();
+    const diagram = card!.querySelector('figure.incident-diagram');
+    expect(diagram).not.toBeNull();
+    expect(within(diagram as HTMLElement).getByText('プレイド KARTE の不正アクセス（2026-11）')).toBeInTheDocument();
+    expect(within(diagram as HTMLElement).getAllByText('不明').length).toBeGreaterThan(0);
+    expect(within(diagram as HTMLElement).getByText('凡例')).toBeInTheDocument();
+    const sourceLinks = within(diagram as HTMLElement).getAllByRole('link', { name: /出典/ });
+    expect(sourceLinks.length).toBeGreaterThan(0);
+    expect(sourceLinks[0]).toHaveAttribute('href', expect.stringMatching(/^https:\/\//));
+    // 図は読み上げ用に figure のラベルを持つ。
+    expect(diagram).toHaveAttribute('aria-labelledby');
+    // テキスト版で構成要素を読める。
+    expect(within(diagram as HTMLElement).getByText('テキスト版で読む')).toBeInTheDocument();
+    expect(container.querySelector('#incident-plaid-karte figure.incident-diagram')).not.toBeNull();
+  });
+
+  it('図解のない事故カードには構成図を出さない', () => {
+    renderCases('ja', '/cases?case=suntory-cloud-files');
+    const card = document.getElementById('incident-suntory-cloud-files');
+    expect(card).not.toBeNull();
+    expect(card!.querySelector('figure.incident-diagram')).toBeNull();
+  });
+
+  it('英語表示では図の見出し・凡例・不明表示を英語にする', () => {
+    renderCases('en', '/cases?case=1password-github');
+    const card = document.getElementById('incident-1password-github');
+    expect(card).not.toBeNull();
+    const diagram = card!.querySelector('figure.incident-diagram');
+    expect(diagram).not.toBeNull();
+    expect(
+      within(diagram as HTMLElement).getByText('1Password backend incident (November 2026)'),
+    ).toBeInTheDocument();
+    expect(within(diagram as HTMLElement).getByText('Legend')).toBeInTheDocument();
+    expect(within(diagram as HTMLElement).getAllByText('Unknown').length).toBeGreaterThan(0);
+    expect(within(diagram as HTMLElement).getByText('Read as text')).toBeInTheDocument();
+  });
+});

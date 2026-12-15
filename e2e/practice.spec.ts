@@ -121,11 +121,38 @@ test.describe('実務で使う', () => {
       '/#/practice/owasp',
       '/#/practice/search',
       '/#/cases',
+      '/#/cases?case=plaid-karte',
       '/#/quiz',
     ]) {
       await page.goto(path);
       expect(await seriousViolations(page), path).toEqual([]);
     }
+  });
+
+  test('事故構成図は証拠の状態・出典・テキスト版を持ち、図解のない事例には出ない', async ({ page }) => {
+    await page.goto('/#/cases?case=plaid-karte');
+    const card = page.locator('#incident-plaid-karte');
+    const figure = card.locator('figure.incident-diagram');
+    await expect(figure).toBeVisible();
+    await expect(figure.getByText('プレイド KARTE の不正アクセス（2026-11）')).toBeVisible();
+    await expect(figure.getByText('凡例', { exact: true })).toBeVisible();
+    await expect(figure.getByText('組織境界', { exact: true }).first()).toBeVisible();
+    await expect(figure.getByRole('link', { name: /出典 1/ }).first()).toHaveAttribute('href', /^https:\/\//);
+    await figure.getByText('テキスト版で読む').click();
+    await expect(figure.getByText('構成要素', { exact: true })).toBeVisible();
+
+    await page.goto('/#/cases?case=suntory-cloud-files');
+    await expect(page.locator('#incident-suntory-cloud-files figure.incident-diagram')).toHaveCount(0);
+  });
+
+  test('英語表示の事故構成図は凡例・不明・テキスト版も英語になる', async ({ page }) => {
+    await page.goto('/en/#/cases?case=1password-github');
+    const figure = page.locator('#incident-1password-github figure.incident-diagram');
+    await expect(figure).toBeVisible();
+    await expect(figure.getByText('1Password backend incident (November 2026)')).toBeVisible();
+    await expect(figure.getByText('Legend', { exact: true })).toBeVisible();
+    await expect(figure.getByText('Unknown', { exact: true }).first()).toBeVisible();
+    await expect(figure.getByText('Read as text', { exact: true })).toBeVisible();
   });
 });
 
