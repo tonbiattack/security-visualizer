@@ -128,6 +128,7 @@ test.describe('実務で使う', () => {
       '/#/cases/compare',
       '/#/cases/compare?case=suntory-cloud-files',
       '/#/cases/lessons',
+  '/#/cases/timeline',
       '/#/review/ai',
     ]) {
       await page.goto(path);
@@ -199,6 +200,31 @@ test.describe('実務で使う', () => {
     await page.goto(`${root}en/#/cases/lessons`);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cross-cutting learning from incident lesson tags');
     await expect(page.locator('#vendor-management').getByRole('heading', { name: 'Vendor management' })).toBeVisible();
+  });
+
+  test('実在事故の年代別年表は月別に表示し、絞り込みと不明日付の別枠を持つ', async ({ page }) => {
+    await page.goto('/#/cases/timeline');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('実在事故の年代別年表');
+    await expect(page.getByRole('heading', { name: '2026年11月', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '2026年10月', exact: true })).toBeVisible();
+    await expect(page.getByText('発生日').first()).toBeVisible();
+    await expect(page.getByText('発覚日').first()).toBeVisible();
+    await expect(page.getByText('公表日').first()).toBeVisible();
+    await expect(page.getByText('続報').first()).toBeVisible();
+    await page.getByLabel('種別').selectOption('ci-cd');
+    await expect(page.getByText('1 件を表示（収録 6 件）')).toBeVisible();
+    await expect(page.getByRole('link', { name: '1Password' }).first()).toBeVisible();
+    await page.getByRole('button', { name: '条件をクリア' }).click();
+    const unknown = page.getByRole('heading', { name: /日付が不明な事故/ }).locator('xpath=ancestor::section');
+    await expect(unknown.getByText('発覚日が不明')).toBeVisible();
+    await expect(unknown.getByRole('link', { name: '日本経済新聞社' })).toBeVisible();
+    const groups = page.getByRole('heading', { name: /同一イベントの関連組織/ }).locator('xpath=ancestor::section');
+    await expect(groups.getByRole('heading', { name: /KARTE への不正アクセス/ })).toBeVisible();
+    await page.goto('/');
+    const root = new URL(page.url()).pathname;
+    await page.goto(`${root}en/#/cases/timeline`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Chronology of real incidents');
+    await expect(page.getByRole('heading', { name: 'November 2026', exact: true })).toBeVisible();
   });
 
   test('AI・LLM 設計レビューは条件に応じて確認項目と残存リスクを表示する', async ({ page }) => {

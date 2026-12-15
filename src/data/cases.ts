@@ -91,6 +91,8 @@ export interface RealIncident {
   sources: IncidentSource[];
   /** 公開資料から構成要素と関係を確認できる場合の構成図。 */
   diagram?: IncidentDiagram;
+  /** 同一の事件として関連付けるグループ ID（例: 委託先と顧客）。 */
+  eventGroup?: string;
 }
 
 export const INCIDENT_KIND_LABELS: Record<IncidentKind, Localized> = {
@@ -274,6 +276,7 @@ export const REAL_INCIDENTS: RealIncident[] = [
     organizationEn: 'PLAID, Inc. (KARTE)',
     role: 'vendor',
     kind: 'supply-chain',
+    eventGroup: 'karte-2026-11',
     occurredOn: '2026-11-13',
     detectedOn: '2026-11-13',
     disclosedOn: '2026-11-13',
@@ -358,6 +361,7 @@ export const REAL_INCIDENTS: RealIncident[] = [
     organizationEn: 'Nikkei Inc.',
     role: 'customer',
     kind: 'supply-chain',
+    eventGroup: 'karte-2026-11',
     occurredOn: '2026-11-13',
     disclosedOn: '2026-11-17',
     lastChecked: CHECKED,

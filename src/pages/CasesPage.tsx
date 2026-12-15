@@ -240,6 +240,9 @@ export function CasesPage() {
           </Link>{' '}
           <Link className="btn btn--ghost" to="/cases/lessons">
             {lang === 'en' ? 'Lesson tags across incidents' : '事故の教訓タグから横断学習'}
+          </Link>{' '}
+          <Link className="btn btn--ghost" to="/cases/timeline">
+            {lang === 'en' ? 'Chronology of real incidents' : '実在事故の年代別年表'}
           </Link>
         </p>
       </header>

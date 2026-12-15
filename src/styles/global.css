@@ -3301,6 +3301,8 @@ kbd {
 }
 .case-card__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.6rem; }
 .case-card__title { margin: 0 0 0.4rem; font-size: 1.08rem; line-height: 1.45; }
+.timeline-month { margin: 1.4rem 0 0.4rem; }
+.timeline-month__title { margin: 0 0 0.2rem; font-size: 1.2rem; line-height: 1.4; }
 .case-card__index { color: var(--ink-3); font-family: var(--font-mono); font-size: 0.8rem; margin-right: 0.3rem; }
 .case-card__badges { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.8rem; }
 .case-badge {

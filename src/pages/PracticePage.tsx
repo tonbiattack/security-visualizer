@@ -149,6 +149,17 @@ const TOOLS: Tool[] = [
     },
   },
   {
+    to: '/cases/timeline',
+    ja: {
+      title: '実在事故の年代別年表',
+      body: '複数の事故を発生日・発覚日・公表日・続報に分けて年代・月別に俯瞰し、種別・企業・関連教材で絞り込む。',
+    },
+    en: {
+      title: 'Chronology of real incidents',
+      body: 'View incidents by year and month, separating occurrence, detection, disclosure and follow-ups, and filter by kind, organization or lesson.',
+    },
+  },
+  {
     to: '/cases/quiz',
     ja: { title: '事故ケーススタディ', body: '公開情報で確認できたことだけを根拠に、最初の確認を選ぶ。' },
     en: { title: 'Incident case study', body: 'Decide what to check first, grounded only in public disclosures.' },

@@ -123,6 +123,7 @@ const ROUTES = [
   ['cases/quiz', '事故ケーススタディ', '公開情報で確認できたことだけを根拠に、最初の確認を選ぶ 10 問。', 'Incident case study', 'Ten questions on what to check first, grounded only in public disclosures.'],
   ['cases/compare', '事故から学ぶ仮想 Before / After', '公開情報の事実を確認し、教材用の架空の対策で前後を比べます。実際に防げたとは断定しません。', 'Virtual before / after from incidents', 'Read the published facts, then compare a fictional measure. It does not claim the incident would have been prevented.'],
   ['cases/lessons', '事故の教訓タグから横断学習', '実在事故の持ち帰りをタグで分類し、関連する事故・教材・設計レビュー項目・クイズを横断して辿ります。', 'Cross-cutting learning from incident lesson tags', 'Classify incident takeaways by tag and follow related incidents, lessons, design review items and quizzes.'],
+  ['cases/timeline', '実在事故の年代別年表', '複数の実在事故を発生日・発覚日・公表日・続報に分けて年代・月別に俯瞰します。', 'Chronology of real incidents', 'View multiple real incidents by year and month, separating occurrence, detection, disclosure and follow-ups.'],
   ['quiz', '実務クイズ', '状況に対して、まず何を確認するかを問うクイズです。', 'Practice quiz', 'Quiz yourself on what to check first in a given situation.'],
   ['roadmap', '学習ロードマップ', '読む順の候補と、教材ごとの進捗をまとめています。順番は強制ではありません。', 'Learning roadmap', 'Suggested reading order with per-lesson progress. The order is not enforced.'],
   ['mastery', '習熟度マップ', '教材の進捗とクイズ履歴から、カテゴリ別の回答数・正答率・復習先をまとめています。', 'Mastery map', 'Lesson progress and quiz history by category, with answers, correct rates and review links.'],
