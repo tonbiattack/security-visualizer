@@ -170,7 +170,9 @@ test.describe('実務で使う', () => {
     await expect(page.locator('a[href*="plaid.co.jp/news/"]').first()).toBeVisible();
     await page.getByRole('button', { name: /サントリー/ }).click();
     await expect(page.getByText(/不明の入力: \d+ 件/)).toBeVisible();
-    await page.goto('/en/#/cases/compare?case=1password-github');
+    await page.goto('/');
+    const root = new URL(page.url()).pathname;
+    await page.goto(`${root}en/#/cases/compare?case=1password-github`);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Virtual before / after comparison from real incidents');
     await expect(page.getByRole('heading', { name: /Facts published about the real incident/ })).toBeVisible();
   });
