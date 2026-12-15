@@ -72,6 +72,26 @@ test.describe('教材ページ', () => {
     await expect(page).toHaveURL(/#\/lessons\/sql-injection$/);
   });
 
+  test('←→ キーで前後の教材へ移動できる（図解の外）', async ({ page }) => {
+    await page.goto('/#/lessons/http-tls');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('HTTP と HTTPS');
+    await page.keyboard.press('ArrowRight');
+    await expect(page).toHaveURL(/#\/lessons\/crypto-encryption$/);
+
+    await page.goto('/#/lessons/crypto-encryption');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('共通鍵暗号');
+    await page.keyboard.press('ArrowLeft');
+    await expect(page).toHaveURL(/#\/lessons\/http-tls$/);
+  });
+
+  test('図解の上では ←→ が教材移動ではなく手順移動になる', async ({ page }) => {
+    await page.goto('/#/lessons/csrf');
+    const flow = page.locator('.flow');
+    await flow.hover();
+    await page.keyboard.press('ArrowRight');
+    await expect(flow.getByText('2 / 6')).toBeVisible();
+    await expect(page).toHaveURL(/#\/lessons\/csrf$/);
+  });
   test('参考資料は新しいタブで開く', async ({ page }) => {
     await page.goto('/#/lessons/xss');
     const reference = page.locator('#references a').first();

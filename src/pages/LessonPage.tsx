@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { BeginnerGuide } from '../components/BeginnerGuide';
 import { CodeBlock } from '../components/CodeBlock';
 import { FlowDiagram } from '../components/FlowDiagram';
@@ -52,6 +52,7 @@ const CHROME = {
     pager: '前後の教材',
     prev: '前の教材',
     next: '次の教材',
+    pagerHint: '← → キーでも前後の教材へ移動できます（図解の上では手順の移動）',
   },
   en: {
     conditions: 'Trigger conditions',
@@ -68,6 +69,7 @@ const CHROME = {
     pager: 'Lesson navigation',
     prev: 'Previous lesson',
     next: 'Next lesson',
+    pagerHint: 'You can also press ← / → to move between lessons (over a diagram, the arrows step through it)',
   },
 };
 
@@ -165,6 +167,24 @@ export function LessonPage() {
   const prerequisites = prerequisitesOf(lesson.slug);
   const level = lessonDifficulty(shown);
   const pagerTitle = (item: Lesson | null) => (item ? (lang === 'en' ? getLessonEn(item.slug)?.title ?? item.title : item.title) : '');
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      if (target?.closest('input, textarea, select, [contenteditable="true"]') || target?.isContentEditable) return;
+      const item = event.key === 'ArrowLeft' ? prev : next;
+      if (!item) return;
+      event.preventDefault();
+      navigate(`/lessons/${item.slug}${location.search}`);
+      window.scrollTo({ top: 0 });
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [navigate, prev, next, location.search]);
 
   return (
     <article className="lesson">
@@ -444,6 +464,7 @@ export function LessonPage() {
               <span />
             )}
           </nav>
+          <p className="pager-hint">{c.pagerHint}</p>
         </div>
       </div>
     </article>

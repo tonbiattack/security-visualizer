@@ -80,11 +80,10 @@ export function FlowDiagram({ steps, caption, autoPlay = false }: FlowDiagramPro
   }, [playing, index, last]);
 
   useEffect(() => {
-    if (!activeDiagram) activeDiagram = idRef.current;
     const onKeyDown = (event: KeyboardEvent) => {
       if (activeDiagram !== idRef.current) return;
       if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-      const target = event.target as HTMLElement | null;
+      const target = event.target instanceof HTMLElement ? event.target : null;
       if (
         target?.closest('input, textarea, select, [contenteditable="true"]') ||
         target?.isContentEditable

@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { LESSONS } from '../data/lessons';
@@ -37,6 +37,19 @@ describe('LessonPage', () => {
     expect(screen.queryByText(/still in Japanese while translation is in progress/)).not.toBeInTheDocument();
   });
 
+  it('← → キーで前後の教材へ移動する', async () => {
+    const first = LESSONS[0]!;
+    const second = LESSONS[1]!;
+    renderLesson(first.slug);
+    fireEvent.keyDown(document, { key: 'ArrowRight' });
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1, name: second.title })).toBeInTheDocument(),
+    );
+    fireEvent.keyDown(document, { key: 'ArrowLeft' });
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1, name: first.title })).toBeInTheDocument(),
+    );
+  });
   it('教材のタイトルと概要を表示する', () => {
     const lesson = LESSONS[0]!;
     renderLesson(lesson.slug);
