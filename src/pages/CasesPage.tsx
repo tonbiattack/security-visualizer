@@ -180,8 +180,11 @@ export function CasesPage() {
   }, [filters, today]);
 
   const update = (patch: Partial<CaseFilters>) => {
-    const next = filtersToParams({ ...filters, ...patch });
-    setParams(next, { replace: true });
+    // 連続操作（開始・終了の続けて入力など）で前の更新が消えないよう、直前の URL を基準にまとめる。
+    setParams(
+      (prev) => filtersToParams({ ...parseCaseFilters(prev), ...patch }),
+      { replace: true },
+    );
   };
 
   const reset = () => setParams(new URLSearchParams(), { replace: true });
