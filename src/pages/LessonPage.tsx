@@ -10,11 +10,13 @@ import { DIFFICULTY_LABEL, lessonDifficulty } from '../data/lessonLevels';
 import { LESSONS, getLesson, getLessonEn } from '../data/lessons';
 import { lessonEn } from '../data/lessonsI18n';
 import { prerequisitesOf } from '../data/roadmap';
+import { LESSON_RELATION_LABELS, incidentsForLesson } from '../data/cases';
 import { useHomeText, useLessonText } from '../lib/i18n';
 import type { Lesson } from '../types';
 import { useShell } from '../lib/lang';
 import { PROGRESS_STATUSES, setStatus, statusOf, useProgress } from '../lib/progress';
 import { SITE_URL, copyText, lessonImageUrl, lessonUrl } from '../lib/share';
+import { caseHref } from '../lib/caseSearch';
 import {
   LAST_REVIEWED,
   REVIEW_SCOPE,
@@ -34,6 +36,7 @@ const SECTIONS = [
   { id: 'code', no: '05', ja: 'コードで比べる', en: 'Compare the code' },
   { id: 'limits', no: '06', ja: '限界と注意', en: 'Limits and caveats' },
   { id: 'references', no: '07', ja: '参考資料', en: 'References' },
+  { id: 'incidents', no: '08', ja: '関連する実在事故', en: 'Related real incidents' },
 ];
 
 const CHROME = {
@@ -53,6 +56,16 @@ const CHROME = {
     prev: '前の教材',
     next: '次の教材',
     pagerHint: '← → キーでも前後の教材へ移動できます（図解の上では手順の移動）',
+    incidentsLead:
+      'この教材に関連付いた実在事故です。公開資料で直接確認された技術的関連と、一般的な学習上の関連を区別し、原因が未確認の事故を特定の脆弱性の実例と断定しません。',
+    incidentPrimary: '主教材',
+    incidentRelated: '関連教材',
+    disclosed: '公表日',
+    occurred: '発生日',
+    occurredUnknown: '発生日: 不明',
+    reason: '関連理由',
+    primarySource: '一次資料',
+    caseLink: '個別ケース',
   },
   en: {
     conditions: 'Trigger conditions',
@@ -70,6 +83,16 @@ const CHROME = {
     prev: 'Previous lesson',
     next: 'Next lesson',
     pagerHint: 'You can also press ← / → to move between lessons (over a diagram, the arrows step through it)',
+    incidentsLead:
+      'Real incidents linked to this lesson. The list separates directly confirmed technical links from general learning links, and does not present an incident with an unknown cause as an example of a specific vulnerability.',
+    incidentPrimary: 'Primary lesson',
+    incidentRelated: 'Related lesson',
+    disclosed: 'Disclosed',
+    occurred: 'Occurred',
+    occurredUnknown: 'Occurred: unknown',
+    reason: 'Why it is linked',
+    primarySource: 'Primary sources',
+    caseLink: 'Incident page',
   },
 };
 
@@ -155,6 +178,9 @@ export function LessonPage() {
       </div>
     );
   }
+
+  const relatedIncidents = incidentsForLesson(lesson.slug);
+  const sections = SECTIONS.filter((section) => section.id !== 'incidents' || relatedIncidents.length > 0);
 
   const index = LESSONS.findIndex((item) => item.slug === lesson.slug);
   const prev = index > 0 ? LESSONS[index - 1] : null;
@@ -312,7 +338,7 @@ export function LessonPage() {
         <nav className="toc" aria-label={lt.tocAria}>
           <p className="toc__title">{lt.toc}</p>
           <ol>
-            {SECTIONS.map((section) => (
+            {sections.map((section) => (
               <li key={section.id}>
                 <button
                   type="button"
@@ -451,6 +477,67 @@ export function LessonPage() {
             <ReferenceList references={shown.references} />
           </section>
 
+          {relatedIncidents.length > 0 ? (
+            <section id="incidents" className="block" aria-labelledby="h-incidents">
+              <h2 id="h-incidents" className="section-title">
+                <span className="section-title__no">08</span>
+                {sec('incidents')}
+              </h2>
+              <p className="block__lead">{c.incidentsLead}</p>
+              {relatedIncidents.map(({ incident, role, relation }) => (
+                <section
+                  key={incident.id}
+                  className="case-card"
+                  aria-labelledby={'lesson-incident-' + incident.id}
+                >
+                  <div className="case-card__head">
+                    <h3 id={'lesson-incident-' + incident.id} className="case-card__title">
+                      {lang === 'en' ? incident.organizationEn : incident.organization}
+                    </h3>
+                    <p className="case-card__badges">
+                      <span className="case-badge">{LESSON_RELATION_LABELS[relation.type][lang]}</span>
+                      <span className="case-badge">
+                        {role === 'primary' ? c.incidentPrimary : c.incidentRelated}
+                      </span>
+                    </p>
+                  </div>
+                  <p className="case-card__dates">
+                    <span>
+                      {c.disclosed}: <time dateTime={incident.disclosedOn}>{incident.disclosedOn}</time>
+                    </span>
+                    {incident.occurredOn ? (
+                      <span>
+                        {c.occurred}: <time dateTime={incident.occurredOn}>{incident.occurredOn}</time>
+                      </span>
+                    ) : (
+                      <span>{c.occurredUnknown}</span>
+                    )}
+                  </p>
+                  <p>
+                    <strong>{c.reason}:</strong> {relation.reason[lang]}
+                  </p>
+                  <p className="case-card__sub">{c.primarySource}</p>
+                  <ul className="case-sources">
+                    {incident.sources
+                      .filter((source) => source.kind === 'primary')
+                      .map((source) => (
+                        <li key={source.url}>
+                          <a href={source.url} target="_blank" rel="noopener noreferrer">
+                            {source.publisher}: {source.title}
+                          </a>{' '}
+                          <time dateTime={source.date}>{source.date}</time>
+                        </li>
+                      ))}
+                  </ul>
+                  <p className="checklist__links">
+                    <Link className="case-link" to={caseHref(incident.id)}>
+                      {c.caseLink}: {caseHref(incident.id)}
+                    </Link>
+                  </p>
+                </section>
+              ))}
+            </section>
+          ) : null}
           <nav className="lesson__pager" aria-label={c.pager}>
             {prev ? (
               <Link className="pager pager--prev" to={`/lessons/${prev.slug}`}>

@@ -1,10 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   CASE_STUDIES,
   INCIDENT_KIND_LABELS,
   INCIDENT_ROLE_LABELS,
+  LESSON_RELATION_LABELS,
   REAL_INCIDENTS,
+  lessonsForIncident,
   type IncidentKind,
 } from '../data/cases';
 import {
@@ -80,6 +82,8 @@ const TEXT = {
     primary: '一次資料',
     secondary: '補助資料',
     lesson: '対応する教材:',
+    primaryLesson: '主教材',
+    relatedLesson: '関連教材',
     checked: '最終確認',
     share: 'この事例のリンク',
     copied: 'リンクをコピーしました',
@@ -150,6 +154,8 @@ const TEXT = {
     primary: 'Primary',
     secondary: 'Secondary',
     lesson: 'Related lesson:',
+    primaryLesson: 'Primary lesson',
+    relatedLesson: 'Related lesson',
     checked: 'Last checked',
     share: 'Link to this case',
     copied: 'Link copied',
@@ -178,6 +184,15 @@ export function CasesPage() {
     const filtered = filterCases(REAL_INCIDENTS, filters, today);
     return { ...filtered, items: sortCases(filtered.items, filters.sort) };
   }, [filters, today]);
+
+  useEffect(() => {
+    if (!filters.caseId) return;
+    const target = document.getElementById(`incident-${filters.caseId}`);
+    if (!target) return;
+    target.scrollIntoView?.({ block: 'start' });
+    target.setAttribute('tabindex', '-1');
+    target.focus({ preventScroll: true });
+  }, [filters.caseId]);
 
   const update = (patch: Partial<CaseFilters>) => {
     // 連続操作（開始・終了の続けて入力など）で前の更新が消えないよう、直前の URL を基準にまとめる。
@@ -435,8 +450,8 @@ export function CasesPage() {
 
             <p className="case-card__sub">{t.timeline}</p>
             <ol className="case-timeline">
-              {incident.timeline.map((entry) => (
-                <li key={`${incident.id}-${entry.date}`}>
+              {incident.timeline.map((entry, index) => (
+                <li key={`${incident.id}-${entry.date}-${index}`}>
                   <time dateTime={entry.date}>{entry.date}</time>
                   <span>{entry[lang]}</span>
                 </li>
@@ -444,7 +459,15 @@ export function CasesPage() {
             </ol>
 
             <p className="checklist__links">
-              {t.lesson} <Link to={`/lessons/${incident.primaryLesson}`}>{lessonLabel(incident.primaryLesson)}</Link>
+              {t.lesson}{' '}
+              {lessonsForIncident(incident).map((entry, index) => (
+                <span key={entry.slug}>
+                  {index > 0 ? ' / ' : null}
+                  <span>{entry.role === 'primary' ? t.primaryLesson : t.relatedLesson}</span>:{' '}
+                  <Link to={`/lessons/${entry.slug}`}>{lessonLabel(entry.slug, lang)}</Link>{' '}
+                  <span className="case-badge">{LESSON_RELATION_LABELS[entry.relation.type][lang]}</span>
+                </span>
+              ))}
               <button type="button" className="case-link" onClick={() => copyLink(incident.id)}>
                 {copiedId === incident.id ? t.copied : t.share}
               </button>

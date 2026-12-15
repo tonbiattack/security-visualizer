@@ -24,6 +24,24 @@ export type IncidentKind =
 
 export type IncidentRole = 'victim' | 'vendor' | 'customer';
 
+/**
+ * 教材との関連の種類。
+ * - direct: 公開資料から確認できる技術的な仕組みが、その教材の主題と直接一致する。
+ * - learning: 原因・技術的詳細が未確認、または教材の主題と直接一致するとまでは言えず、
+ *   学習上の比較・点検材料として関連付ける。
+ */
+export type LessonRelationType = 'direct' | 'learning';
+
+export interface LessonRelation {
+  type: LessonRelationType;
+  reason: Localized;
+}
+
+export const LESSON_RELATION_LABELS: Record<LessonRelationType, Localized> = {
+  direct: { ja: '直接確認された技術的関連', en: 'Directly confirmed technical link' },
+  learning: { ja: '一般的な学習上の関連', en: 'General learning link' },
+};
+
 export interface TimelineEntry {
   date: string;
   ja: string;
@@ -56,6 +74,11 @@ export interface RealIncident {
   takeaway: Localized;
   primaryLesson: string;
   relatedLessons: string[];
+  /**
+   * primaryLesson / relatedLessons の各 slug に対応する関連理由。
+   * どの教材に関連付けるかは primaryLesson / relatedLessons を正本とし、ここには理由だけを置く。
+   */
+  lessonRelations: Record<string, LessonRelation>;
   timeline: TimelineEntry[];
   sources: IncidentSource[];
 }
@@ -113,6 +136,29 @@ export const REAL_INCIDENTS: RealIncident[] = [
     },
     primaryLesson: 'defense-in-depth',
     relatedLessons: ['session-idor', 'error-information-leak'],
+    lessonRelations: {
+      'defense-in-depth': {
+        type: 'learning',
+        reason: {
+          ja: '外部クラウドサービスへの不正アクセスとファイル取得は確認されていますが、侵入経路や悪用された脆弱性は公表されていません。クラウド上のファイルを、権限・ネットワーク・監視の層で点検する一般的な学習材料です。',
+          en: 'Unauthorised access to an external cloud service and file downloads are confirmed, but the intrusion path and abused vulnerability are not published. It is a general learning example for reviewing cloud files through permissions, network controls and monitoring.',
+        },
+      },
+      'session-idor': {
+        type: 'learning',
+        reason: {
+          ja: '侵入経路と悪用された脆弱性が不明なため、IDOR が原因と断定することはできません。ファイルを「誰が読めるか」で点検する学習テーマとして関連付けています。',
+          en: 'The intrusion path and abused vulnerability are unknown, so this does not establish IDOR as the cause. It is linked as a learning theme for checking who can read each file.',
+        },
+      },
+      'error-information-leak': {
+        type: 'learning',
+        reason: {
+          ja: '原因や侵害の詳細は公表されていないため、エラーメッセージが原因とされた事故ではありません。ファイル名や内部情報の露出を減らす学習テーマとして関連付けています。',
+          en: 'The cause and intrusion details are not published; this is not an incident attributed to error messages. It is linked as a learning theme for reducing exposure of file names and internal information.',
+        },
+      },
+    },
     timeline: [
       { date: '2026-10-28', ja: '外部クラウドサービスで異常を検知。不正アクセスを遮断し、漏えいしたファイル名を特定', en: 'Anomaly detected in the external cloud service; access blocked and leaked file names identified' },
       { date: '2026-10-29', ja: '漏えいファイルの一部に個人情報が含まれることを確認', en: 'Personal data confirmed in some of the leaked files' },
@@ -164,6 +210,29 @@ export const REAL_INCIDENTS: RealIncident[] = [
     },
     primaryLesson: 'defense-in-depth',
     relatedLessons: ['session-idor', 'reverse-proxy-tls'],
+    lessonRelations: {
+      'defense-in-depth': {
+        type: 'learning',
+        reason: {
+          ja: 'テスト環境への不正アクセスと、本番相当の個人情報が置かれていたことが公表されています。侵入経路は調査中のため、テスト環境も本番と同じ権限・分離・監視で守る学習材料として扱います。',
+          en: 'Unauthorised access to a test environment and the presence of production-like personal data are published. The intrusion path is under investigation, so this is a learning example for protecting test environments with production-level permissions, isolation and monitoring.',
+        },
+      },
+      'session-idor': {
+        type: 'learning',
+        reason: {
+          ja: '侵入経路と悪用された脆弱性は調査中のため、IDOR が原因と断定することはできません。ID と認可の設計を点検する一般的な学習テーマです。',
+          en: 'The intrusion path and abused vulnerability are under investigation, so this does not establish IDOR as the cause. It is a general learning theme for reviewing identifier and authorisation design.',
+        },
+      },
+      'reverse-proxy-tls': {
+        type: 'learning',
+        reason: {
+          ja: '侵入経路は不明で、リバースプロキシや TLS 終端の不備が原因とされた発表ではありません。ネットワーク分離と通信経路の設計を確認する学習テーマとして関連付けています。',
+          en: 'The intrusion path is unknown, and no reverse-proxy or TLS-termination flaw was identified as the cause. It is linked as a learning theme for reviewing network isolation and communication paths.',
+        },
+      },
+    },
     timeline: [
       { date: '2026-11-11', ja: 'テスト環境の情報が外部へ漏えいしたおそれ', en: 'Test-environment data may have leaked' },
       { date: '2026-11-16', ja: '不正アクセスの可能性を検知し、遮断・修正', en: 'Possible intrusion detected; access blocked and fixed' },
@@ -223,6 +292,29 @@ export const REAL_INCIDENTS: RealIncident[] = [
     },
     primaryLesson: 'dependency-risk',
     relatedLessons: ['session-idor', 'defense-in-depth'],
+    lessonRelations: {
+      'dependency-risk': {
+        type: 'learning',
+        reason: {
+          ja: '公開経路の内部処理の脆弱性と、契約終了後のデータ削除が徹底されていなかったことが公表されています。委託先に渡したデータと認証情報を自社のリスクとして点検する学習材料です。',
+          en: 'A vulnerability in internal processing on a public path and failures to delete data after contract end are published. It is a learning example for treating data and credentials given to a vendor as your own risk.',
+        },
+      },
+      'session-idor': {
+        type: 'learning',
+        reason: {
+          ja: '公開経路の内部処理の脆弱性は公表されていますが、その種類は非公表のため、IDOR が原因と特定されたものではありません。ID を直接参照された場合の認可を点検する一般的な学習テーマです。',
+          en: 'A vulnerability in internal processing on a public path is published, but its type is not disclosed, so IDOR has not been identified as the cause. It is a general learning theme for reviewing authorisation when identifiers are referenced directly.',
+        },
+      },
+      'defense-in-depth': {
+        type: 'learning',
+        reason: {
+          ja: '公開経路の脆弱性、管理画面への不正アクセス、削除運用の不備が重なった事故として公表されています。権限・認証・監視を複数の層で確認する学習材料です。',
+          en: 'The disclosure describes a public-path vulnerability, unauthorised admin-console access and deletion-process failures combining. It is a learning example for checking permissions, authentication and monitoring across multiple layers.',
+        },
+      },
+    },
     timeline: [
       { date: '2026-11-13', ja: '未明に不正アクセスを検知。全サービスを停止し、初報を公表', en: 'Intrusion detected before dawn; all services suspended and first report published' },
       { date: '2026-11-16', ja: '影響範囲の一部（連携データ・認証情報）を公表', en: 'Part of the scope (linked data and credentials) published' },
@@ -281,6 +373,29 @@ export const REAL_INCIDENTS: RealIncident[] = [
     },
     primaryLesson: 'dependency-risk',
     relatedLessons: ['csp-clickjacking', 'defense-in-depth'],
+    lessonRelations: {
+      'dependency-risk': {
+        type: 'learning',
+        reason: {
+          ja: '委託先プレイドの KARTE への不正アクセスに伴う漏えいとして公表されています。委託先が侵害されたときに自社の何が漏れるかを事前に整理する学習材料です。',
+          en: 'Published as a leak following unauthorised access to the vendor PLAID’s KARTE service. It is a learning example for listing in advance what of your own data would be exposed if a vendor is breached.',
+        },
+      },
+      'csp-clickjacking': {
+        type: 'learning',
+        reason: {
+          ja: '委託先 KARTE への不正アクセスが公表された事故で、CSP やクリックジャッキングが原因とされた発表ではありません。ウェブ画面からのデータ取得やフレーミング制御を考える一般的な学習テーマとして関連付けています。',
+          en: 'This incident involved unauthorised access to the vendor KARTE; CSP or clickjacking was not identified as the cause. It is linked as a general learning theme for data access from web pages and framing controls.',
+        },
+      },
+      'defense-in-depth': {
+        type: 'learning',
+        reason: {
+          ja: '委託先経由で漏えいが起きたと公表されています。データの最小化、委託先管理、検知を層ごとに点検する学習材料です。',
+          en: 'The leak is published as having occurred through the vendor. It is a learning example for reviewing data minimisation, vendor management and detection in layers.',
+        },
+      },
+    },
     timeline: [
       { date: '2026-11-13', ja: '委託先の KARTE への不正アクセスが発生', en: 'Unauthorised access to the vendor’s KARTE service' },
       { date: '2026-11-17', ja: '漏えいの可能性を公表', en: 'Possibility of a leak announced' },
@@ -338,6 +453,29 @@ export const REAL_INCIDENTS: RealIncident[] = [
     },
     primaryLesson: 'dependency-risk',
     relatedLessons: ['error-information-leak', 'defense-in-depth'],
+    lessonRelations: {
+      'dependency-risk': {
+        type: 'learning',
+        reason: {
+          ja: 'Notion AI の再委託先 Fireworks AI への不正アクセスが公表されています。生成 AI に入力する情報と再委託先の範囲を確認する学習材料です。',
+          en: 'Unauthorised access to Notion AI’s subprocessor Fireworks AI is published. It is a learning example for checking what is entered into generative AI and the scope of subprocessors.',
+        },
+      },
+      'error-information-leak': {
+        type: 'learning',
+        reason: {
+          ja: 'AI のチャット記録の一部が対象とされ、エラーメッセージが原因と公表されているわけではありません。入出力に機密情報が混ざる場合の情報漏えいを考える一般的な学習テーマです。',
+          en: 'Some AI chat records were in scope; error messages were not identified as the cause. It is a general learning theme for information leaks when inputs or outputs contain sensitive data.',
+        },
+      },
+      'defense-in-depth': {
+        type: 'learning',
+        reason: {
+          ja: '委託先のさらに先（再委託先）へのアクセスが確認されています。入力制限、接続の監視、契約先の把握を層ごとに点検する学習材料です。',
+          en: 'Access to a subprocessor of the vendor is confirmed. It is a learning example for reviewing input limits, connection monitoring and visibility of subprocessors in layers.',
+        },
+      },
+    },
     timeline: [
       { date: '2026-10-06', ja: '対象期間の開始（Notion AI のチャット記録）', en: 'Start of the affected period for Notion AI chat records' },
       { date: '2026-10-24', ja: '対象期間の終了', en: 'End of the affected period' },
@@ -396,6 +534,29 @@ export const REAL_INCIDENTS: RealIncident[] = [
     },
     primaryLesson: 'dependency-risk',
     relatedLessons: ['session-idor', 'jwt'],
+    lessonRelations: {
+      'dependency-risk': {
+        type: 'learning',
+        reason: {
+          ja: '従業員の GitHub アカウント侵害を起点に、バックエンドへのコード配布と CI/CD が悪用されたと公表されています。依存先・配布経路・認証情報の信頼を点検する学習材料です。',
+          en: 'The disclosure says a compromised employee GitHub account led to abuse of backend code delivery and CI/CD. It is a learning example for reviewing trust in dependencies, delivery paths and credentials.',
+        },
+      },
+      'session-idor': {
+        type: 'learning',
+        reason: {
+          ja: '従業員の GitHub アカウント侵害が起点と公表されていますが、IDOR が原因と特定された発表ではありません。ID と認可の設計を点検する一般的な学習テーマです。',
+          en: 'A compromised employee GitHub account is the published starting point, but IDOR was not identified as the cause. It is a general learning theme for reviewing identifier and authorisation design.',
+        },
+      },
+      'jwt': {
+        type: 'learning',
+        reason: {
+          ja: '公開鍵、SRP パラメータ、トークンなどが漏えい対象に含まれると公表されていますが、JWT の脆弱性が原因とされた発表ではありません。トークン漏えい時の影響を考える一般的な学習テーマです。',
+          en: 'Public keys, SRP parameters and tokens were among the affected records, but a JWT vulnerability was not identified as the cause. It is a general learning theme for considering the impact of token exposure.',
+        },
+      },
+    },
     timeline: [
       { date: '2026-11-19', ja: '従業員の GitHub アカウントへのアクセスを調査開始', en: 'Investigation started into access to an employee GitHub account' },
       { date: '2026-11-25', ja: '公表。影響範囲と対応を説明', en: 'Published the scope and response' },
@@ -561,6 +722,61 @@ export function caseById(id: string): CaseStudy | undefined {
 
 export function incidentById(id: string): RealIncident | undefined {
   return REAL_INCIDENTS.find((entry) => entry.id === id);
+}
+
+export interface IncidentLessonLink {
+  slug: string;
+  role: 'primary' | 'related';
+  relation: LessonRelation;
+}
+
+export interface LessonIncidentLink {
+  incident: RealIncident;
+  role: 'primary' | 'related';
+  relation: LessonRelation;
+}
+
+const FALLBACK_LESSON_RELATION: LessonRelation = {
+  type: 'learning',
+  reason: {
+    ja: '一般的な学習上の関連として整理しています。',
+    en: 'Listed as a general learning link.',
+  },
+};
+
+function relationFor(incident: RealIncident, slug: string): LessonRelation {
+  return incident.lessonRelations[slug] ?? FALLBACK_LESSON_RELATION;
+}
+
+/**
+ * 事故ケース側から教材へのリンク。primaryLesson を先頭に、relatedLessons をその順で返す。
+ * どの教材に関連付けるかは primaryLesson / relatedLessons を正本とする。
+ */
+export function lessonsForIncident(incident: RealIncident): IncidentLessonLink[] {
+  const slugs = Array.from(new Set([incident.primaryLesson, ...incident.relatedLessons]));
+  return slugs.map((slug) => ({
+    slug,
+    role: slug === incident.primaryLesson ? 'primary' : 'related',
+    relation: relationFor(incident, slug),
+  }));
+}
+
+/**
+ * 教材から実在事故への逆引き。REAL_INCIDENTS を走査するため、事故を追加すると自動で反映される。
+ */
+export function incidentsForLesson(slug: string): LessonIncidentLink[] {
+  const links: LessonIncidentLink[] = [];
+  for (const incident of REAL_INCIDENTS) {
+    const role =
+      incident.primaryLesson === slug
+        ? 'primary'
+        : incident.relatedLessons.includes(slug)
+          ? 'related'
+          : null;
+    if (!role) continue;
+    links.push({ incident, role, relation: relationFor(incident, slug) });
+  }
+  return links;
 }
 
 /** 検索語・種別で実在事例を絞り込む。検索対象は組織名・種別・教材名・概要。 */

@@ -129,3 +129,62 @@ describe('入門ガイド（#82）', () => {
     expect(screen.queryByRole('complementary', { name: '読み始める前に' })).not.toBeInTheDocument();
   });
 });
+
+describe('関連する実在事故（#93）', () => {
+  it('教材に関連する実在事故を表示し、企業名・日付・理由・一次資料・個別URLを出す', () => {
+    renderLesson('defense-in-depth');
+    const section = document.getElementById('incidents');
+    expect(section).not.toBeNull();
+    expect(
+      within(section!).getByRole('heading', { level: 2, name: /関連する実在事故/ }),
+    ).toBeInTheDocument();
+    expect(
+      within(section!).getByRole('heading', { level: 3, name: 'サントリーホールディングス株式会社' }),
+    ).toBeInTheDocument();
+    expect(within(section!).getAllByText('一般的な学習上の関連').length).toBeGreaterThan(0);
+    expect(within(section!).getByText(/侵入経路や悪用された脆弱性は公表されていません/)).toBeInTheDocument();
+    expect(within(section!).getAllByText('2026-11-02').length).toBeGreaterThan(0);
+    expect(
+      within(section!).getByRole('link', {
+        name: 'サントリーホールディングス: 外部クラウドサービスへの不正アクセスによる個人情報漏えいに関するお詫び',
+      }),
+    ).toHaveAttribute('target', '_blank');
+    expect(
+      within(section!).getByRole('link', { name: '個別ケース: /cases?case=suntory-cloud-files' }),
+    ).toHaveAttribute('href', '/cases?case=suntory-cloud-files');
+
+    const toc = screen.getByRole('navigation', { name: /この教材の目次/ });
+    expect(within(toc).getByRole('button', { name: /関連する実在事故/ })).toBeInTheDocument();
+  });
+
+  it('英語表示では関連事故も英語で表示する', () => {
+    renderLesson('defense-in-depth', 'en');
+    const section = document.getElementById('incidents');
+    expect(section).not.toBeNull();
+    expect(
+      within(section!).getByRole('heading', { level: 2, name: /Related real incidents/ }),
+    ).toBeInTheDocument();
+    expect(
+      within(section!).getByRole('heading', { level: 3, name: 'Suntory Holdings Limited' }),
+    ).toBeInTheDocument();
+    expect(within(section!).getAllByText('General learning link').length).toBeGreaterThan(0);
+    expect(
+      within(section!).getByText(/Unauthorised access to an external cloud service/),
+    ).toBeInTheDocument();
+    expect(
+      within(section!).getByRole('link', {
+        name: 'Incident page: /cases?case=suntory-cloud-files',
+      }),
+    ).toHaveAttribute('href', '/cases?case=suntory-cloud-files');
+  });
+
+  it('関連事故がない教材ではセクションも目次項目も出さない', () => {
+    renderLesson('xss');
+    expect(document.getElementById('incidents')).toBeNull();
+    expect(
+      screen.queryByRole('heading', { level: 2, name: /関連する実在事故/ }),
+    ).not.toBeInTheDocument();
+    const toc = screen.getByRole('navigation', { name: /この教材の目次/ });
+    expect(within(toc).queryByRole('button', { name: /関連する実在事故/ })).not.toBeInTheDocument();
+  });
+});
