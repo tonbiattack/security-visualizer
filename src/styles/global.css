@@ -3849,3 +3849,135 @@ kbd {
 
 /* Lesson-to-lesson keyboard navigation hint */
 .pager-hint { margin: 0.9rem 0 0; color: var(--ink-3); font-size: 0.8rem; text-align: center; }
+
+/* ---- 用語集 / Glossary ---- */
+.glossary__head {
+  max-width: 74ch;
+  margin-bottom: 34px;
+}
+
+.glossary__title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.9rem, 4.2vw, 3rem);
+  line-height: 1.28;
+  letter-spacing: 0.01em;
+  margin: 10px 0 18px;
+}
+
+.glossary__lead {
+  font-size: 0.98rem;
+  line-height: 1.9;
+  color: var(--ink-2);
+  margin: 0 0 14px;
+}
+
+.glossary__note {
+  font-size: 0.82rem;
+  line-height: 1.8;
+  color: var(--ink-3);
+  margin: 0;
+}
+
+.glossary__count {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+  margin: 4px 0 10px;
+}
+
+.glossary__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 2px solid var(--ink);
+}
+
+.glossary__item {
+  display: grid;
+  gap: 6px;
+  padding: 22px 0 20px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.glossary__item-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.glossary__term {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.32rem;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.glossary__alt {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+}
+
+.glossary__summary {
+  margin: 0;
+  max-width: 72ch;
+  font-size: 0.95rem;
+  line-height: 1.85;
+  color: var(--ink-2);
+}
+
+.glossary__aliases {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--ink-3);
+}
+
+.glossary__aliases span {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.glossary__lesson {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 2px;
+  font-size: 0.84rem;
+  color: var(--ink-2);
+  text-decoration: none;
+  width: fit-content;
+  border-bottom: 1px solid transparent;
+}
+
+.glossary__lesson:hover {
+  color: var(--accent);
+  border-bottom-color: currentColor;
+}
+
+.glossary__lesson-label {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.glossary__lesson-arrow {
+  color: var(--accent);
+}
+
+@media (max-width: 700px) {
+  .glossary__item {
+    padding: 18px 0 16px;
+  }
+
+  .glossary__term {
+    font-size: 1.18rem;
+  }
+}

@@ -29,6 +29,11 @@ test.describe('アクセシビリティ', () => {
     await page.goto('/#/findings');
     expect(await seriousViolations(page)).toEqual([]);
   });
+  test('用語集に重大な違反が無い', async ({ page }) => {
+    await page.goto('/#/glossary');
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+
 
   test('リスク判定に重大な違反が無い', async ({ page }) => {
     await page.goto('/#/risk');

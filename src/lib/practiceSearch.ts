@@ -6,6 +6,7 @@ import { OWASP_CATEGORIES } from '../data/practice/owasp';
 import { OWASP_EN } from '../data/practice/owaspI18n';
 import { TAXONOMY } from '../data/practice/taxonomy';
 import { GLOSSARY } from '../data/practice/glossary';
+import { GLOSSARY_EN } from '../data/practice/glossaryEn';
 import { normalize } from './findings';
 
 export type SearchKind = 'lesson' | 'term' | 'finding' | 'cwe' | 'owasp';
@@ -70,6 +71,8 @@ function buildIndex(): SearchEntry[] {
       id: `term:${term.term}`,
       title: term.term,
       detail: term.summary,
+      titleEn: GLOSSARY_EN[term.term]?.term,
+      detailEn: GLOSSARY_EN[term.term]?.summary,
       href: `/lessons/${term.lessonSlug}`,
       meta: [term.reading, ...(term.aliases ?? [])].filter(Boolean).join(' '),
     });

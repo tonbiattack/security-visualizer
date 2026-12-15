@@ -132,6 +132,8 @@ export function HomePage() {
             <Link to="/about">{lang === 'en' ? 'About the lessons' : '教材の方針'}</Link>
             <span aria-hidden="true"> · </span>
             <Link to="/roadmap">{lang === 'en' ? 'Learning roadmap' : '学習ロードマップ'}</Link>
+            <span aria-hidden="true"> · </span>
+            <Link to="/glossary">{lang === 'en' ? 'Glossary' : '用語集'}</Link>
           </p>
         </div>
       </section>
