@@ -19,6 +19,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: 収集スクリプトの自己テスト
+        run: node scripts/collect-security-sources.mjs --self-test
       - name: 候補の収集
         run: node scripts/collect-security-sources.mjs > candidates.json
         env:
@@ -30,7 +32,8 @@ jobs:
           node -e "
             const data = require('./candidates.json');
             console.log('collectedAt:', data.collectedAt);
-            console.log('candidates:', data.candidates.length, 'KEV hits:', data.kev.filter((k) => k.kev).length);
+            console.log('summary:', JSON.stringify(data.summary));
+            console.log('failures:', data.failures.length);
           "
       - uses: actions/upload-artifact@v4
         with:

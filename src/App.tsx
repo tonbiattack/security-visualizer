@@ -30,6 +30,7 @@ import { CaseQuizPage } from './pages/CaseQuizPage';
 import { GlossaryPage } from './pages/GlossaryPage';
 import { RoadmapPage } from './pages/RoadmapPage';
 import { SyllabusPage } from './pages/SyllabusPage';
+import { SourceOpsPage } from './pages/SourceOpsPage';
 import { MasteryPage } from './pages/MasteryPage';
 import { GraphPage } from './pages/GraphPage';
 import { QuizPage } from './pages/QuizPage';
@@ -187,6 +188,7 @@ function Shell() {
           <Route path="/quiz" element={<QuizPage />} />
           <Route path="/roadmap" element={<RoadmapPage />} />
           <Route path="/syllabus" element={<SyllabusPage />} />
+          <Route path="/sources" element={<SourceOpsPage />} />
           <Route path="/mastery" element={<MasteryPage />} />
           <Route path="/graph" element={<GraphPage />} />
           <Route path="/glossary" element={<GlossaryPage />} />

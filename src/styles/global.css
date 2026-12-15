@@ -2790,6 +2790,8 @@ kbd {
 .syllabus-major { margin-top: 1.6rem; }
 .syllabus-major__title { display: flex; align-items: baseline; gap: 0.6rem; margin: 0 0 0.7rem; font-size: 1.02rem; }
 .syllabus-major__no { font-family: var(--font-mono); font-size: 0.82rem; color: var(--accent); }
+.source-ops__steps { margin: 0.6rem 0 0; padding-left: 1.4rem; display: grid; gap: 0.45rem; font-size: 0.9rem; line-height: 1.75; color: var(--ink-2); }
+.source-ops__links { margin: 0.6rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; font-size: 0.9rem; }
 .cwe { font-family: var(--font-mono); font-size: 0.76rem; text-decoration-color: var(--rule-strong); }
 
 .arch-form { display: grid; gap: 1rem; }

@@ -133,6 +133,11 @@ export function CvesPage() {
         <p className="lesson__kicker">{t.kicker}</p>
         <h1 className="lesson__title">{t.heading}</h1>
         <p className="lesson__summary">{t.summary}</p>
+        <p className="case-quiz__link">
+          <Link className="btn btn--ghost" to="/sources">
+            {lang === 'en' ? 'Update operations' : '更新運用'}
+          </Link>
+        </p>
       </header>
 
       <section className="block" aria-labelledby="cve-notice">

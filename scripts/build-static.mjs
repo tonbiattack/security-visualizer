@@ -128,6 +128,7 @@ const ROUTES = [
   ['quiz', '実務クイズ', '状況に対して、まず何を確認するかを問うクイズです。', 'Practice quiz', 'Quiz yourself on what to check first in a given situation.'],
   ['roadmap', '学習ロードマップ', '読む順の候補と、教材ごとの進捗をまとめています。順番は強制ではありません。', 'Learning roadmap', 'Suggested reading order with per-lesson progress. The order is not enforced.'],
   ['syllabus', '支援士試験 対応表', '情報処理安全確保支援士試験のシラバスと教材の対応を整理しています。', 'Specialist exam mapping', 'Map the Information Security Specialist Examination syllabus to lessons.'],
+  ['sources', '更新運用', '実在事故・CVE の最終確認日、更新停滞、編集待ち、訂正履歴をまとめています。', 'Update operations', 'Last-checked dates, stale items, the editorial queue and the correction log for real incidents and CVEs.'],
   ['mastery', '習熟度マップ', '教材の進捗とクイズ履歴から、カテゴリ別の回答数・正答率・復習先をまとめています。', 'Mastery map', 'Lesson progress and quiz history by category, with answers, correct rates and review links.'],
   ['graph', '教材の関連図', '教材どうしの前提知識・関連概念・発展教材・演習の連鎖を表示します。', 'Lesson graph', 'Prerequisites, related concepts, follow-on lessons and practice chains between lessons.'],
   ['glossary', '用語集', '教材本文で説明している用語を、1 文の定義と教材への導線でまとめています。', 'Glossary', 'Terms explained in the lessons, with one-sentence definitions and links to the lessons.'],

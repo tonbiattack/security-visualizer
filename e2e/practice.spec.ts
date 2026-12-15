@@ -132,6 +132,7 @@ test.describe('実務で使う', () => {
       '/#/cases/compare-incidents',
       '/#/review/ai',
       '/#/syllabus',
+      '/#/sources',
     ]) {
       await page.goto(path);
       expect(await seriousViolations(page), path).toEqual([]);
@@ -261,6 +262,20 @@ test.describe('実務で使う', () => {
     await page.goto(`${root}en/#/syllabus`);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Information security specialist exam and lesson mapping');
     await expect(page.getByRole('heading', { level: 4, name: 'Secure programming' })).toBeVisible();
+  });
+
+  test('更新運用は最終確認日・編集待ち・訂正履歴・収集の流れを表示する', async ({ page }) => {
+    await page.goto('/#/sources');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('実在事故・CVE の更新運用');
+    await expect(page.getByRole('heading', { name: '事故・CVE の最終確認日' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '訂正履歴' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '収集の流れ' })).toBeVisible();
+    await expect(page.getByRole('link', { name: '実在事故のケースを見る' })).toBeVisible();
+    await page.goto('/');
+    const root = new URL(page.url()).pathname;
+    await page.goto(`${root}en/#/sources`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Update operations for real incidents and CVEs');
+    await expect(page.getByRole('heading', { name: 'Correction log' })).toBeVisible();
   });
 
   test('AI・LLM 設計レビューは条件に応じて確認項目と残存リスクを表示する', async ({ page }) => {

@@ -246,6 +246,9 @@ export function CasesPage() {
           </Link>{' '}
           <Link className="btn btn--ghost" to="/cases/compare-incidents">
             {lang === 'en' ? 'Compare similar incidents across companies' : '同種の実在事故を企業横断で比較'}
+          </Link>{' '}
+          <Link className="btn btn--ghost" to="/sources">
+            {lang === 'en' ? 'Update operations' : '更新運用'}
           </Link>
         </p>
       </header>
