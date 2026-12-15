@@ -2984,6 +2984,9 @@ kbd {
 .compare-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; }
 .compare-columns .profile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .compare-columns .panel__title { margin-bottom: 0.9rem; }
+.ai-profile { display: grid; gap: 0.9rem; }
+.ai-profile__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem 1.2rem; }
+.compare-columns .ai-profile__grid { grid-template-columns: 1fr; }
 
 .defense-picker { display: grid; gap: 0.45rem; }
 .defense-option {
@@ -3058,7 +3061,7 @@ kbd {
 .quiz__score { margin: 0; font-family: var(--font-serif); font-size: 1.05rem; }
 
 @media (max-width: 900px) {
-  .profile-grid, .compare-columns, .axes-grid { grid-template-columns: 1fr; }
+  .profile-grid, .compare-columns, .axes-grid, .ai-profile__grid { grid-template-columns: 1fr; }
   .checklist__meta div { grid-template-columns: 1fr; gap: 0.1rem; }
   .compare-item__status { margin-left: 0; }
 }

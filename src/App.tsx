@@ -16,6 +16,7 @@ import { SearchPage } from './pages/SearchPage';
 import { TriagePage } from './pages/TriagePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ReviewPage } from './pages/ReviewPage';
+import { AiReviewPage } from './pages/AiReviewPage';
 import { ScenarioPage } from './pages/ScenarioPage';
 import { ComparePage } from './pages/ComparePage';
 import { BuilderPage } from './pages/BuilderPage';
@@ -168,6 +169,7 @@ function Shell() {
           <Route path="/practice/owasp" element={<OwaspPage />} />
           <Route path="/practice/search" element={<SearchPage />} />
           <Route path="/review" element={<ReviewPage />} />
+          <Route path="/review/ai" element={<AiReviewPage />} />
           <Route path="/compare" element={<ComparePage />} />
           <Route path="/practice/scenarios" element={<ScenarioPage />} />
           <Route path="/build" element={<BuilderPage />} />

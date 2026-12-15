@@ -127,6 +127,7 @@ test.describe('実務で使う', () => {
       '/#/quiz',
       '/#/cases/compare',
       '/#/cases/compare?case=suntory-cloud-files',
+      '/#/review/ai',
     ]) {
       await page.goto(path);
       expect(await seriousViolations(page), path).toEqual([]);
@@ -175,6 +176,23 @@ test.describe('実務で使う', () => {
     await page.goto(`${root}en/#/cases/compare?case=1password-github`);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Virtual before / after comparison from real incidents');
     await expect(page.getByRole('heading', { name: /Facts published about the real incident/ })).toBeVisible();
+  });
+
+  test('AI・LLM 設計レビューは条件に応じて確認項目と残存リスクを表示する', async ({ page }) => {
+    await page.goto('/#/review/ai');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('AI・LLM システム向け設計レビュー');
+    await expect(page.getByRole('heading', { name: /チェックリスト/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /残存リスクの比較/ })).toBeVisible();
+    await page.getByLabel('RAG（検索拡張生成）').first().selectOption('yes');
+    await expect(page.getByText(/RAG とベクトルDBの信頼境界/).first()).toBeVisible();
+    await page.getByLabel('監査ログ').nth(1).selectOption('no');
+    await page.getByLabel('監査ログ').first().selectOption('yes');
+    await expect(page.getByText(/監査ログが追加されました/).first()).toBeVisible();
+    await page.goto('/');
+    const root = new URL(page.url()).pathname;
+    await page.goto(`${root}en/#/review/ai`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('AI and LLM design review and residual risk comparison');
+    await expect(page.getByText(/Model hosting and trust boundary/).first()).toBeVisible();
   });
 });
 

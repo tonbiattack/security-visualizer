@@ -139,6 +139,9 @@ export function ReviewPage() {
         <h1 className="lesson__title">{t.title}</h1>
         <p className="lesson__summary">{t.summary}</p>
         <p className="lesson__meta">{t.meta(RULES_VERSION, Object.keys(lang === 'en' ? PM_LABELS_EN : PM_LABELS).length)}</p>
+        <p className="note">
+          <Link to="/review/ai">{lang === 'en' ? 'AI / LLM design review and residual risk →' : 'AI・LLM システム向け設計レビューと残存リスク →'}</Link>
+        </p>
       </header>
 
       <section className="block" aria-labelledby="review-input">

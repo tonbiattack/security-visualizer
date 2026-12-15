@@ -84,6 +84,17 @@ const TOOLS: Tool[] = [
     },
   },
   {
+    to: '/review/ai',
+    ja: {
+      title: 'AI・LLM 設計レビュー',
+      body: 'モデル・RAG・MCP・ツールなどの条件から、確認事項と対策前後の残存リスクを整理する。',
+    },
+    en: {
+      title: 'AI / LLM design review',
+      body: 'From model, RAG, MCP and tool conditions, produce checks and the residual risk before and after a change.',
+    },
+  },
+  {
     to: '/compare',
     ja: { title: 'Before / After 比較', body: '変更前後の構成と対策を比べ、根本解消・到達低減・検知のみ・悪化を分ける。' },
     en: {
