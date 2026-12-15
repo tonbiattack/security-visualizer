@@ -104,7 +104,9 @@ test.describe('実務で使う', () => {
     await expect(page.getByRole('heading', { name: 'プレイド（KARTE）' })).toHaveCount(0);
 
     await page.getByRole('button', { name: '全期間' }).click();
+    await expect(page.getByLabel('開始', { exact: true })).toHaveValue('');
     await page.getByLabel('開始', { exact: true }).fill('2026-09-01');
+    await expect(page).toHaveURL(/from=2026-09-01/);
     await page.getByLabel('終了', { exact: true }).fill('2026-09-30');
     await expect(page).toHaveURL(/from=2026-09-01/);
     await expect(page.getByText(/件を表示/)).toBeVisible();
@@ -146,7 +148,9 @@ test.describe('実務で使う', () => {
   });
 
   test('英語表示の事故構成図は凡例・不明・テキスト版も英語になる', async ({ page }) => {
-    await page.goto('/en/#/cases?case=1password-github');
+    await page.goto('/');
+    const root = new URL(page.url()).pathname;
+    await page.goto(`${root}en/#/cases?case=1password-github`);
     const figure = page.locator('#incident-1password-github figure.incident-diagram');
     await expect(figure).toBeVisible();
     await expect(figure.getByText('1Password backend incident (November 2026)')).toBeVisible();
