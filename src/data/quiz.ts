@@ -14,6 +14,9 @@ export interface QuizText {
   choices: string[];
   explanation: string;
   skill: string;
+  basis?: string;
+  choiceNotes?: string[];
+  infoInsufficient?: boolean;
 }
 
 export interface QuizQuestion {
@@ -24,10 +27,15 @@ export interface QuizQuestion {
   answer: number;
   explanation: string;
   skill: string;
+  basis?: string;
+  choiceNotes?: string[];
+  infoInsufficient?: boolean;
   en: QuizText;
 }
 
-export const QUIZ_QUESTIONS: QuizQuestion[] = [
+import { NEW_QUIZ_QUESTIONS } from './quizNew';
+
+const BASE_QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: 'q1',
     lessonSlug: 'sql-injection',
@@ -295,6 +303,8 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     },
   },
 ];
+
+export const QUIZ_QUESTIONS: QuizQuestion[] = [...BASE_QUIZ_QUESTIONS, ...NEW_QUIZ_QUESTIONS];
 
 export function scoreQuiz(answers: (number | null)[]): { correct: number; total: number } {
   const total = QUIZ_QUESTIONS.length;

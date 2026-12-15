@@ -171,7 +171,11 @@ function FixedQuiz({ lang }: { lang: Lang }) {
 
   return (
     <div className="quiz-fixed">
-      <p className="quiz-lead">{t.fixedLead}</p>
+      <p className="quiz-lead">
+        {lang === 'en'
+          ? `${QUIZ_QUESTIONS.length} common situations.`
+          : `よくある状況を ${QUIZ_QUESTIONS.length} 問にまとめました。`}
+      </p>
       <ol className="quiz__list">
         {QUIZ_QUESTIONS.map((question, index) => (
           <li key={question.id} className="quiz__item" data-testid="quiz-item">
@@ -210,6 +214,42 @@ function FixedQuiz({ lang }: { lang: Lang }) {
                 </p>
                 <p className="quiz__explain-text">
                   {lang === 'en' ? `Explanation (${question.en.skill}): ${question.en.explanation}` : `解説（${question.skill}）: ${question.explanation}`}
+                </p>
+                {question.infoInsufficient ? (
+                  <p className="quiz__meta">
+                    {lang === 'en'
+                      ? 'Insufficient information: do not treat unknown conditions as safe; keep them unverified.'
+                      : '情報不足: 不明な条件を安全と決めつけず、未確認として残します。'}
+                  </p>
+                ) : null}
+                {(() => {
+                  const notes = lang === 'en' ? question.en.choiceNotes : question.choiceNotes;
+                  if (!notes) return null;
+                  const picked = answers[question.id];
+                  const shown = picked === question.answer ? [question.answer] : [picked, question.answer];
+                  const choices = lang === 'en' ? question.en.choices : question.choices;
+                  return (
+                    <ul className="quiz__notes">
+                      {shown.map((choiceIndex) => (
+                        <li key={choiceIndex} className={choiceIndex === question.answer ? 'is-ok' : 'is-ng'}>
+                          <strong>{choices[choiceIndex]}</strong>: {notes[choiceIndex]}
+                        </li>
+                      ))}
+                    </ul>
+                  );
+                })()}
+                {(() => {
+                  const basis = lang === 'en' ? (question.en.basis ?? question.basis) : question.basis;
+                  if (!basis) return null;
+                  return (
+                    <p className="quiz__basis">
+                      {lang === 'en' ? 'Basis: ' : '根拠: '}
+                      {basis}
+                    </p>
+                  );
+                })()}
+                <p className="quiz__related">
+                  {t.lesson}: <Link to={`/lessons/${question.lessonSlug}`}>{lessonLabel(question.lessonSlug, lang)}</Link>
                 </p>
               </div>
             ) : null}

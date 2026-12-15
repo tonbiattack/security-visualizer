@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
@@ -6,7 +6,7 @@ import { ReviewPage } from './ReviewPage';
 import { ComparePage } from './ComparePage';
 import { BuilderPage } from './BuilderPage';
 import { QuizPage } from './QuizPage';
-import { scoreQuiz } from '../data/quiz';
+import { QUIZ_QUESTIONS, scoreQuiz } from '../data/quiz';
 import { reviewDesign } from '../lib/review';
 import { compareDesign, SNAPSHOT_DEFAULT } from '../lib/compare';
 
@@ -87,28 +87,28 @@ describe('QuizPage', () => {
     expect(firstQuestion).toBeInTheDocument();
     expect(screen.queryByText(/解説（原因と検知を分ける）/)).not.toBeInTheDocument();
     const choices = screen.getAllByRole('radio');
-    expect(choices.length).toBe(12 * 4);
+    expect(choices.length).toBe(QUIZ_QUESTIONS.length * 4);
     await user.click(choices[1]);
     expect(screen.queryByText(/^解説（/)).not.toBeInTheDocument();
   });
 
   it('採点は正解数だけを返す', () => {
-    const answers = [1, 2, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1];
-    expect(scoreQuiz(answers)).toEqual({ correct: 12, total: 12 });
-    expect(scoreQuiz([null, null])).toEqual({ correct: 0, total: 12 });
+    const answers = QUIZ_QUESTIONS.map((question) => question.answer);
+    expect(scoreQuiz(answers)).toEqual({ correct: QUIZ_QUESTIONS.length, total: QUIZ_QUESTIONS.length });
+    expect(scoreQuiz([null, null])).toEqual({ correct: 0, total: QUIZ_QUESTIONS.length });
   });
 
   it('採点後に正解数と解説を表示する', async () => {
     const user = userEvent.setup();
     wrap(<QuizPage />, '/quiz');
     const radios = screen.getAllByRole('radio');
-    const answers = [1, 2, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1];
-    for (const [index, answer] of answers.entries()) {
-      await user.click(radios[index * 4 + answer]);
-    }
+    expect(radios.length).toBe(QUIZ_QUESTIONS.length * 4);
+    QUIZ_QUESTIONS.forEach((question, index) => {
+      fireEvent.click(radios[index * 4 + question.answer]);
+    });
     const grade = screen.getByRole('button', { name: '採点する' });
     await user.click(grade);
-    expect(screen.getByRole('status')).toHaveTextContent('12 問中 12 問正解');
-    expect(screen.getAllByText(/^解説（/).length).toBe(12);
+    expect(screen.getByRole('status')).toHaveTextContent(`${QUIZ_QUESTIONS.length} 問中 ${QUIZ_QUESTIONS.length} 問正解`);
+    expect(screen.getAllByText(/^解説（/).length).toBe(QUIZ_QUESTIONS.length);
   });
 });

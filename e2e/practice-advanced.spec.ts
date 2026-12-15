@@ -45,7 +45,22 @@ test.describe('事故ケースとクイズ', () => {
     await page.goto('/#/quiz');
     await expect(page.getByRole('heading', { level: 1, name: /実務クイズ/ })).toBeVisible();
     await expect(page.getByRole('button', { name: 'すべて選ぶと採点できます' })).toBeDisabled();
-    await expect(page.getByRole('radio')).toHaveCount(48);
+    await expect(page.getByRole('radio')).toHaveCount(120);
+  });
+
+  test('固定クイズは 30 問で、採点後に根拠・誤解の理由・関連教材を示す', async ({ page }) => {
+    await page.goto('/#/quiz');
+    await expect(page.getByText(/よくある状況を 30 問/)).toBeVisible();
+    await expect(page.getByTestId('quiz-item')).toHaveCount(30);
+    for (let i = 1; i <= 30; i += 1) {
+      await page.locator(`input[name="fixed-q${i}"]`).first().check({ force: true });
+    }
+    await page.getByRole('button', { name: '採点する' }).click();
+    await expect(page.getByRole('status')).toContainText('30 問中');
+    await expect(page.locator('.quiz__basis')).toHaveCount(18);
+    await expect(page.locator('.quiz__related a')).toHaveCount(30);
+    await expect(page.locator('.quiz__meta')).toHaveCount(1);
+    await expect(page.locator('.quiz__notes li').first()).toBeVisible();
   });
 });
 

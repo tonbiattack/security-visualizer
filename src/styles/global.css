@@ -3175,6 +3175,13 @@ kbd {
 .quiz__verdict { margin: 0 0 0.6rem; font-family: var(--font-serif); font-size: 1rem; }
 .quiz__verdict.is-ok { color: var(--ok-ink, #3c6e55); }
 .quiz__verdict.is-ng { color: var(--bad); }
+.quiz__meta { padding-left: 0.6rem; border-left: 2px solid var(--rule); color: var(--ink-2); }
+.quiz__notes { margin: 0.5rem 0 0.2rem; padding: 0; list-style: none; display: grid; gap: 0.3rem; font-size: 0.84rem; line-height: 1.7; }
+.quiz__notes li { padding-left: 0.7rem; border-left: 2px solid var(--rule); }
+.quiz__notes li.is-ok { border-left-color: var(--ok-ink, #3c6e55); }
+.quiz__notes li.is-ng { border-left-color: var(--bad); }
+.quiz__basis { color: var(--ink-3); font-size: 0.78rem !important; }
+.quiz__related { margin-top: 0.4rem !important; font-size: 0.82rem !important; }
 
 .quiz__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; padding: 1.2rem 0; }
 .quiz__score-num { margin: 0; font-family: var(--font-serif); font-size: 1.5rem; }
