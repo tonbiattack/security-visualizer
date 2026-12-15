@@ -4320,3 +4320,29 @@ kbd {
 @media (max-width: 560px) {
   .scenario-diagram { grid-template-columns: 1fr; }
 }
+
+/* 習熟度マップ */
+.mastery { display: flex; flex-direction: column; gap: 1.6rem; }
+.mastery__empty { margin: 0; padding: 0.7rem 0.9rem; border-left: 2px solid var(--rule); font-size: 12.5px; color: var(--ink-3); }
+.mastery-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.mastery-card { display: flex; flex-direction: column; gap: 0.55rem; padding: 0.9rem 1rem 1rem; border: 1px solid var(--rule); background: var(--paper-2); }
+.mastery-card__head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap; }
+.mastery-card__head h3 { margin: 0; font-family: var(--font-serif); font-size: 16px; font-weight: 600; }
+.mastery-card__state { font-size: 11.5px; padding: 0.12rem 0.5rem; border: 1px solid var(--rule); color: var(--ink-2); white-space: nowrap; }
+.mastery-card--weak { border-left: 3px solid var(--danger); }
+.mastery-card--weak .mastery-card__state { border-color: var(--danger); color: var(--danger); }
+.mastery-card--steady .mastery-card__state { border-color: var(--accent); color: var(--accent-ink); }
+.mastery-card__meta, .mastery-card__quiz { margin: 0; font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.mastery-card__hint { color: var(--ink-3); font-size: 11.5px; }
+.mastery-card__note { margin: 0; font-size: 12px; color: var(--ink-3); line-height: 1.6; }
+.mastery-card__label { margin: 0 0 0.25rem; font-size: 11.5px; color: var(--ink-3); letter-spacing: 0.04em; }
+.mastery-card__unstarted ul { margin: 0; padding-left: 1.1rem; font-size: 12.5px; line-height: 1.7; color: var(--ink-2); }
+.mastery-card__unstarted a { color: var(--accent-ink); }
+.mastery-card__links { margin: 0.2rem 0 0; }
+.mastery-wrong__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; }
+.mastery-wrong__item { padding: 0.6rem 0.8rem; border-left: 2px solid var(--rule); display: grid; gap: 0.25rem; }
+.mastery-wrong__scenario { margin: 0; font-size: 13px; line-height: 1.6; color: var(--ink-2); }
+.mastery-wrong__meta { margin: 0; font-size: 12px; color: var(--ink-3); }
+@media (max-width: 760px) {
+  .mastery-grid { grid-template-columns: 1fr; }
+}

@@ -24,6 +24,7 @@ import { CvesPage } from './pages/CvesPage';
 import { CaseQuizPage } from './pages/CaseQuizPage';
 import { GlossaryPage } from './pages/GlossaryPage';
 import { RoadmapPage } from './pages/RoadmapPage';
+import { MasteryPage } from './pages/MasteryPage';
 import { GraphPage } from './pages/GraphPage';
 import { QuizPage } from './pages/QuizPage';
 import { LangContext, useShell } from './lib/lang';
@@ -132,6 +133,7 @@ function Shell() {
             <NavLink to="/findings">{text.nav.finder}</NavLink>
             <NavLink to="/risk">{text.nav.risk}</NavLink>
             <NavLink to="/roadmap">{lang === 'en' ? 'Roadmap' : 'ロードマップ'}</NavLink>
+            <NavLink to="/mastery">{lang === 'en' ? 'Mastery' : '習熟度'}</NavLink>
             <NavLink to="/graph">{lang === 'en' ? 'Graph' : '関連図'}</NavLink>
             <NavLink to="/glossary">{lang === 'en' ? 'Glossary' : '用語集'}</NavLink>
             <NavLink to="/practice">{text.nav.practice}</NavLink>
@@ -173,6 +175,7 @@ function Shell() {
           <Route path="/cases/quiz" element={<CaseQuizPage />} />
           <Route path="/quiz" element={<QuizPage />} />
           <Route path="/roadmap" element={<RoadmapPage />} />
+          <Route path="/mastery" element={<MasteryPage />} />
           <Route path="/graph" element={<GraphPage />} />
           <Route path="/glossary" element={<GlossaryPage />} />
           <Route path="*" element={<NotFoundPage />} />

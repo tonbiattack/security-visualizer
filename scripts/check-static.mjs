@@ -63,6 +63,7 @@ const ROUTES = [
   'cves',
   'cases/quiz',
   'roadmap',
+  'mastery',
   'graph',
   'glossary',
   'quiz',

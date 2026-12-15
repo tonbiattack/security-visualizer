@@ -123,6 +123,7 @@ const ROUTES = [
   ['cases/quiz', '事故ケーススタディ', '公開情報で確認できたことだけを根拠に、最初の確認を選ぶ 10 問。', 'Incident case study', 'Ten questions on what to check first, grounded only in public disclosures.'],
   ['quiz', '実務クイズ', '状況に対して、まず何を確認するかを問うクイズです。', 'Practice quiz', 'Quiz yourself on what to check first in a given situation.'],
   ['roadmap', '学習ロードマップ', '読む順の候補と、教材ごとの進捗をまとめています。順番は強制ではありません。', 'Learning roadmap', 'Suggested reading order with per-lesson progress. The order is not enforced.'],
+  ['mastery', '習熟度マップ', '教材の進捗とクイズ履歴から、カテゴリ別の回答数・正答率・復習先をまとめています。', 'Mastery map', 'Lesson progress and quiz history by category, with answers, correct rates and review links.'],
   ['graph', '教材の関連図', '教材どうしの前提知識・関連概念・発展教材・演習の連鎖を表示します。', 'Lesson graph', 'Prerequisites, related concepts, follow-on lessons and practice chains between lessons.'],
   ['glossary', '用語集', '教材本文で説明している用語を、1 文の定義と教材への導線でまとめています。', 'Glossary', 'Terms explained in the lessons, with one-sentence definitions and links to the lessons.'],
   ['about', 'この教材について', '方針・使い方・出典・限界をまとめています。', 'About this site', 'Policy, how to use it, sources and limits.'],

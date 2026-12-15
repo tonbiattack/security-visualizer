@@ -133,6 +133,8 @@ export function HomePage() {
             <span aria-hidden="true"> · </span>
             <Link to="/roadmap">{lang === 'en' ? 'Learning roadmap' : '学習ロードマップ'}</Link>
             <span aria-hidden="true"> · </span>
+            <Link to="/mastery">{lang === 'en' ? 'Mastery map' : '習熟度マップ'}</Link>
+            <span aria-hidden="true"> · </span>
             <Link to="/glossary">{lang === 'en' ? 'Glossary' : '用語集'}</Link>
           </p>
         </div>
