@@ -41,12 +41,44 @@ test.describe('learning roadmap', () => {
   });
 });
 
-  test('教材を開いただけで学習中になり、ロードマップに反映される', async ({ page }) => {
-    await page.goto('./#/lessons/xss');
+  test('教材を開いただけで学習中になり、ロードマップに反映される', async ({ page }) => {    await page.goto('./#/lessons/xss');
     await expect(page.getByRole('button', { name: '学習中' })).toHaveAttribute('aria-pressed', 'true');
 
     await page.goto('./#/roadmap');
     const item = page.locator('.roadmap-item').filter({ hasText: 'クロスサイトスクリプティング' }).first();
     await expect(item.getByRole('group').getByRole('button', { name: '学習中' })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByText(/学習中 1/)).toBeVisible();
+  });
+
+  test('職種別ルートで必須・発展・関連ツールを表示する', async ({ page }) => {
+    await page.goto('./#/roadmap');
+    const chips = page.getByRole('group', { name: 'ルート' });
+    await chips.getByRole('button', { name: 'バックエンド開発' }).click();
+    await expect(page).toHaveURL(/route=role-backend/);
+    await expect(page.locator('.roadmap-route__head h2')).toHaveText('バックエンド開発');
+    await expect(page.locator('.roadmap-group-title', { hasText: '必須' })).toBeVisible();
+    await expect(page.locator('.roadmap-group-title', { hasText: '発展' })).toBeVisible();
+    await expect(page.locator('.roadmap-route__meta')).toContainText('必須 10 · 発展 11');
+    await expect(page.getByRole('navigation', { name: '関連する実務ツール' }).getByRole('link', { name: '設計レビュー' })).toBeVisible();
+    const required = page.locator('.roadmap-route .roadmap-list').first();
+    const sqlItem = required
+      .locator('.roadmap-item')
+      .filter({ has: page.locator('.roadmap-item__link[href="#/lessons/sql-injection"]') });
+    await sqlItem.getByRole('group').getByRole('button', { name: '完了' }).click();
+    await page.getByRole('group', { name: 'ルート' }).getByRole('button', { name: '基礎から順に' }).click();
+    const item = page
+      .locator('.roadmap-item')
+      .filter({ has: page.locator('.roadmap-item__link[href="#/lessons/sql-injection"]') });
+    await expect(item.getByRole('group').getByRole('button', { name: '完了' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('職種別ルートは英語でも表示できる', async ({ page }) => {
+    await page.goto('./en/#/roadmap?route=role-ai');
+    await expect(page.locator('.roadmap-route__head h2')).toHaveText('AI agent development');
+    await expect(page.locator('.roadmap-group-title', { hasText: /^Required$/ })).toBeVisible();
+    await expect(page.locator('.roadmap-group-title', { hasText: /^Advanced$/ })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Related practice tools' })).toBeVisible();
+    await expect(page.locator('.roadmap-route__disclaimer')).toBeVisible();
+    await page.setViewportSize({ width: 375, height: 800 });
+    await expect(page.getByRole('heading', { level: 2, name: 'AI agent development' })).toBeVisible();
   });

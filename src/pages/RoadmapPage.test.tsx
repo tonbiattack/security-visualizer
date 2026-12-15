@@ -100,4 +100,55 @@ describe('RoadmapPage', () => {
     expect(screen.getByRole('heading', { level: 1, name: /Learning roadmap/ })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Reset progress' })).toBeInTheDocument();
   });
+
+  it('shows required and advanced groups with tools for a role route', () => {
+    renderRoadmap('/roadmap?route=role-backend');
+    const role = routeById('role-backend');
+    expect(screen.getByRole('heading', { level: 2, name: role.title.ja })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: '必須' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: '発展' })).toBeInTheDocument();
+    expect(screen.getByText(new RegExp(`必須 ${role.steps.length} · 発展 ${role.advanced?.length}`))).toBeInTheDocument();
+    expect(screen.getByText(/資格・職務能力を保証するものではありません/)).toBeInTheDocument();
+    const tools = screen.getByRole('navigation', { name: '関連する実務ツール' });
+    expect(tools.querySelectorAll('a').length).toBe(role.links?.length ?? 0);
+    for (const slug of role.steps) {
+      expect(screen.getAllByRole('link', { name: getLesson(slug)?.title ?? '' }).length).toBeGreaterThan(0);
+    }
+    for (const slug of role.advanced ?? []) {
+      expect(screen.getAllByRole('link', { name: getLesson(slug)?.title ?? '' }).length).toBeGreaterThan(0);
+    }
+  });
+
+  it('shares progress between role routes and the basic route', async () => {
+    setStatus('xss', 'done');
+    renderRoadmap('/roadmap?route=role-frontend');
+    await waitFor(() =>
+      expect(document.querySelector('.roadmap-summary__count strong')).toHaveTextContent('1'),
+    );
+    const xssGroup = screen.getByRole('group', {
+      name: `${getLesson('xss')?.title} の進捗`,
+    });
+    expect(xssGroup.querySelector('[aria-pressed="true"]')).toHaveTextContent('完了');
+    fireEvent.click(screen.getByRole('button', { name: basics.title.ja }));
+    expect(
+      screen.getByRole('group', { name: `${getLesson('xss')?.title} の進捗` }).querySelector('[aria-pressed="true"]'),
+    ).toHaveTextContent('完了');
+  });
+
+  it('renders English labels for a role route', () => {
+    render(
+      <MemoryRouter initialEntries={['/roadmap?route=role-ai']}>
+        <LangContext.Provider value={{ lang: 'en', text: SHELL_TEXT.en, setLang: () => undefined }}>
+          <Routes>
+            <Route path="/roadmap" element={<RoadmapPage />} />
+          </Routes>
+        </LangContext.Provider>
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('heading', { level: 2, name: routeById('role-ai').title.en })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: 'Required' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: 'Advanced' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Related practice tools' })).toBeInTheDocument();
+    expect(screen.getByText(/do not guarantee qualifications or job competence/)).toBeInTheDocument();
+  });
 });

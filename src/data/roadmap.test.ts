@@ -59,4 +59,24 @@ describe('学習ロードマップのデータ', () => {
   it('基礎ルートは全 26 教材を読み切る順になっている', () => {
     expect(ROADMAP_ROUTES[0]!.steps).toHaveLength(slugs.size);
   });
+
+  it('職種別ルートが 5 つあり、必須・発展は存在する教材だけを指す', () => {
+    const roles = ROADMAP_ROUTES.filter((route) => route.id.startsWith('role-'));
+    expect(roles.map((route) => route.id)).toEqual([
+      'role-frontend',
+      'role-backend',
+      'role-cloud',
+      'role-ai',
+      'role-security',
+    ]);
+    for (const route of roles) {
+      expect(route.advanced?.length ?? 0, `${route.id} の発展教材`).toBeGreaterThan(0);
+      const combined = [...route.steps, ...(route.advanced ?? [])];
+      expect(new Set(combined).size, `${route.id} に重複`).toBe(combined.length);
+      for (const slug of combined) expect(slugs.has(slug), `${route.id}: ${slug}`).toBe(true);
+      for (const link of route.links ?? []) expect(link.to.startsWith('/'), `${route.id}: ${link.to}`).toBe(true);
+      expect(route.title.ja).not.toBe('');
+      expect(route.title.en).not.toBe('');
+    }
+  });
 });

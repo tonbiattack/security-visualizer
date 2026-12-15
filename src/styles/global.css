@@ -3708,6 +3708,26 @@ kbd {
   max-width: 62em;
 }
 
+.roadmap-route__disclaimer {
+  color: var(--ink-3);
+  font-size: 12.5px;
+}
+
+.roadmap-group-title {
+  margin: 6px 0 -4px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+}
+
+.roadmap-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
 .roadmap-list {
   list-style: none;
   margin: 0;

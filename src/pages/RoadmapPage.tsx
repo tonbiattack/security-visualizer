@@ -6,6 +6,7 @@ import { lessonEn } from '../data/lessonsI18n';
 import {
   ROUTE_LEVEL_LABEL,
   ROADMAP_ROUTES,
+  isRoleRoute,
   prerequisitesOf,
   routeById,
 } from '../data/roadmap';
@@ -53,11 +54,86 @@ export function RoadmapPage() {
     () => route.steps.map((slug) => getLesson(slug)).filter((lesson) => lesson !== undefined),
     [route],
   );
+  const advancedSteps = useMemo(
+    () => (route.advanced ?? []).map((slug) => getLesson(slug)).filter((lesson) => lesson !== undefined),
+    [route],
+  );
+  const roleRoute = isRoleRoute(route);
+  const allSteps = roleRoute ? [...steps, ...advancedSteps] : steps;
 
   const done = LESSONS.filter((lesson) => progress[lesson.slug] === 'done').length;
   const learning = LESSONS.filter((lesson) => progress[lesson.slug] === 'learning').length;
-  const routeDone = steps.filter((lesson) => progress[lesson.slug] === 'done').length;
-  const totalMinutes = steps.reduce((sum, lesson) => sum + lesson.minutes, 0);
+  const routeDone = allSteps.filter((lesson) => progress[lesson.slug] === 'done').length;
+  const totalMinutes = allSteps.reduce((sum, lesson) => sum + lesson.minutes, 0);
+
+  function renderList(items: typeof steps, offset: number) {
+    return (
+      <ol className="roadmap-list">
+        {items.map((lesson, index) => {
+          const text = copy(lesson);
+          const status = progress[lesson.slug] ?? 'unstarted';
+          const level = lessonDifficulty(lesson);
+          const prerequisites = prerequisitesOf(lesson.slug);
+          return (
+            <li key={lesson.slug} className="roadmap-item" data-status={status}>
+              <span className="roadmap-item__no" aria-hidden="true">
+                {String(index + 1 + offset).padStart(2, '0')}
+              </span>
+              <div className="roadmap-item__body">
+                <div className="roadmap-item__head">
+                  <Link className="roadmap-item__link" to={`/lessons/${lesson.slug}`}>
+                    {text.title}
+                  </Link>
+                  <span className={`level level--${level}`}>{DIFFICULTY_LABEL[level][lang]}</span>
+                </div>
+                <p className="roadmap-item__summary">{text.summary}</p>
+                {prerequisites.length > 0 ? (
+                  <p className="roadmap-item__prereq">
+                    <span>{en ? 'Easier after' : '先に読むと分かりやすい'}:</span>{' '}
+                    {prerequisites.map((slug, i) => {
+                      const prior = getLesson(slug);
+                      if (!prior) return null;
+                      const priorText = copy(prior);
+                      return (
+                        <span key={slug}>
+                          {i > 0 ? ', ' : null}
+                          <Link to={`/lessons/${slug}`}>{priorText.title}</Link>
+                        </span>
+                      );
+                    })}
+                  </p>
+                ) : null}
+                <div
+                  className="status-group"
+                  role="group"
+                  aria-label={en ? `Progress for ${text.title}` : `${text.title} の進捗`}
+                >
+                  {PROGRESS_STATUSES.map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      className={`status-chip${status === value ? ' is-active' : ''}`}
+                      aria-pressed={status === value}
+                      onClick={() => {
+                        setStatus(lesson.slug, value);
+                        announce(
+                          en
+                            ? `${text.title}: ${STATUS_LABEL[value].en}`
+                            : `${text.title}: ${STATUS_LABEL[value].ja}`,
+                        );
+                      }}
+                    >
+                      {STATUS_LABEL[value][lang]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    );
+  }
 
   function copy(lesson: (typeof steps)[number]) {
     const translated = en ? lessonEn(lesson.slug) : undefined;
@@ -115,7 +191,7 @@ export function RoadmapPage() {
           <span className="progress__fill" style={{ width: `${(done / LESSONS.length) * 100}%` }} />
         </div>
         <p className="roadmap-summary__route">
-          {en ? 'This route' : 'このルート'}: <strong>{routeDone}</strong> / {steps.length} {en ? 'done' : '完了'} ·{' '}
+          {en ? 'This route' : 'このルート'}: <strong>{routeDone}</strong> / {allSteps.length} {en ? 'done' : '完了'} ·{' '}
           {en ? `about ${totalMinutes} min` : `約 ${totalMinutes} 分`}
         </p>
         {!canStore ? (
@@ -168,81 +244,50 @@ export function RoadmapPage() {
         <div className="roadmap-route__head">
           <h2 id="roadmap-route-title">{route.title[lang]}</h2>
           <p className="roadmap-route__meta">
-            {ROUTE_LEVEL_LABEL[route.level][lang]} · {en ? `${steps.length} lessons` : `${steps.length} 教材`}
+            {ROUTE_LEVEL_LABEL[route.level][lang]} ·{' '}
+            {roleRoute
+              ? en
+                ? `${steps.length} required · ${advancedSteps.length} advanced · about ${totalMinutes} min`
+                : `必須 ${steps.length} · 発展 ${advancedSteps.length} · 約 ${totalMinutes} 分`
+              : en
+                ? `${steps.length} lessons`
+                : `${steps.length} 教材`}
           </p>
         </div>
         <p className="roadmap-route__summary">{route.summary[lang]}</p>
+        {roleRoute ? (
+          <p className="roadmap-route__summary roadmap-route__disclaimer">
+            {en
+              ? 'These suggested routes do not guarantee qualifications or job competence. They are a reading order, not a certification map.'
+              : '推奨ルートは資格・職務能力を保証するものではありません。読む順の候補であり、資格の対応表ではありません。'}
+          </p>
+        ) : null}
 
-        <ol className="roadmap-list">
-          {steps.map((lesson, index) => {
-            const text = copy(lesson);
-            const status = progress[lesson.slug] ?? 'unstarted';
-            const level = lessonDifficulty(lesson);
-            const prerequisites = prerequisitesOf(lesson.slug);
-            return (
-              <li key={lesson.slug} className="roadmap-item" data-status={status}>
-                <span className="roadmap-item__no" aria-hidden="true">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <div className="roadmap-item__body">
-                  <div className="roadmap-item__head">
-                    <Link className="roadmap-item__link" to={`/lessons/${lesson.slug}`}>
-                      {text.title}
-                    </Link>
-                    <span className={`level level--${level}`}>{DIFFICULTY_LABEL[level][lang]}</span>
-                  </div>
-                  <p className="roadmap-item__summary">{text.summary}</p>
-                  {prerequisites.length > 0 ? (
-                    <p className="roadmap-item__prereq">
-                      <span>{en ? 'Easier after' : '先に読むと分かりやすい'}:</span>{' '}
-                      {prerequisites.map((slug, i) => {
-                        const prior = getLesson(slug);
-                        if (!prior) return null;
-                        const priorText = copy(prior);
-                        return (
-                          <span key={slug}>
-                            {i > 0 ? ', ' : null}
-                            <Link to={`/lessons/${slug}`}>{priorText.title}</Link>
-                          </span>
-                        );
-                      })}
-                    </p>
-                  ) : null}
-                  <div
-                    className="status-group"
-                    role="group"
-                    aria-label={en ? `Progress for ${text.title}` : `${text.title} の進捗`}
-                  >
-                    {PROGRESS_STATUSES.map((value) => (
-                      <button
-                        key={value}
-                        type="button"
-                        className={`status-chip${status === value ? ' is-active' : ''}`}
-                        aria-pressed={status === value}
-                        onClick={() => {
-                          setStatus(lesson.slug, value);
-                          announce(
-                            en
-                              ? `${text.title}: ${STATUS_LABEL[value].en}`
-                              : `${text.title}: ${STATUS_LABEL[value].ja}`,
-                          );
-                        }}
-                      >
-                        {STATUS_LABEL[value][lang]}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
+        {roleRoute ? (
+          <h3 className="roadmap-group-title">{en ? 'Required' : '必須'}</h3>
+        ) : null}
+        {renderList(steps, 0)}
+        {advancedSteps.length > 0 ? (
+          <>
+            <h3 className="roadmap-group-title">{en ? 'Advanced' : '発展'}</h3>
+            {renderList(advancedSteps, steps.length)}
+          </>
+        ) : null}
+        {route.links && route.links.length > 0 ? (
+          <nav className="roadmap-links" aria-label={en ? 'Related practice tools' : '関連する実務ツール'}>
+            {route.links.map((link) => (
+              <Link key={link.to} className="chip" to={link.to}>
+                {link.label[lang]}
+              </Link>
+            ))}
+          </nav>
+        ) : null}
       </section>
 
       <p className="roadmap-foot">
         {en
-          ? 'Progress is stored only in this browser. It is separate from quiz history.'
-          : '進捗はこのブラウザ内にだけ保存されます。クイズの履歴とは別に管理されます。'}
+          ? 'Progress is stored only in this browser and is shared by the same lesson across every route. It is separate from quiz history.'
+          : '進捗はこのブラウザ内にだけ保存され、どのルートでも同じ教材の進捗として共有されます。クイズの履歴とは別に管理されます。'}
       </p>
     </div>
   );
