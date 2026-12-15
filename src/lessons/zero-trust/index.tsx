@@ -43,7 +43,7 @@ function ZeroTrustDemo() {
           <ul className="stack">
             {RESOURCES.map((r) => (
               <li key={r.id} style={{ color: result.reachable.includes(r.id) ? 'var(--risk)' : 'var(--muted)' }}>
-                {result.reachable.includes(r.id) ? (en ? '到達: ' : '到達: ') : en ? '遮断: ' : '遮断: '}
+                {result.reachable.includes(r.id) ? (en ? 'Reachable: ' : '到達: ') : en ? 'Blocked: ' : '遮断: '}
                 {en ? r.nameEn : r.nameJa}
               </li>
             ))}

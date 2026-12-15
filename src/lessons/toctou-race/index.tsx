@@ -115,7 +115,7 @@ const ja: Lesson = {
   ],
   references: [
     { title: 'CWE-367: Time-of-check Time-of-use (TOCTOU) Race Condition', url: 'https://cwe.mitre.org/data/definitions/367.html', source: 'その他' },
-    { title: 'OpenSSL — O_EXCL and race conditions', url: 'https://www.openssl.org/', source: 'その他' },
+    { title: 'open(2) — O_CREAT and O_EXCL', url: 'https://man7.org/linux/man-pages/man2/open.2.html', source: 'その他' },
   ],
 };
 
@@ -168,7 +168,7 @@ const en: Lesson = {
   ],
   references: [
     { title: 'CWE-367: Time-of-check Time-of-use (TOCTOU) Race Condition', url: 'https://cwe.mitre.org/data/definitions/367.html', source: 'その他' },
-    { title: 'OpenSSL — O_EXCL and race conditions', url: 'https://www.openssl.org/', source: 'その他' },
+    { title: 'open(2) — O_CREAT and O_EXCL', url: 'https://man7.org/linux/man-pages/man2/open.2.html', source: 'その他' },
   ],
 };
 

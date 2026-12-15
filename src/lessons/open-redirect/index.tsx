@@ -203,7 +203,7 @@ app.get('/login', (req, res) => {
     'この教材は遷移を模擬表示するもので、実際に外部サイトへは移動しません。',
   ],
   references: [
-    { title: 'Unvalidated Redirects and Forwards', url: 'https://owasp.org/www-community/vulnerabilities/Unvalidated_Redirects_and_Forwards', source: 'OWASP' },
+    { title: 'Unvalidated Redirects and Forwards', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html', source: 'OWASP' },
     { title: 'CWE-601: URL Redirection to Untrusted Site', url: 'https://cwe.mitre.org/data/definitions/601.html', source: 'その他' },
     { title: 'Open Redirect', url: 'https://portswigger.net/kb/issues/00500100_open-redirection-reflected', source: 'その他' },
   ],

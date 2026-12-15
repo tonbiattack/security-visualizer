@@ -547,7 +547,7 @@ export const FINDINGS: Finding[] = [
     references: [
       {
         title: 'Unvalidated Redirects and Forwards',
-        url: 'https://owasp.org/www-community/vulnerabilities/Unvalidated_Redirects_and_Forwards',
+        url: 'https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html',
         source: 'OWASP',
       },
       {

@@ -196,7 +196,7 @@ await client.connectAll();`,
     },
     {
       title: 'OWASP Top 10 for LLM Applications — LLM01: Prompt Injection',
-      url: 'https://genai.owasp.org/llmrisk/llm012025-prompt-injection/',
+      url: 'https://genai.owasp.org/llmrisk/llm01-prompt-injection/',
       source: 'OWASP',
     },
     { title: 'CWE-441: Unintended Proxy or Intermediary (Confused Deputy)', url: 'https://cwe.mitre.org/data/definitions/441.html', source: 'その他' },

@@ -21,15 +21,15 @@ function EmailDemo() {
     >
       <div className="demo-grid">
         <div className="field-grid">
-          <label className="check"><input type="checkbox" checked={settings.spf} onChange={(e) => setSettings((p) => ({ ...p, spf: e.target.checked }))} /><span>SPF（送信元 IP の許可）</span></label>
-          <label className="check"><input type="checkbox" checked={settings.dkim} onChange={(e) => setSettings((p) => ({ ...p, dkim: e.target.checked }))} /><span>DKIM（署名）</span></label>
-          <label className="check"><input type="checkbox" checked={settings.lookalikeDomain} onChange={(e) => setSettings((p) => ({ ...p, lookalikeDomain: e.target.checked }))} /><span>似たドメインから送る</span></label>
+          <label className="check"><input type="checkbox" checked={settings.spf} onChange={(e) => setSettings((p) => ({ ...p, spf: e.target.checked }))} /><span>{en ? 'SPF (authorised sender IPs)' : 'SPF（送信元 IP の許可）'}</span></label>
+          <label className="check"><input type="checkbox" checked={settings.dkim} onChange={(e) => setSettings((p) => ({ ...p, dkim: e.target.checked }))} /><span>{en ? 'DKIM (signature)' : 'DKIM（署名）'}</span></label>
+          <label className="check"><input type="checkbox" checked={settings.lookalikeDomain} onChange={(e) => setSettings((p) => ({ ...p, lookalikeDomain: e.target.checked }))} /><span>{en ? 'Send from a lookalike domain' : '似たドメインから送る'}</span></label>
           <div className="field">
             <label htmlFor="dmarc">DMARC</label>
             <select id="dmarc" value={settings.dmarc} onChange={(e) => setSettings((p) => ({ ...p, dmarc: e.target.value as EmailSettings['dmarc'] }))}>
-              <option value="none">none（何もしない）</option>
-              <option value="quarantine">quarantine（迷惑メール扱い）</option>
-              <option value="reject">reject（拒否）</option>
+              <option value="none">{en ? 'none (do nothing)' : 'none（何もしない）'}</option>
+              <option value="quarantine">{en ? 'quarantine (mark as spam)' : 'quarantine（迷惑メール扱い）'}</option>
+              <option value="reject">{en ? 'reject (block)' : 'reject（拒否）'}</option>
             </select>
           </div>
         </div>
@@ -79,7 +79,7 @@ const ja: Lesson = {
   title: 'メールのなりすまし対策 — SPF・DKIM・DMARC は何を守るか',
   summary: 'メールの送信元を認証する 3 つの仕組み（SPF・DKIM・DMARC）と、似たドメイン・表示名・転送が残す穴を、架空の配送フローで確認します。',
   overview: [
-    'メールの「From」は自称であり、送信者を認証する仕組みが別に必要です。SPF は送信元 IP、DKIM は署名、DMARC は両者の整合と失敗時の扱いを定めます。',
+    'メールの「From」は自称であり、送信者を認証する仕組みが別に必要です。SPF は送信元 IP、DKIM は署名、DMARC は SPF または DKIM の整合と失敗時の扱いを定めます。',
     'DMARC が reject でも、似たドメイン・表示名の偽装・正規アカウントの乗っ取り・添付ファイルは防げません。',
     '受信者側の判断（リンク先・添付・依頼内容）と、送信側の設定の両方が必要です。',
   ],
@@ -137,7 +137,7 @@ const en: Lesson = {
   title: 'Email spoofing defense — what SPF, DKIM and DMARC actually protect',
   summary: 'Walk through the three sender-authentication mechanisms (SPF, DKIM, DMARC) and the gaps left by lookalike domains, display names and forwarding in a fictional delivery flow.',
   overview: [
-    'The From header is a claim; a separate mechanism must authenticate the sender. SPF checks sending IPs, DKIM signs the message, and DMARC aligns the two and defines what to do on failure.',
+    'The From header is a claim; a separate mechanism must authenticate the sender. SPF checks sending IPs, DKIM signs the message, and DMARC aligns SPF or DKIM and defines what to do on failure.',
     'Even with DMARC reject, lookalike domains, display-name spoofing, compromised real accounts and attachments are not stopped.',
     'Both sender-side configuration and receiver-side judgment (links, attachments, requests) are required.',
   ],

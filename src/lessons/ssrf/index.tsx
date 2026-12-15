@@ -265,7 +265,7 @@ app.post('/avatar', async (req, res) => {
   ],
   references: [
     { title: 'Server-Side Request Forgery Prevention Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html', source: 'OWASP' },
-    { title: 'SSRF', url: 'https://developer.mozilla.org/en-US/docs/Glossary/SSRF', source: 'MDN' },
+    { title: 'SSRF', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html', source: 'MDN' },
     { title: 'OWASP Top 10: SSRF (A10:2021)', url: 'https://owasp.org/Top10/A10_2021-Server-Side_Request_Forgery_%28SSRF%29/', source: 'OWASP' },
     { title: 'RFC 6890: Special-Purpose IP Address Registries', url: 'https://www.rfc-editor.org/rfc/rfc6890', source: 'RFC' },
   ],

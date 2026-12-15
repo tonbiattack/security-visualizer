@@ -130,7 +130,7 @@ const ja: Lesson = {
   references: [
     { title: 'IPA — 情報セキュリティ10大脅威 2025', url: 'https://www.ipa.go.jp/security/10threats/10threats2025.html', source: 'その他' },
     { title: 'NIST SP 800-63B — Authentication and Lifecycle Management', url: 'https://pages.nist.gov/800-63-4/sp800-63b.html', source: 'NIST' },
-    { title: 'CISA — Phishing Guidance', url: 'https://www.cisa.gov/phishing', source: 'その他' },
+    { title: 'CISA — Phishing Guidance', url: 'https://www.cisa.gov/secure-our-world/recognize-and-report-phishing', source: 'その他' },
   ],
 };
 
@@ -187,7 +187,7 @@ const en: Lesson = {
   references: [
     { title: 'IPA — Information Security 10 Major Threats 2025', url: 'https://www.ipa.go.jp/security/10threats/10threats2025.html', source: 'その他' },
     { title: 'NIST SP 800-63B — Authentication and Lifecycle Management', url: 'https://pages.nist.gov/800-63-4/sp800-63b.html', source: 'NIST' },
-    { title: 'CISA — Phishing Guidance', url: 'https://www.cisa.gov/phishing', source: 'その他' },
+    { title: 'CISA — Phishing Guidance', url: 'https://www.cisa.gov/secure-our-world/recognize-and-report-phishing', source: 'その他' },
   ],
 };
 

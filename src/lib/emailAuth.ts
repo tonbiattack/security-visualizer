@@ -35,7 +35,8 @@ export function sendMail(settings: EmailSettings): EmailResult {
   if (settings.dmarc === 'none') {
     findings.push({ id: 'dmarc', severity: 'high', ja: 'DMARC が無いため、SPF/DKIM が失敗しても受信側は扱いを決められません。', en: 'Without DMARC, receivers cannot act when SPF/DKIM fail.' });
   }
-  const authenticated = settings.spf && settings.dkim;
+  // DMARC は SPF または DKIM のどちらかがドメインに整合すれば通る
+  const authenticated = settings.spf || settings.dkim;
   const rejected = !settings.lookalikeDomain && settings.dmarc === 'reject' && !authenticated;
   const high = findings.some((f) => f.severity === 'high');
   return { delivered: !rejected, lookalikeDomain: settings.lookalikeDomain, displayDomain, findings, level: high ? 'risk' : findings.length ? 'warn' : 'ok' };

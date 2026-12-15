@@ -83,3 +83,44 @@
 | 安全でないデシリアライゼーション（unsafe-deserialization） | 任意クラス復元によるガジェット連鎖は、XSS・SSRF とは別の実行経路。 | 信頼できない入力・許可リスト・署名・JSON 固定・サイズ上限・バージョン固定を判定する。 |
 
 いずれも日英の本文・図解・模擬操作・対策前後・限界・一次資料を持ち、`src/lessons/consistency.test.ts` の対象。難易度はすべて standard。
+
+## 2026-12-15 の再検証（#83）
+
+全 43 教材（日英）を対象に、追加した 18 教材を中心に本文・判定ロジック・参考資料を確認した。
+
+### 確認した主張と出典（追加分）
+
+| 教材 | 確認した主張 | 出典 |
+| --- | --- | --- |
+| email-security | DMARC は SPF または DKIM のどちらかがドメインに整合すれば通る。似たドメイン・表示名・正規アカウント乗っ取りは送信ドメイン認証では防げない | RFC 7208, RFC 6376, RFC 7489 |
+| mfa-passkeys | TOTP はフィッシング耐性を持たない。パスキーは RP ID とオリジンに結合され、回復手続きが弱点になる | W3C WebAuthn L2, FIDO Passkeys, NIST SP 800-63B |
+| dns-security | DNSSEC は完全性のみを保証し秘匿性はない。DoH/DoT は秘匿性を提供する。ドメイン乗っ取りは DNS の外の話 | RFC 4033, RFC 8484, RFC 7858 |
+| zero-trust | ネットワーク位置ではなく主体・端末・リクエストごとに検証し、リソース単位で認可する。継続的評価が必要 | NIST SP 800-207, CISA Zero Trust Maturity Model |
+| cloud-iam | 明示的拒否が優先され、暗黙の拒否が既定。条件は許可を保留するだけで拒否にはならない | AWS IAM 評価ロジック, NIST SP 800-207 |
+| container-kubernetes-security | non-root と rootless は別。Pod Security Admission・RBAC・NetworkPolicy・Secret を組み合わせる | Kubernetes Pod Security Standards, NIST SP 800-190 |
+| agent-sandbox | 隔離は権限設計の代替にならない。コンテナはカーネルを共有し VM より弱い | NIST SP 800-190, OWASP LLM06, Docker Security |
+| mcp-tool-security | ツール説明文は入力であり tool poisoning の経路になる。token passthrough と引数経由の外部送信に注意 | MCP Security Best Practices, OWASP LLM01 |
+| rag-security | 認可は検索の前に置く。検索後のフィルターは取得自体が起きるため漏えい経路が残る | OWASP LLM01, OWASP LLM08, NIST AI 600-1 |
+| ai-data-handling | 生成 AI への入力は送信であり、保存・学習・履歴の対象になり得る。最小化・送り先確認・事後管理の3つ | OWASP LLM02, 個人情報保護委員会, NIST AI RMF |
+| devsecops-ci | パイプラインの各段階で検査・署名・最小権限を組み合わせる | NIST SP 800-218, SLSA, OWASP CI/CD Cheat Sheet |
+| logging-monitoring | 構造化・主体・結果・保持・不変保存・通知の6点を確認する | NIST SP 800-92, OWASP Logging Cheat Sheet |
+| physical-security | 物理アクセスは論理認証を迂回する。入退室・共連れ・来訪者・失効・廃棄を組み合わせる | NIST SP 800-53 PE, IPA |
+| ransomware-backup | 接続されたバックアップは先に消される。不変・オフラインのコピーと復旧演習が必要 | CISA #StopRansomware, NIST SP 800-209 |
+| software-supply-chain | lockfile・署名・来歴・SBOM・ビルド隔離を組み合わせる。SBOM は安全の証明ではない | SLSA, SPDX, CycloneDX, OWASP SCVS |
+| toctou-race | 確認と使用を1つの原子的操作にするか、使用時に再検証する。排他的作成と fd 検証 | CWE-367, open(2) |
+| unsafe-deserialization | 任意クラス復元はガジェット連鎖で任意コード実行につながる。許可リスト・署名・固定型で閉じる | CWE-502, OWASP Deserialization Cheat Sheet |
+| phishing-human | 緊急性・資格情報要求・似たドメイン・支払い変更を手がかりに、別経路で確認する | IPA 10大脅威2025, NIST SP 800-63B, CISA |
+
+### 修正したこと
+
+- `src/lib/emailAuth.ts`: DMARC の認証判定を `spf && dkim` から `spf || dkim` に修正（DMARC は SPF または DKIM のどちらかがドメインに整合すれば通る）。`src/lib/emailAuth.test.ts` に SPF のみ・DKIM のみの回帰テストを追加。教材本文の「両者の整合」を「SPF または DKIM の整合」に修正。
+- `src/lessons/email-security/index.tsx`: デモのチェックボックス・DMARC 選択肢の日本語固定を英語切替に修正。
+- `src/lessons/ai-data-handling/index.tsx`: 検出結果の「行目」固定を英語切替に修正し、`scanPersonal` のラベルを英語化。
+- `src/lessons/zero-trust/index.tsx`: 英語分岐が日本語のままだった箇所を修正。
+- `src/lessons/toctou-race/index.tsx`: 参考資料「OpenSSL — O_EXCL and race conditions」が CWE-367 を指していたため、`open(2)` の man ページに修正。
+- 参考資料のリンク切れを修正: mcp-tool-security / rag-security の OWASP LLM01 URL、phishing-human の CISA URL、ssrf の MDN URL、open-redirect の OWASP URL、ai-data-handling の PPC URL、dns-security の ICANN URL。
+
+### 未確認・限界
+
+- 参考資料の URL は 2026-12-15 時点で HTTP 到達性を確認したが、内容の逐条照合は中心的な主張に限る。
+- デモの判定は学習用の簡略化であり、実際の製品・実装の挙動を完全に再現しない。

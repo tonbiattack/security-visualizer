@@ -12,9 +12,12 @@ describe('sendMail', () => {
   it('既定では DMARC が無く risk', () => {
     expect(sendMail(EMAIL_DEFAULTS).level).toBe('risk');
   });
-  it('DMARC=reject で SPF/DKIM が欠けると配送されない', () => {
-    expect(sendMail({ ...secure, spf: false }).delivered).toBe(false);
-    expect(sendMail({ ...secure, dkim: false }).delivered).toBe(false);
+  it('DMARC=reject で SPF/DKIM が両方欠けると配送されない', () => {
+    expect(sendMail({ ...secure, spf: false, dkim: false }).delivered).toBe(false);
+  });
+  it('DMARC は SPF または DKIM のどちらかが通れば配送する', () => {
+    expect(sendMail({ ...secure, spf: false }).delivered).toBe(true);
+    expect(sendMail({ ...secure, dkim: false }).delivered).toBe(true);
   });
   it('似たドメインは正規ドメインの設定では止まらず、risk のまま配送される', () => {
     const r = sendMail({ ...secure, lookalikeDomain: true });

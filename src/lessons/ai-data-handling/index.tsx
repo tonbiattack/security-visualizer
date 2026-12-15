@@ -15,13 +15,13 @@ Contract: EX-2026-4412
 Issue: last month’s charge was taken twice. Card ending 4242.
 Internal note: priority B. Owner: Suzuki.`;
 
-function scanPersonal(text: string): { line: number; label: string }[] {
+function scanPersonal(text: string, en: boolean): { line: number; label: string }[] {
   const found: { line: number; label: string }[] = [];
   text.split('\n').forEach((line, index) => {
-    if (/[\w.+-]+@[\w-]+\.[\w.]+/.test(line)) found.push({ line: index + 1, label: 'メールアドレス / email address' });
-    if (/0\d{2,3}-\d{4}-\d{4}/.test(line)) found.push({ line: index + 1, label: '電話番号 / phone number' });
-    if (/\b\d{4}[- ]?\d{4}[- ]?\d{4}[- ]?\d{4}\b/.test(line)) found.push({ line: index + 1, label: 'カード番号らしき数字 / card-like number' });
-    if (/契約番号|contract/i.test(line) && /\d/.test(line)) found.push({ line: index + 1, label: '契約・顧客番号 / contract id' });
+    if (/[\w.+-]+@[\w-]+\.[\w.]+/.test(line)) found.push({ line: index + 1, label: en ? 'Email address' : 'メールアドレス' });
+    if (/0\d{2,3}-\d{4}-\d{4}/.test(line)) found.push({ line: index + 1, label: en ? 'Phone number' : '電話番号' });
+    if (/\b\d{4}[- ]?\d{4}[- ]?\d{4}[- ]?\d{4}\b/.test(line)) found.push({ line: index + 1, label: en ? 'Card-like number' : 'カード番号らしき数字' });
+    if (/契約番号|contract/i.test(line) && /\d/.test(line)) found.push({ line: index + 1, label: en ? 'Contract / customer id' : '契約・顧客番号' });
   });
   return found;
 }
@@ -66,11 +66,13 @@ const TEXT_EN: typeof TEXT_JA = {
 
 function DataHandlingDemo() {
   const { lang } = useShell();
-  const t = lang === 'en' ? TEXT_EN : TEXT_JA;
-  const [text, setText] = useState(lang === 'en' ? SAMPLE_EN : SAMPLE_JA);
+  const en = lang === 'en';
+  const t = en ? TEXT_EN : TEXT_JA;
+  const [text, setText] = useState(en ? SAMPLE_EN : SAMPLE_JA);
   const secrets = useMemo(() => scanSecrets(text, lang), [text, lang]);
-  const personal = useMemo(() => scanPersonal(text), [text]);
+  const personal = useMemo(() => scanPersonal(text, en), [text, en]);
   const count = secrets.findings.length + personal.length;
+  const linePrefix = (line: number) => (en ? `Line ${line}: ` : `${line} 行目: `);
 
   return (
     <DemoFrame title={t.frameTitle} intro={t.frameIntro} footnote={t.footnote}>
@@ -94,13 +96,13 @@ function DataHandlingDemo() {
           {secrets.findings.length > 0 ? (
             <NoteList
               label={t.label}
-              items={secrets.findings.map((finding) => `${finding.line} 行目: ${finding.label}`)}
+              items={secrets.findings.map((finding) => `${linePrefix(finding.line)}${finding.label}`)}
             />
           ) : null}
           {personal.length > 0 ? (
             <NoteList
               label={t.personal}
-              items={personal.map((item) => `${item.line} 行目: ${item.label}`)}
+              items={personal.map((item) => `${linePrefix(item.line)}${item.label}`)}
             />
           ) : null}
           {count > 0 ? (
@@ -180,7 +182,7 @@ const ja: Lesson = {
   ],
   references: [
     { title: 'OWASP Top 10 for LLM Applications — LLM02: Sensitive Information Disclosure', url: 'https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/', source: 'OWASP' },
-    { title: '個人情報保護委員会: 生成 AI サービスの利用に関する注意喚起', url: 'https://www.ppc.go.jp/news/careful_information/230602_AI_utilize/', source: 'その他' },
+    { title: '個人情報保護委員会: 生成 AI サービスの利用に関する注意喚起', url: 'https://www.ppc.go.jp/news/careful_information/230602_AI_utilize_alert/', source: 'その他' },
     { title: 'NIST AI Risk Management Framework', url: 'https://www.nist.gov/itl/ai-risk-management-framework', source: 'NIST' },
   ],
   related: ['prompt-injection', 'secrets-management', 'dependency-risk'],
@@ -255,7 +257,7 @@ Tone: polite and concise.`,
   ],
   references: [
     { title: 'OWASP Top 10 for LLM Applications — LLM02: Sensitive Information Disclosure', url: 'https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/', source: 'OWASP' },
-    { title: 'Personal Information Protection Commission: notice on generative AI', url: 'https://www.ppc.go.jp/news/careful_information/230602_AI_utilize/', source: 'その他' },
+    { title: 'Personal Information Protection Commission: notice on generative AI', url: 'https://www.ppc.go.jp/news/careful_information/230602_AI_utilize_alert/', source: 'その他' },
     { title: 'NIST AI Risk Management Framework', url: 'https://www.nist.gov/itl/ai-risk-management-framework', source: 'NIST' },
   ],
   related: ['prompt-injection', 'secrets-management', 'dependency-risk'],

@@ -229,7 +229,7 @@ const answer = await model.generate({ context: hits, cite: true });`,
   references: [
     {
       title: 'OWASP Top 10 for LLM Applications — LLM01: Prompt Injection',
-      url: 'https://genai.owasp.org/llmrisk/llm012025-prompt-injection/',
+      url: 'https://genai.owasp.org/llmrisk/llm01-prompt-injection/',
       source: 'OWASP',
     },
     {
@@ -330,7 +330,7 @@ const answer = await model.generate({ context: hits, cite: true });`,
   references: [
     {
       title: 'OWASP Top 10 for LLM Applications — LLM01: Prompt Injection',
-      url: 'https://genai.owasp.org/llmrisk/llm012025-prompt-injection/',
+      url: 'https://genai.owasp.org/llmrisk/llm01-prompt-injection/',
       source: 'OWASP',
     },
     {

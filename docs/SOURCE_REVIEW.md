@@ -54,3 +54,10 @@ NVD API（`services.nvd.nist.gov`）で、教材の CVE の CVSS と公開日を
 | CVE-2023-36884（Windows Search） | 7.5 HIGH | 2023-07-11 | 一致 |
 
 CISA KEV は取得時点で 1,826 件。KEV は「悪用が確認された」ことを示すもので、事故との因果は断定しない方針を維持する。収集スクリプトの動作も確認（7 日・CVSS 7 以上で候補 3 件）。
+
+## 2026-12-15 のリンク確認（#83）
+
+追加した 18 教材の参考資料 URL を HTTP で確認し、リンク切れを修正した。
+
+- 修正: `mcp-tool-security` / `rag-security` の OWASP LLM01 URL（`llm012025-prompt-injection` → `llm01-prompt-injection`）、`phishing-human` の CISA URL、`ssrf` の MDN URL、`open-redirect` の OWASP URL、`ai-data-handling` の PPC URL、`dns-security` の ICANN URL、`toctou-race` の参考資料（CWE-367 を指していた OpenSSL 表記を `open(2)` に修正）。
+- 到達性は 2026-12-15 時点の確認。内容の逐条照合は `docs/LESSON_REVIEW.md` の表に残した中心的な主張に限る。

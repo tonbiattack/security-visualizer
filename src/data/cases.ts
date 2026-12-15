@@ -667,7 +667,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     whatHappened: '戻り先 URL を自由に指定できるリダイレクト機能が、攻撃者の用意した偽サイトへ利用者を送るために使われたという報告。',
     whyItHappened: '遷移先の検証が無く、正規ドメインから出発するため利用者が偽サイトだと気づきにくかった。',
     lessonSlug: 'open-redirect',
-    sources: [{ label: 'OWASP: Unvalidated Redirects and Forwards', url: 'https://owasp.org/www-community/vulnerabilities/Unvalidated_Redirects_and_Forwards_Cheat_Sheet' }],
+    sources: [{ label: 'OWASP: Unvalidated Redirects and Forwards', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html' }],
     confirmed: 'OWASP の Cheat Sheet で、遷移先の許可リスト化が対策として示されている。',
     unknown: '個別のフィッシング被害数は確認していない。',
     takeaway: '遷移先は固定か許可リストで選ぶ。相対パスだけを許可するのも有効。',
