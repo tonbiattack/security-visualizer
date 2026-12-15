@@ -65,6 +65,7 @@ const ROUTES = [
   'cases/compare',
   'cases/lessons',
   'cases/timeline',
+  'cases/compare-incidents',
   'roadmap',
   'mastery',
   'graph',

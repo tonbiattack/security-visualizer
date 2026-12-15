@@ -243,6 +243,9 @@ export function CasesPage() {
           </Link>{' '}
           <Link className="btn btn--ghost" to="/cases/timeline">
             {lang === 'en' ? 'Chronology of real incidents' : '実在事故の年代別年表'}
+          </Link>{' '}
+          <Link className="btn btn--ghost" to="/cases/compare-incidents">
+            {lang === 'en' ? 'Compare similar incidents across companies' : '同種の実在事故を企業横断で比較'}
           </Link>
         </p>
       </header>

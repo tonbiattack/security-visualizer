@@ -160,6 +160,17 @@ const TOOLS: Tool[] = [
     },
   },
   {
+    to: '/cases/compare-incidents',
+    ja: {
+      title: '同種の実在事故を企業横断で比較',
+      body: '事故種別・信頼境界・原因・影響・対応・教訓を企業をまたいで比較し、同一イベントの重複集計を避ける。',
+    },
+    en: {
+      title: 'Compare similar real incidents across companies',
+      body: 'Compare kind, trust boundary, cause, impact, response and lessons across companies without double-counting the same event.',
+    },
+  },
+  {
     to: '/cases/quiz',
     ja: { title: '事故ケーススタディ', body: '公開情報で確認できたことだけを根拠に、最初の確認を選ぶ。' },
     en: { title: 'Incident case study', body: 'Decide what to check first, grounded only in public disclosures.' },

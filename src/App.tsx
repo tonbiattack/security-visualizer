@@ -22,6 +22,7 @@ import { ComparePage } from './pages/ComparePage';
 import { BuilderPage } from './pages/BuilderPage';
 import { CasesPage } from './pages/CasesPage';
 import { IncidentComparePage } from './pages/IncidentComparePage';
+import { IncidentCrossComparePage } from './pages/IncidentCrossComparePage';
 import { IncidentLessonsPage } from './pages/IncidentLessonsPage';
 import { CaseTimelinePage } from './pages/CaseTimelinePage';
 import { CvesPage } from './pages/CvesPage';
@@ -177,6 +178,7 @@ function Shell() {
           <Route path="/build" element={<BuilderPage />} />
           <Route path="/cases" element={<CasesPage />} />
           <Route path="/cases/compare" element={<IncidentComparePage />} />
+          <Route path="/cases/compare-incidents" element={<IncidentCrossComparePage />} />
           <Route path="/cases/lessons" element={<IncidentLessonsPage />} />
           <Route path="/cases/timeline" element={<CaseTimelinePage />} />
           <Route path="/cves" element={<CvesPage />} />

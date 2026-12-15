@@ -3336,6 +3336,17 @@ kbd {
 .case-card__dates { display: flex; flex-wrap: wrap; gap: 0.35rem 1.2rem; margin: 0 0 0.7rem; font-size: 0.78rem; color: var(--ink-3); }
 .case-card__dates time { font-family: var(--font-mono); }
 .case-card--focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.case-card__meta { margin: 0 0 0.8rem; font-size: 0.78rem; color: var(--ink-3); }
+.case-card__meta code { font-family: var(--font-mono); }
+.compare-incident { margin: 1.2rem 0 0; padding: 1rem 0 0; border-top: 1px solid var(--rule); }
+.compare-incident__title { margin: 0 0 0.5rem; font-size: 1rem; line-height: 1.45; }
+.compare-impact { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; }
+.compare-impact li { font-size: 0.86rem; color: var(--ink-2); }
+.compare-impact span { color: var(--ink-3); }
+.compare-table { min-width: 1100px; }
+.compare-table th[scope='row'] { white-space: normal; min-width: 9rem; }
+.compare-table__links { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; }
+.compare-table__links li { font-size: 0.78rem; }
 .case-link {
   margin-left: 0.6rem;
   padding: 0;

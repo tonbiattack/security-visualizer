@@ -129,6 +129,7 @@ test.describe('実務で使う', () => {
       '/#/cases/compare?case=suntory-cloud-files',
       '/#/cases/lessons',
   '/#/cases/timeline',
+      '/#/cases/compare-incidents',
       '/#/review/ai',
     ]) {
       await page.goto(path);
@@ -227,6 +228,25 @@ test.describe('実務で使う', () => {
     await expect(page.getByRole('heading', { name: 'November 2026', exact: true })).toBeVisible();
   });
 
+  test('同種の実在事故を企業横断で比較し、同一イベントを重複集計しない', async ({ page }) => {
+    await page.goto('/#/cases/compare-incidents');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('同種の実在事故を企業横断で比較する');
+    await expect(page.getByText('6 件の事故 / 5 件のイベントを表示（収録 6 件 / 5 件）')).toBeVisible();
+    await expect(page.getByRole('heading', { name: /KARTE への不正アクセス/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /横断比較表/ })).toBeVisible();
+    await page.getByLabel('種別').selectOption('supply-chain');
+    await expect(page.getByText('2 件の事故 / 1 件のイベントを表示（収録 6 件 / 5 件）')).toBeVisible();
+    await expect(page.getByRole('link', { name: '株式会社プレイド（KARTE）' }).first()).toBeVisible();
+    await expect(page.getByRole('link', { name: '日本経済新聞社' }).first()).toBeVisible();
+    await page.getByRole('button', { name: '条件をクリア' }).click();
+    await page.getByLabel('役割').selectOption('customer');
+    await expect(page.getByText('2 件の事故 / 2 件のイベントを表示（収録 6 件 / 5 件）')).toBeVisible();
+    await page.goto('/');
+    const root = new URL(page.url()).pathname;
+    await page.goto(`${root}en/#/cases/compare-incidents`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Compare similar real incidents across companies');
+    await expect(page.getByRole('heading', { name: /Cross-company comparison table/ })).toBeVisible();
+  });
   test('AI・LLM 設計レビューは条件に応じて確認項目と残存リスクを表示する', async ({ page }) => {
     await page.goto('/#/review/ai');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('AI・LLM システム向け設計レビュー');
