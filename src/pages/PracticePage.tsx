@@ -116,6 +116,17 @@ const TOOLS: Tool[] = [
     },
   },
   {
+    to: '/cases/compare',
+    ja: {
+      title: '事故から学ぶ仮想 Before / After',
+      body: '公開情報の事実を確認し、教材用の架空の対策で前後を比べる。実際に防げたとは断定しない。',
+    },
+    en: {
+      title: 'Virtual before / after from incidents',
+      body: 'Read the published facts, then compare a fictional measure. It does not claim the incident would have been prevented.',
+    },
+  },
+  {
     to: '/cases/quiz',
     ja: { title: '事故ケーススタディ', body: '公開情報で確認できたことだけを根拠に、最初の確認を選ぶ。' },
     en: { title: 'Incident case study', body: 'Decide what to check first, grounded only in public disclosures.' },

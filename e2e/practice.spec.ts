@@ -125,6 +125,8 @@ test.describe('実務で使う', () => {
       '/#/cases',
       '/#/cases?case=plaid-karte',
       '/#/quiz',
+      '/#/cases/compare',
+      '/#/cases/compare?case=suntory-cloud-files',
     ]) {
       await page.goto(path);
       expect(await seriousViolations(page), path).toEqual([]);
@@ -157,6 +159,20 @@ test.describe('実務で使う', () => {
     await expect(figure.getByText('Legend', { exact: true })).toBeVisible();
     await expect(figure.getByText('Unknown', { exact: true }).first()).toBeVisible();
     await expect(figure.getByText('Read as text', { exact: true })).toBeVisible();
+  });
+
+  test('事故から学ぶ仮想比較は事実・出典・不明・仮想モデルを分けて表示する', async ({ page }) => {
+    await page.goto('/#/cases/compare?case=plaid-karte');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('仮想対策の Before / After 比較');
+    await expect(page.getByRole('heading', { name: /実事故で公表された事実/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'テーマ別の判定' })).toBeVisible();
+    await expect(page.getByText(/仮想モデルの Before \/ After は実際の構成・対策ではなく/)).toBeVisible();
+    await expect(page.locator('a[href*="plaid.co.jp/news/"]').first()).toBeVisible();
+    await page.getByRole('button', { name: /サントリー/ }).click();
+    await expect(page.getByText(/不明の入力: \d+ 件/)).toBeVisible();
+    await page.goto('/en/#/cases/compare?case=1password-github');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Virtual before / after comparison from real incidents');
+    await expect(page.getByRole('heading', { name: /Facts published about the real incident/ })).toBeVisible();
   });
 });
 

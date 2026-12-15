@@ -233,6 +233,9 @@ export function CasesPage() {
         <p className="case-quiz__link">
           <Link className="btn" to="/cases/quiz">
             {t.quizLink}
+          </Link>{' '}
+          <Link className="btn btn--ghost" to="/cases/compare">
+            {lang === 'en' ? 'Virtual before / after from an incident' : '事故から学ぶ仮想 Before / After'}
           </Link>
         </p>
       </header>

@@ -121,6 +121,7 @@ const ROUTES = [
   ['cases', '公開情報で知られる事故ケース', '確認できたことと不明なことを分けて、事故の型を読みます。', 'Public incident cases', 'Read incident patterns while separating what is known from what is not.'],
   ['cves', 'CVE・CWE の参照', '代表的な CVE と CWE を、教材への導線つきで整理しています。', 'CVE and CWE reference', 'Representative CVEs and CWEs, linked to lessons.'],
   ['cases/quiz', '事故ケーススタディ', '公開情報で確認できたことだけを根拠に、最初の確認を選ぶ 10 問。', 'Incident case study', 'Ten questions on what to check first, grounded only in public disclosures.'],
+  ['cases/compare', '事故から学ぶ仮想 Before / After', '公開情報の事実を確認し、教材用の架空の対策で前後を比べます。実際に防げたとは断定しません。', 'Virtual before / after from incidents', 'Read the published facts, then compare a fictional measure. It does not claim the incident would have been prevented.'],
   ['quiz', '実務クイズ', '状況に対して、まず何を確認するかを問うクイズです。', 'Practice quiz', 'Quiz yourself on what to check first in a given situation.'],
   ['roadmap', '学習ロードマップ', '読む順の候補と、教材ごとの進捗をまとめています。順番は強制ではありません。', 'Learning roadmap', 'Suggested reading order with per-lesson progress. The order is not enforced.'],
   ['mastery', '習熟度マップ', '教材の進捗とクイズ履歴から、カテゴリ別の回答数・正答率・復習先をまとめています。', 'Mastery map', 'Lesson progress and quiz history by category, with answers, correct rates and review links.'],
