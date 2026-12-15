@@ -73,7 +73,9 @@ test.describe('learning roadmap', () => {
   });
 
   test('職種別ルートは英語でも表示できる', async ({ page }) => {
-    await page.goto('./en/#/roadmap?route=role-ai');
+    await page.goto('/');
+    const root = new URL(page.url()).pathname;
+    await page.goto(`${root}en/#/roadmap?route=role-ai`);
     await expect(page.locator('.roadmap-route__head h2')).toHaveText('AI agent development');
     await expect(page.locator('.roadmap-group-title', { hasText: /^Required$/ })).toBeVisible();
     await expect(page.locator('.roadmap-group-title', { hasText: /^Advanced$/ })).toBeVisible();
