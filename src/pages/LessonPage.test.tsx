@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { LESSONS } from '../data/lessons';
 import { SHELL_TEXT } from '../lib/i18n';
 import { LangContext } from '../lib/lang';
+import { resetProgressForTest, setStatus, statusOf } from '../lib/progress';
 import { LessonPage } from './LessonPage';
 
 function renderLesson(slug: string, lang: 'ja' | 'en' = 'ja') {
@@ -19,6 +20,23 @@ function renderLesson(slug: string, lang: 'ja' | 'en' = 'ja') {
 }
 
 describe('LessonPage', () => {
+  it('教材を開くと自動で学習中になる', () => {
+    resetProgressForTest();
+    window.localStorage.clear();
+    renderLesson('xss');
+    expect(statusOf('xss')).toBe('learning');
+    expect(screen.getByRole('button', { name: '学習中' })).toHaveAttribute('aria-pressed', 'true');
+    expect(JSON.parse(window.localStorage.getItem('sv-progress') ?? '{}')).toMatchObject({ xss: 'learning' });
+  });
+
+  it('完了済みの教材を開いても完了のままにする', () => {
+    resetProgressForTest();
+    window.localStorage.clear();
+    setStatus('csrf', 'done');
+    renderLesson('csrf');
+    expect(statusOf('csrf')).toBe('done');
+    expect(screen.getByRole('button', { name: '完了' })).toHaveAttribute('aria-pressed', 'true');
+  });
   it('英語表示では本文も英語になり、翻訳中の注記は出さない', () => {
     renderLesson('xss', 'en');
     expect(

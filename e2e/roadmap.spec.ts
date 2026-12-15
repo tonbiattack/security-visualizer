@@ -39,3 +39,13 @@ test.describe('learning roadmap', () => {
     await expect(first.getByRole('group').getByRole('button', { name: '未着手' })).toHaveAttribute('aria-pressed', 'true');
   });
 });
+
+  test('教材を開いただけで学習中になり、ロードマップに反映される', async ({ page }) => {
+    await page.goto('./#/lessons/xss');
+    await expect(page.getByRole('button', { name: '学習中' })).toHaveAttribute('aria-pressed', 'true');
+
+    await page.goto('./#/roadmap');
+    const item = page.locator('.roadmap-item').filter({ hasText: 'クロスサイトスクリプティング' }).first();
+    await expect(item.getByRole('group').getByRole('button', { name: '学習中' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByText(/学習中 1/)).toBeVisible();
+  });

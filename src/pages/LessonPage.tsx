@@ -13,7 +13,7 @@ import { prerequisitesOf } from '../data/roadmap';
 import { useHomeText, useLessonText } from '../lib/i18n';
 import type { Lesson } from '../types';
 import { useShell } from '../lib/lang';
-import { PROGRESS_STATUSES, setStatus, useProgress } from '../lib/progress';
+import { PROGRESS_STATUSES, setStatus, statusOf, useProgress } from '../lib/progress';
 import { SITE_URL, copyText, lessonImageUrl, lessonUrl } from '../lib/share';
 import {
   LAST_REVIEWED,
@@ -185,6 +185,11 @@ export function LessonPage() {
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [navigate, prev, next, location.search]);
+
+  // 教材を開いた時点で「学習中」にする。完了や、明示的に選んだ未着手は上書きしない。
+  useEffect(() => {
+    if (statusOf(lesson.slug) === 'unstarted') setStatus(lesson.slug, 'learning');
+  }, [lesson.slug]);
 
   return (
     <article className="lesson">
