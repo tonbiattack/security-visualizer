@@ -65,7 +65,10 @@ function section(text, startMarker, endMarker) {
   const start = text.indexOf(startMarker);
   const end = text.indexOf(endMarker);
   if (start < 0 || end < 0 || end < start) return null;
-  return text.slice(start + startMarker.length, end).replace(/^\s+|\s+$/g, '');
+  return text
+    .slice(start + startMarker.length, end)
+    .replace(/\r\n/g, '\n')
+    .replace(/^\s+|\s+$/g, '');
 }
 
 function checkTableSlugs(text, meta) {
