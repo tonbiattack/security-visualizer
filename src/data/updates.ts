@@ -19,6 +19,22 @@ export interface UpdateEntry {
 
 export const UPDATES: UpdateEntry[] = [
   {
+    id: '2026-12-17-quiz-challenge',
+    published: '2026-12-17',
+    kind: 'tool',
+    url: '/#/quiz?mode=challenge',
+    ja: {
+      title: 'クイズにチャレンジモードを追加',
+      summary:
+        '3つのライフと制限時間で10問に挑戦するチャレンジモードを追加しました。連続正解のコンボ、スピードボーナス、自己ベスト、ランク判定、効果音と演出で、間違えた教材へすぐ戻れます。',
+    },
+    en: {
+      title: 'Challenge mode added to the quiz',
+      summary:
+        'A challenge mode with three lives and a timer across ten questions. Build combos for bonus points, beat your best score, earn a rank, and jump straight to the lessons you missed.',
+    },
+  },
+  {
     id: '2026-12-17-sticky-lesson-title',
     published: '2026-12-17',
     kind: 'fix',
