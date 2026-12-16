@@ -48,6 +48,20 @@ test.describe('教材ページ', () => {
       .toBeLessThan(200);
   });
 
+  test('下へスクロールすると題材名が追従表示され、上部に戻ると消える', async ({ page }) => {
+    await page.goto('/#/lessons/xss');
+    const bar = page.locator('.lesson-sticky');
+    await expect(bar).toHaveCount(0);
+    await page.locator('#limits').scrollIntoViewIfNeeded();
+    await expect(bar).toBeVisible();
+    await expect(bar).toContainText('クロスサイトスクリプティング（XSS）');
+    const headerBottom = await page.locator('.site-header').evaluate((element) => element.getBoundingClientRect().bottom);
+    const barTop = await bar.evaluate((element) => element.getBoundingClientRect().top);
+    expect(Math.abs(barTop - headerBottom)).toBeLessThan(2);
+    await page.evaluate(() => window.scrollTo({ top: 0 }));
+    await expect(bar).toHaveCount(0);
+  });
+
   test('図解をステップ実行できる', async ({ page }) => {
     await page.goto('/#/lessons/csrf');
     const flow = page.locator('.flow');

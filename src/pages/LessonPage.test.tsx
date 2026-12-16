@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { LESSONS } from '../data/lessons';
 import { SHELL_TEXT } from '../lib/i18n';
 import { LangContext } from '../lib/lang';
@@ -104,6 +104,33 @@ describe('LessonPage', () => {
   it('存在しない slug では案内を表示する', () => {
     renderLesson('does-not-exist');
     expect(screen.getByRole('heading', { level: 1, name: '教材が見つかりません' })).toBeInTheDocument();
+  });
+});
+
+describe('追従タイトル', () => {
+  it('本文の見出しが上部に隠れたときだけ題材名の追従バーを出す', () => {
+    let bottom = 200;
+    const spy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      if (this.classList.contains('site-header')) {
+        return { top: 0, bottom: 90, height: 90, left: 0, right: 1200, width: 1200, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
+      }
+      const heading = this.classList.contains('lesson__title') ? bottom : 200;
+      return { top: heading - 40, bottom: heading, height: 40, left: 0, right: 400, width: 400, x: 0, y: heading - 40, toJSON: () => ({}) } as DOMRect;
+    });
+    try {
+      renderLesson('xss');
+      expect(document.querySelector('.lesson-sticky')).toBeNull();
+      bottom = -20;
+      fireEvent.scroll(window);
+      const bar = document.querySelector('.lesson-sticky');
+      expect(bar).not.toBeNull();
+      expect(bar?.textContent).toContain('クロスサイトスクリプティング（XSS）');
+      bottom = 200;
+      fireEvent.scroll(window);
+      expect(document.querySelector('.lesson-sticky')).toBeNull();
+    } finally {
+      spy.mockRestore();
+    }
   });
 });
 
