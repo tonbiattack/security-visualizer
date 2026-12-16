@@ -946,6 +946,344 @@ export const INCIDENT_LESSON_TAG_LINKS: Record<string, IncidentLessonTagLink[]> 
       },
     },
   ],
+  'target-2013': [
+    {
+      tagId: 'vendor-management',
+      basis: 'learning',
+      reason: {
+        ja: '後年の米上院報告では第三者ベンダーの認証情報を経由したアクセスと分析されている。委託先の権限管理を学ぶ学習テーマ。',
+        en: 'A later US Senate report analyses the access as coming through a third-party vendor. A learning theme for managing vendor access.',
+      },
+    },
+    {
+      tagId: 'monitoring',
+      basis: 'published',
+      reason: {
+        ja: '不正アクセスの検知と調査に時間がかかったことが公表されている。監視とログの有効性を点検する。',
+        en: 'The disclosure indicates that detecting the intrusion took time. Review the effectiveness of monitoring and logging.',
+      },
+    },
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: '第三者フォレンジック調査、対象者への連絡、無料クレジットモニタリングの提供が公表されている。',
+        en: 'The disclosure lists a third-party forensic investigation, contacting affected people and free credit monitoring.',
+      },
+    },
+  ],
+  'marriott-2018': [
+    {
+      tagId: 'monitoring',
+      basis: 'published',
+      reason: {
+        ja: '2018 年 9 月 8 日に内部セキュリティツールがアクセス試行を検知し、11 月 19 日に不正アクセスを確認したと公表されている。',
+        en: 'Marriott disclosed that an internal security tool alerted to an access attempt on 8 September 2018 and that unauthorised access was confirmed on 19 November.',
+      },
+    },
+    {
+      tagId: 'access-review',
+      basis: 'learning',
+      reason: {
+        ja: '買収した Starwood の予約データベースへのアクセス権限を確認する学習テーマ。',
+        en: 'A learning theme for reviewing access to the acquired Starwood reservation database.',
+      },
+    },
+    {
+      tagId: 'data-minimization',
+      basis: 'learning',
+      reason: {
+        ja: '予約データに保持する個人情報の範囲を点検する学習テーマ。',
+        en: 'A learning theme for reviewing how much personal data reservation systems retain.',
+      },
+    },
+  ],
+  'equifax-2017': [
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: 'パッチ適用、フォレンジック調査、対象者への通知、和解と情報セキュリティプログラムの改善が公表されている。',
+        en: 'The disclosure and settlement record patching, a forensic investigation, notification and improvements to the information-security programme.',
+      },
+    },
+    {
+      tagId: 'access-review',
+      basis: 'learning',
+      reason: {
+        ja: '既知の脆弱性の未適用とネットワーク分離・監視の不備が重なった。点検項目を学ぶ学習テーマ。',
+        en: 'An unpatched known vulnerability combined with weak segmentation and monitoring. A learning theme for review checklists.',
+      },
+    },
+    {
+      tagId: 'monitoring',
+      basis: 'published',
+      reason: {
+        ja: '監視装置の証明書が失効していたためデータ持ち出しを検知できなかったとされる。監視の有効性を点検する。',
+        en: 'The monitoring device certificate had expired, so exfiltration went undetected. Check the effectiveness of monitoring.',
+      },
+    },
+  ],
+  'capital-one-2019': [
+    {
+      tagId: 'least-privilege',
+      basis: 'learning',
+      reason: {
+        ja: '設定不備の WAF を経由した SSRF とされる。クラウドのメタデータへのアクセス制限を学ぶ学習テーマ。',
+        en: 'Described as an SSRF through a misconfigured WAF. A learning theme for restricting access to cloud metadata.',
+      },
+    },
+    {
+      tagId: 'access-review',
+      basis: 'published',
+      reason: {
+        ja: 'WAF の設定修正と対象者への通知が公表されている。設定レビューの重要性を確認する。',
+        en: 'The disclosure lists fixing the WAF configuration and notifying affected people. It confirms the importance of configuration review.',
+      },
+    },
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: '不正アクセスの確認、当局への報告、無料クレジットモニタリングの提供が公表されている。',
+        en: 'The disclosure lists confirming the unauthorised access, reporting to authorities and offering free credit monitoring.',
+      },
+    },
+  ],
+  'solarwinds-2020': [
+    {
+      tagId: 'vendor-management',
+      basis: 'learning',
+      reason: {
+        ja: 'Orion 製品のビルドプロセスへの不正なコード挿入。ソフトウェアサプライチェーンの管理を学ぶ学習テーマ。',
+        en: 'Malicious code inserted into the Orion build process. A learning theme for software supply-chain management.',
+      },
+    },
+    {
+      tagId: 'monitoring',
+      basis: 'learning',
+      reason: {
+        ja: '監視製品自体が侵害された。監視の信頼境界を点検する。',
+        en: 'The monitoring product itself was compromised. Review the trust boundary of monitoring.',
+      },
+    },
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: '侵害されたバージョンの配布停止、修正版の提供、顧客への通知、当局への報告が公表されている。',
+        en: 'The disclosure lists stopping distribution of compromised versions, providing fixed versions, notifying customers and reporting to authorities.',
+      },
+    },
+  ],
+      'colonial-pipeline-2021': [
+    {
+      tagId: 'recovery',
+      basis: 'published',
+      reason: {
+        ja: 'ランサムウェア攻撃の認識とパイプラインの停止、FBI への通報が公表されている。',
+        en: 'The disclosure and FBI statement record awareness of the ransomware attack, the pipeline shutdown and notification to the FBI.',
+      },
+    },
+    {
+      tagId: 'monitoring',
+      basis: 'learning',
+      reason: {
+        ja: '侵害の検知と対応を点検する学習テーマ。',
+        en: 'A learning theme for reviewing detection and response.',
+      },
+    },
+    {
+      tagId: 'least-privilege',
+      basis: 'learning',
+      reason: {
+        ja: 'IT と OT の分離、ネットワーク分離と最小権限を学ぶ学習テーマ。',
+        en: 'A learning theme for IT and OT separation, network segmentation and least privilege.',
+      },
+    },
+  ],
+  'moveit-2023': [
+    {
+      tagId: 'vendor-management',
+      basis: 'learning',
+      reason: {
+        ja: 'MOVEit Transfer の脆弱性が悪用された。外部公開されるファイル転送ソフトウェアの脆弱性管理を学ぶ学習テーマ。',
+        en: 'A vulnerability in MOVEit Transfer was exploited. A learning theme for managing vulnerabilities in internet-facing file-transfer software.',
+      },
+    },
+    {
+      tagId: 'monitoring',
+      basis: 'learning',
+      reason: {
+        ja: '外部公開サービスの監視と侵害検知を学ぶ学習テーマ。',
+        en: 'A learning theme for monitoring internet-facing services and detecting compromise.',
+      },
+    },
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: 'パッチの提供、影響調査、顧客への通知、当局への報告が公表されている。',
+        en: 'Provided patches, investigated the impact, notified customers and reported to authorities.',
+      },
+    },
+  ],
+  'wannacry-2017': [
+    {
+      tagId: 'recovery',
+      basis: 'published',
+      reason: {
+        ja: '感染端末の隔離、パッチ適用、バックアップからの復旧が報告されている。',
+        en: 'The NAO report records isolating infected devices, applying patches and restoring from backups.',
+      },
+    },
+    {
+      tagId: 'monitoring',
+      basis: 'learning',
+      reason: {
+        ja: '感染の拡大と検知を点検する学習テーマ。',
+        en: 'A learning theme for reviewing how the infection spread and was detected.',
+      },
+    },
+    {
+      tagId: 'incident-response',
+      basis: 'learning',
+      reason: {
+        ja: 'インシデント対応計画の事前準備を学ぶ学習テーマ。',
+        en: 'A learning theme for incident-response planning in advance.',
+      },
+    },
+  ],
+  'kaseya-2021': [
+    {
+      tagId: 'vendor-management',
+      basis: 'learning',
+      reason: {
+        ja: 'Kaseya VSA の脆弱性を悪用した MSP 経由の攻撃。委託先・サプライチェーンの管理を学ぶ学習テーマ。',
+        en: 'A supply-chain attack through an MSP exploiting a Kaseya VSA vulnerability. A learning theme for managing MSP and supply-chain risk.',
+      },
+    },
+    {
+      tagId: 'recovery',
+      basis: 'learning',
+      reason: {
+        ja: 'ランサムウェアの被害を受けた。バックアップと復旧手順を学ぶ学習テーマ。',
+        en: 'A ransomware incident. A learning theme for backups and recovery procedures.',
+      },
+    },
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: 'VSA サーバーの停止、パッチの提供、顧客への通知、当局への報告が公表されている。',
+        en: 'The disclosure lists shutting down VSA servers, providing patches, notifying customers and reporting to authorities.',
+      },
+    },
+  ],
+  'lastpass-2022': [
+    {
+      tagId: 'credential-management',
+      basis: 'published',
+      reason: {
+        ja: 'パスワードの変更推奨と多要素認証の有効化が公表されている。',
+        en: 'The disclosure recommends changing passwords and enabling multifactor authentication.',
+      },
+    },
+    {
+      tagId: 'monitoring',
+      basis: 'learning',
+      reason: {
+        ja: 'クラウドストレージへの不正アクセスの検知を学ぶ学習テーマ。',
+        en: 'A learning theme for detecting unauthorised access to cloud storage.',
+      },
+    },
+    {
+      tagId: 'access-review',
+      basis: 'learning',
+      reason: {
+        ja: 'クラウドストレージのアクセス制御と開発環境の分離を学ぶ学習テーマ。',
+        en: 'A learning theme for reviewing cloud-storage access and separating development environments.',
+      },
+    },
+  ],
+  'change-healthcare-2024': [
+    {
+      tagId: 'recovery',
+      basis: 'published',
+      reason: {
+        ja: 'システムの停止・隔離、復旧作業が公表されている。事業継続と復旧手順を確認する。',
+        en: 'The disclosure records taking systems offline, isolating them and working on recovery. Review business continuity and recovery procedures.',
+      },
+    },
+    {
+      tagId: 'vendor-management',
+      basis: 'learning',
+      reason: {
+        ja: '医療請求処理という依存サービスの停止が広範囲に影響した。サプライチェーン全体の事業継続を学ぶ学習テーマ。',
+        en: 'The outage of a healthcare billing service had a wide impact. A learning theme for business continuity across the supply chain.',
+      },
+    },
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: '当局への報告と復旧作業が公表されている。',
+        en: 'Reported to authorities and worked on recovery.',
+      },
+    },
+  ],
+  'nenkin-2015': [
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: '基礎年金番号の変更、第三者検証委員会の設置、再発防止策が公表されている。',
+        en: 'The disclosure records changing basic pension numbers, setting up a third-party verification committee and preventive measures.',
+      },
+    },
+    {
+      tagId: 'monitoring',
+      basis: 'learning',
+      reason: {
+        ja: '不正アクセスの検知と調査から学ぶ学習テーマ。',
+        en: 'A learning theme that draws on the detection and investigation of the unauthorised access.',
+      },
+    },
+    {
+      tagId: 'data-minimization',
+      basis: 'learning',
+      reason: {
+        ja: '個人情報の分散管理を学ぶ学習テーマ。',
+        en: 'A learning theme for distributed management of personal data.',
+      },
+    },
+  ],
+  'benesse-2014': [
+    {
+      tagId: 'vendor-management',
+      basis: 'published',
+      reason: {
+        ja: 'グループ会社の業務委託先元社員による不正アクセス。委託先の権限管理と契約終了後のアクセス削除を学ぶ。',
+        en: 'Unauthorised access by a former employee of a subcontractor of a group company. A learning theme for vendor permission management and removing access after contract end.',
+      },
+    },
+    {
+      tagId: 'access-review',
+      basis: 'learning',
+      reason: {
+        ja: '委託先の権限と監査を点検する学習テーマ。',
+        en: 'A learning theme for reviewing vendor permissions and auditing.',
+      },
+    },
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: '警視庁への刑事告訴、対象者への通知、経産省への改善報告が公表されている。',
+        en: 'The disclosure records a criminal complaint, notifying affected people and an improvement report to the ministry.',
+      },
+    },
+  ],
 };
 
 export function tagById(id: IncidentLessonTagId): IncidentLessonTag | undefined {

@@ -36,7 +36,7 @@ describe('CaseTimelinePage（#97）', () => {
   it('種別で絞り込むと該当する事故だけになる', () => {
     renderPage('ja');
     fireEvent.change(screen.getByLabelText('種別'), { target: { value: 'ci-cd' } });
-    expect(screen.getByText('1 件を表示（収録 25 件）')).toBeInTheDocument();
+    expect(screen.getByText('1 件を表示（収録 38 件）')).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: '1Password' }).length).toBeGreaterThan(0);
     expect(screen.queryByRole('link', { name: '株式会社プレイド（KARTE）' })).toBeNull();
   });

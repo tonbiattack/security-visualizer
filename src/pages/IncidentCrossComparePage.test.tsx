@@ -21,7 +21,7 @@ describe('IncidentCrossComparePage（#96）', () => {
   it('同一イベントをまとめ、比較表と影響範囲・出典・関連教材を表示する', () => {
     renderPage('ja');
     expect(screen.getByRole('heading', { name: '同種の実在事故を企業横断で比較する' })).toBeInTheDocument();
-    expect(screen.getByText('25 件の事故 / 20 件のイベントを表示（収録 25 件 / 20 件）')).toBeInTheDocument();
+    expect(screen.getByText('38 件の事故 / 33 件のイベントを表示（収録 38 件 / 33 件）')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /KARTE への不正アクセス/ })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /横断比較表/ })).toBeInTheDocument();
     expect(screen.getAllByText('確定').length).toBeGreaterThan(0);
@@ -40,7 +40,7 @@ describe('IncidentCrossComparePage（#96）', () => {
   it('種別で絞り込むと該当事故だけになり、イベント数を重複集計しない', () => {
     renderPage('ja');
     fireEvent.change(screen.getByLabelText('種別'), { target: { value: 'supply-chain' } });
-    expect(screen.getByText('11 件の事故 / 6 件のイベントを表示（収録 25 件 / 20 件）')).toBeInTheDocument();
+    expect(screen.getByText('16 件の事故 / 11 件のイベントを表示（収録 38 件 / 33 件）')).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: '株式会社プレイド（KARTE）' }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole('link', { name: '日本経済新聞社' }).length).toBeGreaterThan(0);
     expect(screen.queryByRole('link', { name: '1Password' })).toBeNull();
@@ -49,7 +49,7 @@ describe('IncidentCrossComparePage（#96）', () => {
   it('役割で絞り込むと顧客側の事故だけになる', () => {
     renderPage('ja');
     fireEvent.change(screen.getByLabelText('役割'), { target: { value: 'customer' } });
-    expect(screen.getByText('7 件の事故 / 6 件のイベントを表示（収録 25 件 / 20 件）')).toBeInTheDocument();
+    expect(screen.getByText('7 件の事故 / 6 件のイベントを表示（収録 38 件 / 33 件）')).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: '日本経済新聞社' }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole('link', { name: '株式会社 SmartHR' }).length).toBeGreaterThan(0);
     expect(screen.queryByRole('link', { name: '1Password' })).toBeNull();
@@ -57,7 +57,7 @@ describe('IncidentCrossComparePage（#96）', () => {
 
   it('URL クエリのイベント指定で同一イベントの2社だけを表示する', () => {
     renderPage('ja', '/cases/compare-incidents?event=karte-2026-11');
-    expect(screen.getByText('2 件の事故 / 1 件のイベントを表示（収録 25 件 / 20 件）')).toBeInTheDocument();
+    expect(screen.getByText('2 件の事故 / 1 件のイベントを表示（収録 38 件 / 33 件）')).toBeInTheDocument();
     const group = screen.getByRole('heading', { name: /KARTE への不正アクセス/ }).closest('section.case-card');
     expect(group).not.toBeNull();
     expect(within(group as HTMLElement).getByRole('link', { name: '株式会社プレイド（KARTE）' })).toBeInTheDocument();

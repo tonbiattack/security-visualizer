@@ -104,11 +104,26 @@ describe('caseTimeline（#97）', () => {
 
   it('発生日・発覚日が不明な事故を別枠用に返す', () => {
     const unknown = unknownDateIncidents(REAL_INCIDENTS);
-    expect(unknown.occurredUnknown.map((item) => item.id)).toEqual(['doordash-2026-11']);
+    expect(unknown.occurredUnknown.map((item) => item.id)).toEqual([
+      'doordash-2026-11',
+      'marriott-2018',
+      'capital-one-2019',
+      'solarwinds-2020',
+      'colonial-pipeline-2021',
+      'moveit-2023',
+      'lastpass-2022',
+      'nenkin-2015',
+      'benesse-2014',
+    ]);
     expect(unknown.detectedUnknown.map((item) => item.id)).toEqual([
       'nikkei-karte',
       'smarthr-notion-ai',
       'doordash-2026-11',
+      'target-2013',
+      'moveit-2023',
+      'wannacry-2017',
+      'kaseya-2021',
+      'lastpass-2022',
     ]);
   });
 

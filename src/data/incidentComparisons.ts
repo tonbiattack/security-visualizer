@@ -491,4 +491,173 @@ export const INCIDENT_COMPARISONS: Record<string, IncidentComparison> = {
       },
     },
   },
+  'target-2013': {
+    trustBoundary: {
+      ja: '小売店舗の決済システムと外部の境界。カード情報と顧客情報の両方が関係したと公表。',
+      en: 'Boundary between store payment systems and the outside. The disclosure says payment card data and customer data were both involved.',
+    },
+    impact: {
+      count: { ja: '約 4,000 万件のカードアカウント、最大 7,000 万人の顧客情報', en: 'About 40 million card accounts and up to 70 million customer records' },
+      unit: { ja: '件・人', en: 'records and people' },
+      period: { ja: '2013-11-27〜2013-12-15 発生、2013-12-19 公表、2014-01-10 追加公表', en: 'Occurred 27 Nov–15 Dec 2013; disclosed 19 Dec 2013; updated 10 Jan 2014' },
+      status: 'confirmed',
+      note: { ja: 'カード情報と氏名・住所等は別に公表された。後年の調査で範囲が修正される可能性がある。', en: 'Card data and names/addresses were disclosed separately. Later investigations may revise the scope.' },
+    },
+  },
+  'marriott-2018': {
+    trustBoundary: {
+      ja: 'Starwood 予約データベースと外部の境界。',
+      en: 'Boundary between the Starwood guest reservation database and the outside.',
+    },
+    impact: {
+      count: { ja: '最大 5 億人', en: 'Up to 500 million guests' },
+      unit: { ja: '人', en: 'guests' },
+      period: { ja: '2018-09-08 内部ツールが警戒、2018-11-19 不正アクセス確認、2018-11-30 公表', en: 'Internal tool alerted 8 Sep 2018; unauthorised access confirmed 19 Nov 2018; disclosed 30 Nov 2018' },
+      status: 'estimated',
+      note: { ja: '公表時点の最大値。決済カード番号と一部パスポート番号は AES-128 で暗号化。', en: 'Maximum stated at disclosure. Payment card numbers and some passport numbers were AES-128 encrypted.' },
+    },
+  },
+  'equifax-2017': {
+    trustBoundary: {
+      ja: 'Web アプリケーションと外部の境界。Apache Struts の既知脆弱性が悪用された。',
+      en: 'Boundary between the web application and the outside. A known Apache Struts vulnerability was exploited.',
+    },
+    impact: {
+      count: { ja: '約 1 億 4,700 万人（米国）', en: 'About 147 million people (US)' },
+      unit: { ja: '人', en: 'people' },
+      period: { ja: '2017-05-13〜2017-07-29 の不正アクセス、2017-09-07 公表', en: 'Unauthorised access 13 May–29 Jul 2017; disclosed 7 Sep 2017' },
+      status: 'estimated',
+      note: { ja: '判明後の追加調査で人数が修正された。', en: 'The count was revised as the investigation continued.' },
+    },
+  },
+  'capital-one-2019': {
+    trustBoundary: {
+      ja: 'クラウド環境の WAF と外部の境界。設定不備の WAF を経由した SSRF とされる。',
+      en: 'Boundary between the cloud WAF and the outside. Described as an SSRF through a misconfigured WAF.',
+    },
+    impact: {
+      count: { ja: '約 1 億人（米国・カナダ）', en: 'About 100 million people (US and Canada)' },
+      unit: { ja: '人', en: 'people' },
+      period: { ja: '2019-03-22〜2019-07-19 のデータアクセス、2019-07-29 公表', en: 'Data access 22 Mar–19 Jul 2019; disclosed 29 Jul 2019' },
+      status: 'confirmed',
+      note: { ja: '信用スコアや自己申告の収入なども含む。', en: 'Credit scores and self-reported income were among the data.' },
+    },
+  },
+  'solarwinds-2020': {
+    trustBoundary: {
+      ja: 'Orion 製品のビルド・配布基盤と顧客環境の境界。ビルドプロセスへのコード挿入。',
+      en: 'Boundary between the Orion build and distribution pipeline and customer environments. Code was inserted into the build process.',
+    },
+    impact: {
+      count: { ja: '約 18,000 顧客が Orion を導入', en: 'About 18,000 customers had Orion installed' },
+      unit: { ja: '顧客', en: 'customers' },
+      period: { ja: '2020-03〜2020-06 のビルドへのコード挿入、2020-12-13 検知、2020-12-14 公表', en: 'Code inserted Mar–Jun 2020; detected 13 Dec 2020; disclosed 14 Dec 2020' },
+      status: 'confirmed',
+      note: { ja: '影響を受けた顧客の範囲は調査中とされた。', en: 'The range of affected customers was under investigation.' },
+    },
+  },
+  'colonial-pipeline-2021': {
+    trustBoundary: {
+      ja: '事業ネットワークと IT ネットワークの境界。ランサムウェアにより事業停止。',
+      en: 'Boundary between the operational network and IT. Ransomware caused a shutdown of operations.',
+    },
+    impact: {
+      count: { ja: 'パイプラインの操業停止、個人情報の漏えいは確認されていない', en: 'Pipeline shutdown; no personal data leak confirmed' },
+      unit: { ja: '影響は供給と操業', en: 'supply and operations' },
+      period: { ja: '2021-05-07 公表・操業停止', en: 'Disclosed and shut down 7 May 2021' },
+      status: 'confirmed',
+      note: { ja: '金銭的損失や身代金の詳細は公表資料ごとに異なる。', en: 'Details of financial loss and ransom differ between sources.' },
+    },
+  },
+  'moveit-2023': {
+    trustBoundary: {
+      ja: 'MOVEit Transfer と外部の境界。CVE-2023-35708 を悪用したデータ窃取。',
+      en: 'Boundary between MOVEit Transfer and the outside. CVE-2023-35708 was exploited to steal data.',
+    },
+    impact: {
+      count: { ja: '多数の利用組織・被害者数は調査中', en: 'Many organisations and victims under investigation' },
+      unit: { ja: '組織・人', en: 'organisations and people' },
+      period: { ja: '2023-05-27 以降に悪用、2023-06-15 アドバイザリ・公表', en: 'Exploited from 27 May 2023; advisory and disclosure 15 Jun 2023' },
+      status: 'unknown',
+      note: { ja: '影響の全容は調査中。', en: 'The full scope was under investigation.' },
+    },
+  },
+  'wannacry-2017': {
+    trustBoundary: {
+      ja: 'NHS の Windows 端末とネットワークの境界。SMB の脆弱性 MS17-010 を悪用。',
+      en: 'Boundary between NHS Windows devices and networks. The SMB vulnerability MS17-010 was exploited.',
+    },
+    impact: {
+      count: { ja: '60 以上の NHS トラストが影響', en: 'More than 60 NHS trusts affected' },
+      unit: { ja: 'トラスト', en: 'trusts' },
+      period: { ja: '2017-05-12 発生・公表', en: 'Occurred and disclosed 12 May 2017' },
+      status: 'confirmed',
+      note: { ja: '診療の延期・キャンセルが発生。', en: 'Appointments were postponed or cancelled.' },
+    },
+  },
+  'kaseya-2021': {
+    trustBoundary: {
+      ja: 'Kaseya VSA と MSP・顧客の境界。VSA の脆弱性を悪用したサプライチェーン攻撃。',
+      en: 'Boundary between Kaseya VSA and MSPs/customers. A supply-chain attack exploiting a VSA vulnerability.',
+    },
+    impact: {
+      count: { ja: 'VSA を利用する MSP とその顧客', en: 'MSPs using VSA and their customers' },
+      unit: { ja: '組織', en: 'MSPs and customers' },
+      period: { ja: '2021-07-02 発生・公表', en: 'Occurred and disclosed 2 Jul 2021' },
+      status: 'unknown',
+      note: { ja: '影響範囲の集計は公表資料ごとに異なる。', en: 'Affected-scope counts differ between sources.' },
+    },
+  },
+  'lastpass-2022': {
+    trustBoundary: {
+      ja: 'クラmage クラウドストレージと開発環境の境界。',
+      en: 'Boundary between cloud storage and the development environment.',
+    },
+    impact: {
+      count: { ja: '顧客のパスワード保管庫（暗号化データ）', en: 'Customers’ password vaults (encrypted data)' },
+      unit: { ja: '不明', en: 'unknown' },
+      period: { ja: '2022-08 開発環境、2022-11 クラウドストレージ、2022-12-22 公表', en: 'Aug 2022 development environment; Nov 2022 cloud storage; disclosed 22 Dec 2022' },
+      status: 'unknown',
+      note: { ja: '暗号化された保管庫データが対象。', en: 'Encrypted vault data was involved.' },
+    },
+  },
+  'change-healthcare-2024': {
+    trustBoundary: {
+      ja: '医療請求処理サービスと利用組織の境界。ランサムウェアにより広範囲に停止。',
+      en: 'Boundary between the healthcare billing service and the organisations using it. Ransomware caused widespread disruption.',
+    },
+    impact: {
+      count: { ja: '米国の医療保険・請求処理の広範囲な停止', en: 'Widespread disruption to US healthcare billing and claims processing' },
+      unit: { ja: 'システム・利用組織', en: 'systems and organisations' },
+      period: { ja: '2024-02 発生、2024-02-21 公表', en: 'Occurred Feb 2024; disclosed 21 Feb 2024' },
+      status: 'confirmed',
+      note: { ja: '患者・医療提供者に影響。', en: 'Affected patients and providers.' },
+    },
+  },
+  'nenkin-2015': {
+    trustBoundary: {
+      ja: '年金機構の内部ネットワークと外部の境界。ウイルスメール経由の不正アクセス。',
+      en: 'Boundary between the pension agency’s internal network and the outside. Unauthorised access through a virus email.',
+    },
+    impact: {
+      count: { ja: '約 125 万件の個人情報', en: 'About 1.25 million personal records' },
+      unit: { ja: '件', en: 'records' },
+      period: { ja: '2015-05-28 検知、2015-06-12 公表', en: 'Detected 28 May 2015; disclosed 12 Jun 2015' },
+      status: 'estimated',
+      note: { ja: '基礎年金番号・氏名・生年月日・住所など。', en: 'Basic pension numbers, names, dates of birth, addresses and more.' },
+    },
+  },
+  'benesse-2014': {
+    trustBoundary: {
+      ja: 'グループ会社の業務委託先と自社システムの境界。元委託先社員による不正アクセス。',
+      en: 'Boundary between the group company, its subcontractor and its systems. Unauthorised access by a former subcontractor employee.',
+    },
+    impact: {
+      count: { ja: '約 3,504 万件（実態は約 2,895 万件と推計）', en: 'About 35.04 million records (the estimate is about 28.95 million)' },
+      unit: { ja: '件', en: 'records' },
+      period: { ja: '2014-06-27 検知、2014-07-07 公表', en: 'Detected 27 Jun 2014; disclosed 7 Jul 2014' },
+      status: 'estimated',
+      note: { ja: '氏名・性別・生年月日・住所・電話番号・メールアドレスなど。', en: 'Names, sex, dates of birth, addresses, phone numbers, email addresses and more.' },
+    },
+  },
 };

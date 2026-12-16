@@ -40,7 +40,7 @@ describe('incidentCompare（#96）', () => {
     const nikkei = REAL_INCIDENTS.find((incident) => incident.id === 'nikkei-karte')!;
     expect(eventIdOf(plaid)).toBe('karte-2026-11');
     expect(eventIdOf(nikkei)).toBe('karte-2026-11');
-    expect(eventCount(REAL_INCIDENTS)).toBe(20);
+    expect(eventCount(REAL_INCIDENTS)).toBe(33);
     const groups = groupIncidentsByEvent(REAL_INCIDENTS);
     const karte = groups.find((group) => group.eventId === 'karte-2026-11');
     expect(karte).toBeDefined();
@@ -54,8 +54,8 @@ describe('incidentCompare（#96）', () => {
       ...EMPTY_INCIDENT_COMPARE_FILTERS,
       kind: 'supply-chain',
     });
-    expect(supplyChain).toHaveLength(11);
-    expect(eventCount(supplyChain)).toBe(6);
+    expect(supplyChain).toHaveLength(16);
+    expect(eventCount(supplyChain)).toBe(11);
 
     const customers = filterCompareIncidents(REAL_INCIDENTS, {
       ...EMPTY_INCIDENT_COMPARE_FILTERS,
@@ -75,7 +75,7 @@ describe('incidentCompare（#96）', () => {
       ...EMPTY_INCIDENT_COMPARE_FILTERS,
       lesson: 'dependency-risk',
     });
-    expect(dependency).toHaveLength(14);
+    expect(dependency).toHaveLength(21);
 
     const karte = filterCompareIncidents(REAL_INCIDENTS, {
       ...EMPTY_INCIDENT_COMPARE_FILTERS,

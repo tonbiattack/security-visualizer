@@ -15,6 +15,7 @@
 
 import { INCIDENT_DIAGRAMS, type IncidentDiagram } from './incidentDiagrams.ts';
 import { EXTRA_INCIDENTS } from './casesExtra.ts';
+import { HISTORY_INCIDENTS } from './casesHistory.ts';
 import {
   INCIDENT_LESSON_TAG_LINKS,
   type IncidentLessonTagLink,
@@ -27,7 +28,9 @@ export type IncidentKind =
   | 'supply-chain'
   | 'ci-cd'
   | 'ai-vendor'
-  | 'test-environment';
+  | 'test-environment'
+  | 'web'
+  | 'ransomware';
 
 export type IncidentRole = 'victim' | 'vendor' | 'customer';
 
@@ -102,6 +105,8 @@ export const INCIDENT_KIND_LABELS: Record<IncidentKind, Localized> = {
   'ci-cd': { ja: '開発基盤・CI/CD', en: 'Developer systems and CI/CD' },
   'ai-vendor': { ja: 'AI ベンダー・再委託先', en: 'AI vendors and subprocessors' },
   'test-environment': { ja: 'テスト環境', en: 'Test environments' },
+  web: { ja: 'Web・外部公開サービス', en: 'Web and internet-facing services' },
+  ransomware: { ja: 'ランサムウェア', en: 'Ransomware' },
 };
 
 export const INCIDENT_ROLE_LABELS: Record<IncidentRole, Localized> = {
@@ -597,6 +602,7 @@ export const REAL_INCIDENTS: RealIncident[] = [
     diagram: INCIDENT_DIAGRAMS['1password-github'],
   },
   ...EXTRA_INCIDENTS,
+  ...HISTORY_INCIDENTS,
 ];
 
 /** 一般化された学習シナリオ（実在の個別事故ではない）。 */
