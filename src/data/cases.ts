@@ -14,6 +14,7 @@
  */
 
 import { INCIDENT_DIAGRAMS, type IncidentDiagram } from './incidentDiagrams.ts';
+import { EXTRA_INCIDENTS } from './casesExtra.ts';
 import {
   INCIDENT_LESSON_TAG_LINKS,
   type IncidentLessonTagLink,
@@ -109,7 +110,7 @@ export const INCIDENT_ROLE_LABELS: Record<IncidentRole, Localized> = {
   customer: { ja: '委託先の事故の影響を受けた組織', en: 'Customer affected by a vendor incident' },
 };
 
-const CHECKED = '2026-12-14';
+const CHECKED = '2026-12-16';
 
 export const REAL_INCIDENTS: RealIncident[] = [
   {
@@ -595,6 +596,7 @@ export const REAL_INCIDENTS: RealIncident[] = [
     ],
     diagram: INCIDENT_DIAGRAMS['1password-github'],
   },
+  ...EXTRA_INCIDENTS,
 ];
 
 /** 一般化された学習シナリオ（実在の個別事故ではない）。 */

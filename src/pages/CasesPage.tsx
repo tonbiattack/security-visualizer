@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   CASE_STUDIES,
@@ -198,15 +198,24 @@ export function CasesPage() {
     target.focus({ preventScroll: true });
   }, [filters.caseId]);
 
+  const paramsRef = useRef(params);
+  useEffect(() => {
+    paramsRef.current = params;
+  }, [params]);
+
   const update = (patch: Partial<CaseFilters>) => {
     // 連続操作（開始・終了の続けて入力など）で前の更新が消えないよう、直前の URL を基準にまとめる。
-    setParams(
-      (prev) => filtersToParams({ ...parseCaseFilters(prev), ...patch }),
-      { replace: true },
-    );
+    // useSearchParams の関数更新は描画時点の location を参照するため、連続操作では ref で最新を保つ。
+    const next = filtersToParams({ ...parseCaseFilters(paramsRef.current), ...patch });
+    paramsRef.current = next;
+    setParams(next, { replace: true });
   };
 
-  const reset = () => setParams(new URLSearchParams(), { replace: true });
+  const reset = () => {
+    const next = new URLSearchParams();
+    paramsRef.current = next;
+    setParams(next, { replace: true });
+  };
 
   async function copyLink(id: string) {
     const url = `${window.location.origin}${window.location.pathname}#${caseHref(id)}`;

@@ -40,7 +40,7 @@ describe('incidentCompare（#96）', () => {
     const nikkei = REAL_INCIDENTS.find((incident) => incident.id === 'nikkei-karte')!;
     expect(eventIdOf(plaid)).toBe('karte-2026-11');
     expect(eventIdOf(nikkei)).toBe('karte-2026-11');
-    expect(eventCount(REAL_INCIDENTS)).toBe(5);
+    expect(eventCount(REAL_INCIDENTS)).toBe(20);
     const groups = groupIncidentsByEvent(REAL_INCIDENTS);
     const karte = groups.find((group) => group.eventId === 'karte-2026-11');
     expect(karte).toBeDefined();
@@ -54,20 +54,28 @@ describe('incidentCompare（#96）', () => {
       ...EMPTY_INCIDENT_COMPARE_FILTERS,
       kind: 'supply-chain',
     });
-    expect(supplyChain).toHaveLength(2);
-    expect(eventCount(supplyChain)).toBe(1);
+    expect(supplyChain).toHaveLength(11);
+    expect(eventCount(supplyChain)).toBe(6);
 
     const customers = filterCompareIncidents(REAL_INCIDENTS, {
       ...EMPTY_INCIDENT_COMPARE_FILTERS,
       role: 'customer',
     });
-    expect(customers.map((incident) => incident.id).sort()).toEqual(['nikkei-karte', 'smarthr-notion-ai']);
+    expect(customers.map((incident) => incident.id).sort()).toEqual([
+      'fukuoka-bank-smbc-cf',
+      'matsui-sec-arara',
+      'nikkei-karte',
+      'peach-ymirlink',
+      'sega-arara',
+      'smarthr-notion-ai',
+      'tokai-univ-2025-11',
+    ]);
 
     const dependency = filterCompareIncidents(REAL_INCIDENTS, {
       ...EMPTY_INCIDENT_COMPARE_FILTERS,
       lesson: 'dependency-risk',
     });
-    expect(dependency).toHaveLength(4);
+    expect(dependency).toHaveLength(14);
 
     const karte = filterCompareIncidents(REAL_INCIDENTS, {
       ...EMPTY_INCIDENT_COMPARE_FILTERS,

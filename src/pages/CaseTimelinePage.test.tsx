@@ -36,7 +36,7 @@ describe('CaseTimelinePage（#97）', () => {
   it('種別で絞り込むと該当する事故だけになる', () => {
     renderPage('ja');
     fireEvent.change(screen.getByLabelText('種別'), { target: { value: 'ci-cd' } });
-    expect(screen.getByText('1 件を表示（収録 6 件）')).toBeInTheDocument();
+    expect(screen.getByText('1 件を表示（収録 25 件）')).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: '1Password' }).length).toBeGreaterThan(0);
     expect(screen.queryByRole('link', { name: '株式会社プレイド（KARTE）' })).toBeNull();
   });
@@ -46,6 +46,7 @@ describe('CaseTimelinePage（#97）', () => {
     const unknown = screen.getByRole('heading', { name: /日付が不明な事故/ }).closest('section');
     expect(unknown).not.toBeNull();
     expect(within(unknown!).getByText('発覚日が不明')).toBeInTheDocument();
+    expect(within(unknown!).getAllByRole('link', { name: 'DoorDash, Inc.' })[0]).toHaveAttribute('href', '/cases?case=doordash-2026-11');
     expect(within(unknown!).getByRole('link', { name: '日本経済新聞社' })).toHaveAttribute(
       'href',
       '/cases?case=nikkei-karte',

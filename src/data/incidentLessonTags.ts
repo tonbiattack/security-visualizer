@@ -420,6 +420,532 @@ export const INCIDENT_LESSON_TAG_LINKS: Record<string, IncidentLessonTagLink[]> 
       },
     },
   ],
+  'arara-2026-11': [
+    {
+      tagId: 'vendor-management',
+      basis: 'published',
+      reason: {
+        ja: '委託先アララのメール配信サービスの侵害により、顧客企業をかたる不審メールが送信されたと公表されている。',
+        en: 'The disclosure states that a compromise of vendor ARARA email delivery service led to suspicious emails impersonating customer companies.',
+      },
+    },
+    {
+      tagId: 'credential-management',
+      basis: 'published',
+      reason: {
+        ja: '認証情報の全面的な変更が公表されている。',
+        en: 'The disclosure lists a full credential change.',
+      },
+    },
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: '不正アクセス環境の遮断、サービス全面停止、外部専門家による調査が公表されている。',
+        en: 'The disclosure lists blocking the abused environments, fully stopping the service and an external expert investigation.',
+      },
+    },
+    {
+      tagId: 'monitoring',
+      basis: 'learning',
+      reason: {
+        ja: '不正利用の開始から停止までの検知・対応を追う学習テーマ。',
+        en: 'A learning theme tracing detection and response from the start of misuse to the stop.',
+      },
+    },
+  ],
+  'matsui-sec-arara': [
+    {
+      tagId: 'vendor-management',
+      basis: 'published',
+      reason: {
+        ja: '委託先アララの侵害によりメールアドレスが漏えいした可能性を確認したと公表されている。',
+        en: 'The disclosure states that a vendor ARARA compromise may have leaked email addresses.',
+      },
+    },
+    {
+      tagId: 'data-minimization',
+      basis: 'learning',
+      reason: {
+        ja: '委託先に渡すデータの範囲を最小化する学習テーマ。',
+        en: 'A learning theme for minimising the data shared with vendors.',
+      },
+    },
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: 'アララメッセージの利用停止、対象者への連絡、当局への報告が公表されている。',
+        en: 'The disclosure lists stopping use of ARARA Message, contacting affected people and reporting to authorities.',
+      },
+    },
+  ],
+  'sega-arara': [
+    {
+      tagId: 'vendor-management',
+      basis: 'published',
+      reason: {
+        ja: '委託先アララの侵害によりメールアドレスが漏えいしたと公表されている。',
+        en: 'The disclosure states that email addresses leaked through a vendor ARARA compromise.',
+      },
+    },
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: '配信システムの利用見合わせ、対象者への個別連絡、当局への報告予定が公表されている。',
+        en: 'The disclosure lists suspending the delivery system, contacting affected people individually and a planned regulatory report.',
+      },
+    },
+    {
+      tagId: 'monitoring',
+      basis: 'learning',
+      reason: {
+        ja: '委託先の一次報告と続報が食い違った。続報を確認する学習テーマ。',
+        en: 'The vendor\'s first report and follow-up differed. A learning theme for confirming follow-ups.',
+      },
+    },
+  ],
+  'smbc-cf-2026-11': [
+    {
+      tagId: 'vendor-management',
+      basis: 'published',
+      reason: {
+        ja: '保証業務システムへの不正アクセスで、提携金融機関の顧客情報を含む可能性が公表されている。',
+        en: 'The disclosure states that unauthorised access to the guarantee system may include customer information of partner financial institutions.',
+      },
+    },
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: 'アクセス遮断、保証システムの一時停止、専門家・関係機関と連携した調査が公表されている。',
+        en: 'The disclosure lists blocking access, temporarily stopping the guarantee system and investigating with experts and relevant bodies.',
+      },
+    },
+    {
+      tagId: 'access-review',
+      basis: 'learning',
+      reason: {
+        ja: '複数金融機関の顧客データを集約するシステムの権限を見直す学習テーマ。',
+        en: 'A learning theme for reviewing permissions in a system that aggregates customer data from multiple financial institutions.',
+      },
+    },
+  ],
+  'fukuoka-bank-smbc-cf': [
+    {
+      tagId: 'vendor-management',
+      basis: 'published',
+      reason: {
+        ja: '提携先 SMBCコンシューマーファイナンスの保証システム侵害により、福岡銀行の顧客情報が漏えいした可能性が公表されている。',
+        en: 'The disclosure states that a compromise of partner SMBC Consumer Finance guarantee system may have leaked Fukuoka Bank customer information.',
+      },
+    },
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: '対象者への連絡、専用窓口の設置、当局への報告が公表されている。',
+        en: 'The disclosure lists contacting affected people, setting up a dedicated contact point and reporting to authorities.',
+      },
+    },
+  ],
+  'ymirlink-2026-10': [
+    {
+      tagId: 'vendor-management',
+      basis: 'published',
+      reason: {
+        ja: 'メール配信サービスのプログラム脆弱性を突いた不正アクセスが公表されている。',
+        en: 'The disclosure states unauthorised access exploiting a program vulnerability in the email delivery service.',
+      },
+    },
+    {
+      tagId: 'credential-management',
+      basis: 'published',
+      reason: {
+        ja: 'サポート・品質管理担当者の認証情報取得と、担当者情報の削除が公表されている。',
+        en: 'The disclosure lists acquisition of support and quality-control staff credentials and deletion of staff information.',
+      },
+    },
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: 'サーバのネットワーク切り離し、脆弱性修正、外部専門機関によるフォレンジック調査が公表されている。',
+        en: 'The disclosure lists isolating servers from the network, fixing the vulnerability and an external forensic investigation.',
+      },
+    },
+    {
+      tagId: 'monitoring',
+      basis: 'learning',
+      reason: {
+        ja: '侵害の検知から遮断・調査までの流れを追う学習テーマ。',
+        en: 'A learning theme tracing the flow from detection to containment and investigation.',
+      },
+    },
+  ],
+  'peach-ymirlink': [
+    {
+      tagId: 'vendor-management',
+      basis: 'published',
+      reason: {
+        ja: '委託先ユミルリンクの侵害により配信先情報が漏えいした可能性が公表されている。',
+        en: 'The disclosure states that recipient data may have leaked through a vendor YmirLink compromise.',
+      },
+    },
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: 'サービス停止、対象者への連絡、当局への報告が公表されている。',
+        en: 'The disclosure lists stopping the service, contacting affected people and reporting to authorities.',
+      },
+    },
+  ],
+  'bandai-logipal-2026-10': [
+    {
+      tagId: 'monitoring',
+      basis: 'published',
+      reason: {
+        ja: '配送情報サーバーに不正アクセスの疑いのある痕跡を確認したと公表されている。',
+        en: 'The disclosure states that traces of suspected unauthorised access were found on the delivery information server.',
+      },
+    },
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: '出荷システムの一時停止、痕跡サーバーの停止、ネットワーク経路の遮断、当局への報告が公表されている。',
+        en: 'The disclosure lists suspending the shipping system, stopping the server with traces, blocking network paths and reporting to authorities.',
+      },
+    },
+    {
+      tagId: 'vendor-management',
+      basis: 'learning',
+      reason: {
+        ja: '物流委託先のシステム侵害に備えた業務継続と顧客通知を学ぶ学習テーマ。',
+        en: 'A learning theme for business continuity and customer notification during a logistics vendor compromise.',
+      },
+    },
+  ],
+  'digital-agency-gss-files-2026-11': [
+    {
+      tagId: 'access-review',
+      basis: 'learning',
+      reason: {
+        ja: 'ファイル共有の公開範囲と外部共有の権限を見直す学習テーマ。',
+        en: 'A learning theme for reviewing file-sharing visibility and external sharing permissions.',
+      },
+    },
+    {
+      tagId: 'monitoring',
+      basis: 'published',
+      reason: {
+        ja: '正規の共有相手先以外からのファイルアクセスの可能性を検知したと公表されている。',
+        en: 'The disclosure states that possible file access from outside authorised sharing partners was detected.',
+      },
+    },
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: '検知後すぐにサービスと外部の通信を遮断したと公表されている。',
+        en: 'The disclosure states that the service\'s external communication was blocked immediately after detection.',
+      },
+    },
+  ],
+  'digital-agency-gss-vpn-2026-06': [
+    {
+      tagId: 'authentication',
+      basis: 'learning',
+      reason: {
+        ja: '保守運用担当者のアカウントが侵入に使われた。多要素認証・パスキーの重要性を学ぶ学習テーマ。',
+        en: 'A maintenance account was used for the intrusion. A learning theme for multi-factor authentication and passkeys.',
+      },
+    },
+    {
+      tagId: 'credential-management',
+      basis: 'published',
+      reason: {
+        ja: '保守運用担当者のアカウント停止が公表されている。',
+        en: 'The disclosure lists suspending the maintenance account.',
+      },
+    },
+    {
+      tagId: 'monitoring',
+      basis: 'published',
+      reason: {
+        ja: '保守運用担当者のアカウントを利用した不審なアクセスを検知したと公表されている。',
+        en: 'The disclosure states that suspicious access using a maintenance account was detected.',
+      },
+    },
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: '侵害機器と外部との通信遮断、脆弱性管理方法の見直しが公表されている。',
+        en: 'The disclosure lists blocking external communication from the compromised device and reviewing vulnerability management.',
+      },
+    },
+  ],
+  'sagawa-tracking-2026-09': [
+    {
+      tagId: 'monitoring',
+      basis: 'published',
+      reason: {
+        ja: '不正アクセスを確認し、一部アクセス制限・調査開始、サービス再開が公表されている。',
+        en: 'The disclosure lists confirming unauthorised access, restricting access, starting an investigation and resuming the service.',
+      },
+    },
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: '外部からのアクセス遮断、一部 Web サービスの停止、第三者専門機関による点検が公表されている。',
+        en: 'The disclosure lists blocking external access, stopping some web services and a third-party specialist review.',
+      },
+    },
+    {
+      tagId: 'access-review',
+      basis: 'learning',
+      reason: {
+        ja: '公開インターフェースの認可とレート制限を見直す学習テーマ。',
+        en: 'A learning theme for reviewing authorisation and rate limits on public interfaces.',
+      },
+    },
+  ],
+  'sagawa-baggage-2026-10': [
+    {
+      tagId: 'monitoring',
+      basis: 'published',
+      reason: {
+        ja: '全システムの確認の過程で不正アクセスが判明したと公表されている。',
+        en: 'The disclosure states that unauthorised access was discovered during a review of all systems.',
+      },
+    },
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: 'Web 事前予約の停止、対象者へのメール連絡、当局への報告、第三者専門機関と連携した調査が公表されている。',
+        en: 'The disclosure lists suspending web reservations, emailing affected people, reporting to authorities and investigating with an external specialist.',
+      },
+    },
+    {
+      tagId: 'access-review',
+      basis: 'learning',
+      reason: {
+        ja: '予約・決済情報を扱うサービスの認可と監視を見直す学習テーマ。',
+        en: 'A learning theme for reviewing authorisation and monitoring in a service handling reservation and payment data.',
+      },
+    },
+  ],
+  'doordash-2026-11': [
+    {
+      tagId: 'monitoring',
+      basis: 'learning',
+      reason: {
+        ja: 'AI ツールを使った自動化された不正アクセスの検知を学ぶ学習テーマ。',
+        en: 'A learning theme for detecting automated unauthorised access using AI tools.',
+      },
+    },
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: '不正アクセスの遮断、調査、影響システムへのパッチ、法執行機関への連絡が公表されている。',
+        en: 'The disclosure lists shutting down access, investigating, patching affected systems and contacting law enforcement.',
+      },
+    },
+    {
+      tagId: 'authentication',
+      basis: 'learning',
+      reason: {
+        ja: 'AI ツールによる自動化攻撃に対する認証・レート制限の強化を学ぶ学習テーマ。',
+        en: 'A learning theme for strengthening authentication and rate limits against AI-automated attacks.',
+      },
+    },
+  ],
+  'turnitin-2026-11': [
+    {
+      tagId: 'monitoring',
+      basis: 'published',
+      reason: {
+        ja: '2026 年 10 月 1 日から 11 月 23 日までの不正アクセスを検知・調査したと公表されている。',
+        en: 'The disclosure states that unauthorised access from 1 October to 23 November 2026 was detected and investigated.',
+      },
+    },
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: 'インシデント対応計画の実施、外部専門家による調査、法執行機関・規制当局への通知が公表されている。',
+        en: 'The disclosure lists activating the incident response plan, investigating with external specialists and notifying law enforcement and regulators.',
+      },
+    },
+    {
+      tagId: 'access-review',
+      basis: 'learning',
+      reason: {
+        ja: 'アプリケーション機能の脆弱性が悪用された。認可・入力検証の見直しを学ぶ学習テーマ。',
+        en: 'Vulnerabilities in application functionalities were exploited. A learning theme for reviewing authorisation and input validation.',
+      },
+    },
+  ],
+  'mixpanel-2026-11': [
+    {
+      tagId: 'credential-management',
+      basis: 'published',
+      reason: {
+        ja: '全ユーザーの強制ログアウト、内部認証情報の更新、API 認証方式の変更が公表されている。',
+        en: 'The disclosure lists forced logout of all users, rotation of internal credentials and changes to API authentication.',
+      },
+    },
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: 'パッチ適用、不正アクセス遮断、OAuth 接続のアクセス権失効、キャッシュ消去が公表されている。',
+        en: 'The disclosure lists patching, blocking unauthorised access, revoking OAuth connection access and clearing caches.',
+      },
+    },
+    {
+      tagId: 'monitoring',
+      basis: 'published',
+      reason: {
+        ja: '11 月 30 日に検知し、12 月 1 日に原因へ対処したと公表されている。',
+        en: 'The disclosure states that the incident was detected on 30 November and the cause addressed on 1 December.',
+      },
+    },
+    {
+      tagId: 'vendor-management',
+      basis: 'learning',
+      reason: {
+        ja: 'サードパーティ OSS の脆弱性管理を学ぶ学習テーマ。',
+        en: 'A learning theme for managing vulnerabilities in third-party open-source software.',
+      },
+    },
+  ],
+  'tokai-univ-2025-11': [
+    {
+      tagId: 'vendor-management',
+      basis: 'published',
+      reason: {
+        ja: '委託先のネットワーク認証情報が不正入手され、サーバへのランサムウェア攻撃が行われたと公表されている。',
+        en: 'The disclosure states that vendor network credentials were obtained and a ransomware attack was launched on servers.',
+      },
+    },
+    {
+      tagId: 'recovery',
+      basis: 'published',
+      reason: {
+        ja: '委託先サーバへのランサムウェア攻撃が公表されている。バックアップと復旧の重要性を学ぶ。',
+        en: 'A ransomware attack on vendor servers is disclosed. It illustrates the importance of backups and recovery.',
+      },
+    },
+    {
+      tagId: 'credential-management',
+      basis: 'published',
+      reason: {
+        ja: '委託先のネットワーク認証情報の不正入手が公表されている。',
+        en: 'The disclosure states that vendor network credentials were obtained.',
+      },
+    },
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: '委託先・専門機関と連携した被害状況の確認、被害拡大防止、調査報告書の提出が公表されている。',
+        en: 'The disclosure lists confirming the damage with the vendor and specialists, preventing spread and submitting an investigation report.',
+      },
+    },
+  ],
+  'anabuki-housing-2026-02': [
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: '不正アクセスの遮断、調査、再発防止が公表されている。',
+        en: 'The disclosure lists blocking unauthorised access, investigating and preventive measures.',
+      },
+    },
+    {
+      tagId: 'recovery',
+      basis: 'learning',
+      reason: {
+        ja: '会員情報を扱うサービスへの不正アクセスで、復旧とバックアップの重要性を学ぶ学習テーマ。',
+        en: 'A learning theme for recovery and backups after a compromise of a service handling member information.',
+      },
+    },
+    {
+      tagId: 'authentication',
+      basis: 'learning',
+      reason: {
+        ja: '管理アカウントの認証情報が侵害された可能性があり、多要素認証の重要性を学ぶ学習テーマ。',
+        en: 'Administrative credentials may have been compromised. A learning theme for multi-factor authentication.',
+      },
+    },
+  ],
+  'toyota-2023-05': [
+    {
+      tagId: 'access-review',
+      basis: 'learning',
+      reason: {
+        ja: 'クラウド環境の公開範囲と権限を見直す学習テーマ。',
+        en: 'A learning theme for reviewing cloud visibility and permissions.',
+      },
+    },
+    {
+      tagId: 'monitoring',
+      basis: 'published',
+      reason: {
+        ja: '2023 年 5 月 12 日に発見し、公開を停止したと公表されている。',
+        en: 'The disclosure states that the exposure was discovered and stopped on 12 May 2023.',
+      },
+    },
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: '2023 年 5 月 31 日に公表したと公表されている。',
+        en: 'The disclosure states that the incident was disclosed on 31 May 2023.',
+      },
+    },
+  ],
+  'yojiya-2026-11': [
+    {
+      tagId: 'credential-management',
+      basis: 'published',
+      reason: {
+        ja: 'API 認証キーの無効化と新キー発行、認証キーが不正取得された場合も特定環境下以外ではアクセスを遮断する仕組みの導入が公表されている。',
+        en: 'The disclosure lists revoking the API authentication key, issuing a new one and deploying a mechanism that blocks access outside a specific environment even if a key is misused.',
+      },
+    },
+    {
+      tagId: 'access-review',
+      basis: 'learning',
+      reason: {
+        ja: 'API の認可と認証キーの利用元制限を見直す学習テーマ。',
+        en: 'A learning theme for reviewing API authorisation and caller restrictions on authentication keys.',
+      },
+    },
+    {
+      tagId: 'incident-response',
+      basis: 'published',
+      reason: {
+        ja: '不正アクセス元 IP の完全遮断、外部セキュリティ調査機関と連携、当局への報告、対象者へのメール連絡が公表されている。',
+        en: 'The disclosure lists blocking the source IPs completely, engaging an external security investigation firm, reporting to authorities and emailing affected people.',
+      },
+    },
+    {
+      tagId: 'monitoring',
+      basis: 'learning',
+      reason: {
+        ja: 'API への不正アクセスの検知と、対策後の再発確認を学ぶ学習テーマ。',
+        en: 'A learning theme for detecting unauthorised API access and confirming no recurrence after remediation.',
+      },
+    },
+  ],
 };
 
 export function tagById(id: IncidentLessonTagId): IncidentLessonTag | undefined {

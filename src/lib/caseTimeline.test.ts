@@ -104,14 +104,23 @@ describe('caseTimeline（#97）', () => {
 
   it('発生日・発覚日が不明な事故を別枠用に返す', () => {
     const unknown = unknownDateIncidents(REAL_INCIDENTS);
-    expect(unknown.occurredUnknown).toHaveLength(0);
-    expect(unknown.detectedUnknown.map((item) => item.id)).toEqual(['nikkei-karte', 'smarthr-notion-ai']);
+    expect(unknown.occurredUnknown.map((item) => item.id)).toEqual(['doordash-2026-11']);
+    expect(unknown.detectedUnknown.map((item) => item.id)).toEqual([
+      'nikkei-karte',
+      'smarthr-notion-ai',
+      'doordash-2026-11',
+    ]);
   });
 
   it('同一イベントの関連組織をまとめる', () => {
     const groups = eventGroupIncidents(REAL_INCIDENTS);
-    expect(groups).toHaveLength(1);
-    expect(groups[0].groupId).toBe('karte-2026-11');
-    expect(groups[0].incidents.map((item) => item.id)).toEqual(['plaid-karte', 'nikkei-karte']);
+    expect(groups.map((group) => group.groupId).sort()).toEqual([
+      'arara-2026-11',
+      'karte-2026-11',
+      'smbc-cf-2026-11',
+      'ymirlink-2026-10',
+    ]);
+    const karte = groups.find((group) => group.groupId === 'karte-2026-11');
+    expect(karte?.incidents.map((item) => item.id)).toEqual(['plaid-karte', 'nikkei-karte']);
   });
 });

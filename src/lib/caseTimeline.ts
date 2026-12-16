@@ -20,6 +20,18 @@ export const EVENT_GROUP_LABELS: Record<string, Localized> = {
     ja: 'KARTE への不正アクセス（2026年11月）',
     en: 'Unauthorised access to KARTE (November 2026)',
   },
+  'arara-2026-11': {
+    ja: 'アララのメール配信サービスへの不正アクセス（2026年10月〜11月）',
+    en: 'Unauthorised access to ARARA email delivery services (October–November 2026)',
+  },
+  'smbc-cf-2026-11': {
+    ja: 'SMBCコンシューマーファイナンスの保証システムへの不正アクセス（2026年11月）',
+    en: 'Unauthorised access to SMBC Consumer Finance guarantee systems (November 2026)',
+  },
+  'ymirlink-2026-10': {
+    ja: 'ユミルリンクのメール配信サービスへの不正アクセス（2026年10月）',
+    en: 'Unauthorised access to YMIRLINK email delivery services (October 2026)',
+  },
 };
 
 export interface TimelineEvent {

@@ -76,7 +76,7 @@ test.describe('実務で使う', () => {
   test('事故ケースは実在事例と一般化シナリオを分けて表示し、絞り込める', async ({ page }) => {
     await page.goto('/#/cases');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('事故ケース');
-    await expect(page.getByText('実在事例 6 件 / 一般化シナリオ 6 件')).toBeVisible();
+    await expect(page.getByText('実在事例 25 件 / 一般化シナリオ 6 件')).toBeVisible();
 
     await page.getByLabel('種別').selectOption('supply-chain');
     await expect(page.getByRole('heading', { name: 'プレイド（KARTE）' })).toBeVisible();
@@ -215,11 +215,11 @@ test.describe('実務で使う', () => {
     await expect(page.getByText('公表日').first()).toBeVisible();
     await expect(page.getByText('続報').first()).toBeVisible();
     await page.getByLabel('種別').selectOption('ci-cd');
-    await expect(page.getByText('1 件を表示（収録 6 件）')).toBeVisible();
+    await expect(page.getByText('1 件を表示（収録 25 件）')).toBeVisible();
     await expect(page.getByRole('link', { name: '1Password' }).first()).toBeVisible();
     await page.getByRole('button', { name: '条件をクリア' }).click();
     const unknown = page.getByRole('heading', { name: /日付が不明な事故/ }).locator('xpath=ancestor::section');
-    await expect(unknown.getByText('発覚日が不明')).toBeVisible();
+    await expect(unknown.getByText('発覚日が不明').first()).toBeVisible();
     await expect(unknown.getByRole('link', { name: '日本経済新聞社' })).toBeVisible();
     const groups = page.getByRole('heading', { name: /同一イベントの関連組織/ }).locator('xpath=ancestor::section');
     await expect(groups.getByRole('heading', { name: /KARTE への不正アクセス/ })).toBeVisible();
@@ -233,17 +233,17 @@ test.describe('実務で使う', () => {
   test('同種の実在事故を企業横断で比較し、同一イベントを重複集計しない', async ({ page }) => {
     await page.goto('/#/cases/compare-incidents');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('同種の実在事故を企業横断で比較する');
-    await expect(page.getByText('6 件の事故 / 5 件のイベントを表示（収録 6 件 / 5 件）')).toBeVisible();
+    await expect(page.getByText('25 件の事故 / 20 件のイベントを表示（収録 25 件 / 20 件）')).toBeVisible();
     await expect(page.getByRole('heading', { name: /KARTE への不正アクセス/ })).toBeVisible();
     await expect(page.getByRole('heading', { name: /横断比較表/ })).toBeVisible();
     await page.getByLabel('種別').selectOption('supply-chain');
-    await expect(page.getByText('2 件の事故 / 1 件のイベントを表示（収録 6 件 / 5 件）')).toBeVisible();
+    await expect(page.getByText('11 件の事故 / 6 件のイベントを表示（収録 25 件 / 20 件）')).toBeVisible();
     await expect(page.getByRole('link', { name: '株式会社プレイド（KARTE）' }).first()).toBeVisible();
     await expect(page.getByRole('link', { name: '日本経済新聞社' }).first()).toBeVisible();
     await page.getByRole('button', { name: '条件をクリア' }).click();
-    await expect(page.getByText('6 件の事故 / 5 件のイベントを表示（収録 6 件 / 5 件）')).toBeVisible();
+    await expect(page.getByText('25 件の事故 / 20 件のイベントを表示（収録 25 件 / 20 件）')).toBeVisible();
     await page.getByLabel('役割').selectOption('customer');
-    await expect(page.getByText('2 件の事故 / 2 件のイベントを表示（収録 6 件 / 5 件）')).toBeVisible();
+    await expect(page.getByText('7 件の事故 / 6 件のイベントを表示（収録 25 件 / 20 件）')).toBeVisible();
     await page.goto('/');
     const root = new URL(page.url()).pathname;
     await page.goto(`${root}en/#/cases/compare-incidents`);

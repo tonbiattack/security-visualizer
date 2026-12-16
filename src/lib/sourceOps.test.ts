@@ -53,7 +53,7 @@ describe('sourceOps', () => {
     expect(summary.staleCves).toBe(0);
     expect(summary.followupCases).toBe(0);
     expect(summary.editorialQueue).toBe(0);
-    expect(summary.latestChecked).toBe('2026-12-14');
+    expect(summary.latestChecked).toBe('2026-12-16');
   });
 
   it('keeps the correction log bilingual', () => {
