@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { HashRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { useTheme, type ThemeChoice } from './lib/theme';
 import { HomePage } from './pages/HomePage';
@@ -113,6 +113,25 @@ function ScrollToTop() {
 
 function Shell() {
   const { lang, text } = useShell();
+  const headerRef = useRef<HTMLElement>(null);
+
+  // 追従ヘッダーの実測高さを CSS 変数に反映する。教材ページの追従タイトルと目次の位置合わせに使う。
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const sync = () => {
+      const height = header.getBoundingClientRect().height;
+      if (height > 0) document.documentElement.style.setProperty('--site-header-h', `${height}px`);
+    };
+    sync();
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(sync) : null;
+    observer?.observe(header);
+    window.addEventListener('resize', sync);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', sync);
+    };
+  }, []);
   return (
     <div className="shell">
       <button
@@ -126,7 +145,7 @@ function Shell() {
       >
         {text.skip}
       </button>
-      <header className="site-header">
+      <header className="site-header" ref={headerRef}>
         <div className="site-header__inner">
           <Link to="/" className="brand">
             <BrandMark />

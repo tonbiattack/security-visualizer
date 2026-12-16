@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { BeginnerGuide } from '../components/BeginnerGuide';
 import { CodeBlock } from '../components/CodeBlock';
@@ -208,6 +208,27 @@ export function LessonPage() {
   const pagerTitle = (item: Lesson | null) => (item ? (lang === 'en' ? getLessonEn(item.slug)?.title ?? item.title : item.title) : '');
   const navigate = useNavigate();
   const location = useLocation();
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const [stickyTitle, setStickyTitle] = useState(false);
+
+  // ページ本文の見出しが画面上端より上に消えたら、題材名を追従バーに出す。
+  useEffect(() => {
+    const heading = titleRef.current;
+    if (!heading) return;
+    const update = () => {
+      const header = document.querySelector<HTMLElement>('.site-header');
+      const titleRect = heading.getBoundingClientRect();
+      const headerBottom = header?.getBoundingClientRect().bottom ?? 0;
+      setStickyTitle(titleRect.height > 0 && titleRect.bottom <= headerBottom);
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [lesson.slug, lang]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -232,6 +253,14 @@ export function LessonPage() {
 
   return (
     <article className="lesson">
+      {stickyTitle ? (
+        <div className="lesson-sticky" aria-hidden="true">
+          <div className="lesson-sticky__inner">
+            <span className="lesson-sticky__category">{categoryLabel}</span>
+            <span className="lesson-sticky__title">{title}</span>
+          </div>
+        </div>
+      ) : null}
       <nav className="breadcrumb" aria-label={lang === 'en' ? 'Breadcrumb' : 'パンくず'}>
         <Link to="/">{lang === 'en' ? 'Lessons' : '教材一覧'}</Link>
         <span aria-hidden="true">/</span>
@@ -241,7 +270,7 @@ export function LessonPage() {
       </nav>
 
       <header className="lesson__head">
-        <h1 className="lesson__title">{title}</h1>
+        <h1 className="lesson__title" ref={titleRef}>{title}</h1>
         <p className="lesson__summary">{summary}</p>
         <p className="lesson__meta">
           <span>{categoryLabel}</span>

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * 公開した変更の履歴。RSS / Atom フィードの元データになる。
  *
  * ルール:
@@ -18,6 +18,22 @@ export interface UpdateEntry {
 }
 
 export const UPDATES: UpdateEntry[] = [
+  {
+    id: '2026-12-17-sticky-lesson-title',
+    published: '2026-12-17',
+    kind: 'fix',
+    url: '/#/lessons/xss',
+    ja: {
+      title: '教材ページに題材名の追従表示を追加',
+      summary:
+        '教材を下までスクロールして本文の見出しが画面上部に隠れても、カテゴリと題材名をヘッダー下に表示し続けるようにしました。上部に戻ると通常の見出し表示に戻ります。',
+    },
+    en: {
+      title: 'Sticky lesson title added to lesson pages',
+      summary:
+        'When scrolling down a lesson and its heading moves above the viewport, the category and lesson title now stay visible below the header. They disappear again when you return to the top.',
+    },
+  },
   {
     id: '2026-12-17-layered-security-architecture',
     published: '2026-12-17',

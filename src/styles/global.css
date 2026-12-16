@@ -39,6 +39,8 @@
   --readw: 68ch;
   --radius: 3px;
   --shadow: 0 1px 0 rgba(23, 25, 29, 0.04), 0 12px 28px -22px rgba(23, 25, 29, 0.35);
+  --site-header-h: 94px;
+  --sticky-title-h: 44px;
 }
 
 :root[data-theme="dark"] {
@@ -77,7 +79,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
-  scroll-padding-top: 88px;
+  scroll-padding-top: var(--site-header-h, 94px);
 }
 
 body {
@@ -762,6 +764,48 @@ html {
   margin-bottom: 12px;
 }
 
+/* 見出しが画面外へスクロールしたときに、題材名を見失わないための追従バー。 */
+.lesson-sticky {
+  position: sticky;
+  top: var(--site-header-h, 94px);
+  z-index: 20;
+  height: var(--sticky-title-h);
+  display: flex;
+  align-items: center;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: calc(var(--sticky-title-h) * -1);
+}
+
+.lesson-sticky__inner {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lesson-sticky__category {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.lesson-sticky__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-serif);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
 .lesson__title {
   font-family: var(--font-serif);
   font-size: clamp(1.75rem, 3.4vw, 2.7rem);
@@ -857,7 +901,7 @@ html {
 
 .toc {
   position: sticky;
-  top: 90px;
+  top: calc(var(--site-header-h, 94px) + var(--sticky-title-h) + 12px);
   align-self: start;
   font-family: var(--font-mono);
   font-size: 0.72rem;
@@ -2677,6 +2721,7 @@ kbd {
   .site-header,
   .site-footer,
   .toc,
+  .lesson-sticky,
   .flow__controls,
   .demo__badge,
   .code__actions {
