@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { DemoFrame } from '../../components/DemoFrame';
+import { PredictionCheck, ResetDemoButton } from '../../components/PredictionCheck';
+import type { PredictionScenario } from '../../components/PredictionCheck';
 import { Segmented, Switch, Verdict } from '../../components/controls';
 import { previewRender, sinkContexts } from '../../lib/xss';
 import type { SinkContext } from '../../lib/xss';
@@ -82,6 +84,7 @@ function buildLesson(lang: Lang): Lesson {
     const [context, setContext] = useState<SinkContext>('html-text');
     const [input, setInput] = useState(PAYLOADS[active][0].value);
     const [escaped, setEscaped] = useState(false);
+    const [resetKey, setResetKey] = useState(0);
 
     const contexts = sinkContexts(active);
     const meta = contexts.find((item) => item.id === context) ?? contexts[0];
@@ -90,8 +93,91 @@ function buildLesson(lang: Lang): Lesson {
     const verdict =
       preview.dangerous ? text.verdictDanger : escaped ? text.verdictSafe : text.verdictPlain;
 
+    const reset = () => {
+      setContext('html-text');
+      setInput(PAYLOADS[active][0].value);
+      setEscaped(false);
+      setResetKey((key) => key + 1);
+    };
+
+    const scenarios: PredictionScenario[] = active === 'en'
+      ? [
+          {
+            id: 'xss-html',
+            question: 'The input is <img src=x onerror=...> and it is written into HTML text without escaping. What happens?',
+            options: [
+              { id: 'danger', label: 'It is parsed as a tag and the handler can run' },
+              { id: 'safe', label: 'It is shown as plain text' },
+              { id: 'plain', label: 'It is parsed, but no handler is attached' },
+              { id: 'error', label: 'The page fails to render' },
+            ],
+            correctId: 'danger',
+            explanation: 'In an HTML text position the input is parsed as markup, so the img tag and its onerror handler are created. Escaping turns it into text.',
+            apply: () => {
+              setContext('html-text');
+              setInput(PAYLOADS[active][0].value);
+              setEscaped(false);
+            },
+          },
+          {
+            id: 'xss-js-escaped',
+            question: 'The input is \'; alert(document.cookie); // and it is embedded in a JavaScript string with escaping on. What happens?',
+            options: [
+              { id: 'danger', label: 'It breaks out of the string and runs' },
+              { id: 'safe', label: 'It stays inside the string literal' },
+              { id: 'plain', label: 'It is parsed as HTML' },
+              { id: 'error', label: 'The script fails to parse' },
+            ],
+            correctId: 'safe',
+            explanation: 'Escaping for a JavaScript string turns quotes and backslashes into safe escapes, so the value stays inside the string literal.',
+            apply: () => {
+              setContext('js-string');
+              setInput(PAYLOADS[active][2].value);
+              setEscaped(true);
+            },
+          },
+        ]
+      : [
+          {
+            id: 'xss-html',
+            question: '入力が <img src=x onerror=...> で、エスケープせずに HTML の本文へ出力します。何が起きますか？',
+            options: [
+              { id: 'danger', label: 'タグとして解釈され、ハンドラが実行され得る' },
+              { id: 'safe', label: '文字としてそのまま表示される' },
+              { id: 'plain', label: '解釈されるがハンドラは付かない' },
+              { id: 'error', label: 'ページの描画が失敗する' },
+            ],
+            correctId: 'danger',
+            explanation: 'HTML の本文では入力がマークアップとして解釈され、img タグと onerror ハンドラが生成されます。エスケープすると文字列になります。',
+            apply: () => {
+              setContext('html-text');
+              setInput(PAYLOADS[active][0].value);
+              setEscaped(false);
+            },
+          },
+          {
+            id: 'xss-js-escaped',
+            question: '入力が \'; alert(document.cookie); // で、JavaScript の文字列にエスケープして埋め込みます。何が起きますか？',
+            options: [
+              { id: 'danger', label: '文字列の外へ出て実行される' },
+              { id: 'safe', label: '文字列リテラルの中に収まる' },
+              { id: 'plain', label: 'HTML として解釈される' },
+              { id: 'error', label: 'スクリプトの構文エラーになる' },
+            ],
+            correctId: 'safe',
+            explanation: 'JavaScript 文字列用のエスケープは引用符やバックスラッシュを安全なエスケープに変えるため、値は文字列リテラルの中に収まります。',
+            apply: () => {
+              setContext('js-string');
+              setInput(PAYLOADS[active][2].value);
+              setEscaped(true);
+            },
+          },
+        ]
+
     return (
       <DemoFrame title={text.demoTitle} intro={text.demoIntro} footnote={text.footnote}>
+        <PredictionCheck scenarios={scenarios} resetKey={resetKey} />
+        <ResetDemoButton onClick={reset} />
         <Segmented<SinkContext>
           label={text.contextLabel}
           value={context}

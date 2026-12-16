@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { DemoFrame } from '../../components/DemoFrame'
 import { KeyValue, Switch, Verdict } from '../../components/controls'
+import { PredictionCheck, ResetDemoButton } from '../../components/PredictionCheck'
+import type { PredictionScenario } from '../../components/PredictionCheck'
 import { TARGETS, evaluateFetch } from '../../lib/ssrf'
 import { useShell } from '../../lib/lang'
 import type { Lesson } from '../../types'
@@ -81,9 +83,134 @@ function SsrfDemo() {
   const [targetId, setTargetId] = useState(TARGETS[0].id)
   const [allowlist, setAllowlist] = useState(false)
   const [networkIsolation, setNetworkIsolation] = useState(false)
+  const [resetKey, setResetKey] = useState(0)
 
   const target = TARGETS.find((item) => item.url === url)
   const outcome = evaluateFetch(url, { allowlist, networkIsolation }, lang)
+
+  const selectTarget = (id: string) => {
+    const next = TARGETS.find((item) => item.id === id) ?? TARGETS[0]
+    setTargetId(next.id)
+    setUrl(next.url)
+  }
+
+  const reset = () => {
+    setTargetId(TARGETS[0].id)
+    setUrl(TARGETS[0].url)
+    setAllowlist(false)
+    setNetworkIsolation(false)
+    setResetKey((key) => key + 1)
+  }
+
+  const scenarios: PredictionScenario[] = lang === 'en'
+    ? [
+        {
+          id: 'ssrf-metadata',
+          question: 'There is no allowlist and no network isolation. The app fetches http://169.254.169.254/latest/meta-data/. What happens?',
+          options: [
+            { id: 'reachable', label: 'The internal metadata endpoint is reached' },
+            { id: 'blocked', label: 'The scheme is rejected' },
+            { id: 'allowlist', label: 'The allowlist blocks it' },
+            { id: 'public', label: 'It returns the public page as usual' },
+          ],
+          correctId: 'reachable',
+          explanation: 'The metadata endpoint is an internal address and nothing blocks it, so the app fetches it and exposes credentials.',
+          apply: () => {
+            selectTarget('metadata')
+            setAllowlist(false)
+            setNetworkIsolation(false)
+          },
+        },
+        {
+          id: 'ssrf-allowlist',
+          question: 'An allowlist of public hosts is on. Does it block http://internal.example.local?',
+          options: [
+            { id: 'blocked', label: 'Yes, the allowlist blocks it' },
+            { id: 'reachable', label: 'No, it still reaches the internal host' },
+            { id: 'scheme', label: 'The scheme check blocks it' },
+            { id: 'isolation', label: 'Only network isolation blocks it' },
+          ],
+          correctId: 'blocked',
+          explanation: 'The host is not on the allowlist, so the request is blocked before it is sent. The order of checks matters when URLs are changed later.',
+          apply: () => {
+            selectTarget('internal-api')
+            setAllowlist(true)
+            setNetworkIsolation(false)
+          },
+        },
+        {
+          id: 'ssrf-file-scheme',
+          question: 'The URL is file:///etc/passwd and no network isolation is on. What happens?',
+          options: [
+            { id: 'blocked', label: 'The scheme is rejected' },
+            { id: 'reachable', label: 'The file is read' },
+            { id: 'allowlist', label: 'The allowlist blocks it' },
+            { id: 'public', label: 'It is treated as a public host' },
+          ],
+          correctId: 'blocked',
+          explanation: 'Only http and https are accepted; other schemes such as file: are rejected before any fetch.',
+          apply: () => {
+            setTargetId('')
+            setUrl('file:///etc/passwd')
+            setAllowlist(false)
+            setNetworkIsolation(false)
+          },
+        },
+      ]
+    : [
+        {
+          id: 'ssrf-metadata',
+          question: '許可リストもネットワーク分離も無しで、http://169.254.169.254/latest/meta-data/ を取得します。何が起きますか？',
+          options: [
+            { id: 'reachable', label: '内部のメタデータエンドポイントに到達する' },
+            { id: 'blocked', label: 'スキームが拒否される' },
+            { id: 'allowlist', label: '許可リストが遮断する' },
+            { id: 'public', label: '通常の公開ページが返る' },
+          ],
+          correctId: 'reachable',
+          explanation: 'メタデータエンドポイントは内部アドレスで、遮断する仕組みが無いため取得され、認証情報が露出します。',
+          apply: () => {
+            selectTarget('metadata')
+            setAllowlist(false)
+            setNetworkIsolation(false)
+          },
+        },
+        {
+          id: 'ssrf-allowlist',
+          question: '公開ホストの許可リストを有効にしました。http://internal.example.local は遮断されますか？',
+          options: [
+            { id: 'blocked', label: '遮断される：許可リストに無い' },
+            { id: 'reachable', label: '遮断されない：内部ホストに届く' },
+            { id: 'scheme', label: 'スキーム検査で遮断される' },
+            { id: 'isolation', label: 'ネットワーク分離だけが遮断できる' },
+          ],
+          correctId: 'blocked',
+          explanation: 'ホストが許可リストに無いため、送信前に遮断されます。URL が後から書き換わる場合の確認順序が重要です。',
+          apply: () => {
+            selectTarget('internal-api')
+            setAllowlist(true)
+            setNetworkIsolation(false)
+          },
+        },
+        {
+          id: 'ssrf-file-scheme',
+          question: 'URL が file:///etc/passwd で、ネットワーク分離は無しです。何が起きますか？',
+          options: [
+            { id: 'blocked', label: 'スキームが拒否される' },
+            { id: 'reachable', label: 'ファイルが読まれる' },
+            { id: 'allowlist', label: '許可リストが遮断する' },
+            { id: 'public', label: '公開ホストとして扱われる' },
+          ],
+          correctId: 'blocked',
+          explanation: 'http と https だけを受け付け、file: などのスキームは取得の前に拒否されます。',
+          apply: () => {
+            setTargetId('')
+            setUrl('file:///etc/passwd')
+            setAllowlist(false)
+            setNetworkIsolation(false)
+          },
+        },
+      ]
 
   const tone = outcome.verdict === 'bad' ? 'bad' : outcome.verdict === 'blocked' ? 'warn' : 'ok'
   const title =
@@ -95,6 +222,8 @@ function SsrfDemo() {
 
   return (
     <DemoFrame title={t.title} intro={t.intro} footnote={t.footnote}>
+      <PredictionCheck scenarios={scenarios} resetKey={resetKey} />
+      <ResetDemoButton onClick={reset} />
       <div className="field">
         <label className="field__label" htmlFor="ssrf-target">
           {t.urlLabel}

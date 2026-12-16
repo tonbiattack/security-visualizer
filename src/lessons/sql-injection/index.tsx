@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { DemoFrame } from '../../components/DemoFrame'
 import { KeyValue, Segmented, Verdict } from '../../components/controls'
+import { PredictionCheck, ResetDemoButton } from '../../components/PredictionCheck'
+import type { PredictionScenario } from '../../components/PredictionCheck'
 import { buildSql, runQuery } from '../../lib/sql'
 import type { Lang } from '../../lib/i18n'
 import type { Lesson } from '../../types'
@@ -230,9 +232,86 @@ function SqlDemo({ lang }: { lang: Lang }) {
   const t = TEXT[lang]
   const [mode, setMode] = useState<'concat' | 'param'>('concat')
   const [input, setInput] = useState(PRESETS[0].value)
+  const [resetKey, setResetKey] = useState(0)
 
   const outcome = runQuery(mode, input, lang)
   const dangerous = outcome.rows.some((row) => row.visibility === 'private') || outcome.leaked
+
+  const reset = () => {
+    setMode('concat')
+    setInput(PRESETS[0].value)
+    setResetKey((key) => key + 1)
+  }
+
+  const scenarios: PredictionScenario[] = lang === 'ja'
+    ? [
+        {
+          id: 'or-true',
+          question: '文字列連結のまま、入力に「1\' OR \'1\'=\'1」を渡すと、どうなる？',
+          options: [
+            { id: 'one', label: 'id が 1 の文書だけが返る' },
+            { id: 'all', label: '非公開の文書を含む全件が返る' },
+            { id: 'none', label: '該当する行は 0 件になる' },
+            { id: 'error', label: 'SQL の構文エラーになる' },
+          ],
+          correctId: 'all',
+          explanation: "WHERE 句に埋め込まれた入力が「' OR '1'='1'」で条件を常に真にし、全行が返ります。プレースホルダなら入力は値として扱われ、この書き換えは起きません。",
+          apply: () => {
+            setMode('concat')
+            setInput(PRESETS[1].value)
+          },
+        },
+        {
+          id: 'param-union',
+          question: 'プレースホルダに切り替えて、入力に「1\' UNION SELECT username, password FROM users --」を渡すと、どうなる？',
+          options: [
+            { id: 'one', label: 'id が 1 の文書だけが返る' },
+            { id: 'all', label: '全件が返る' },
+            { id: 'union', label: '別の表の行が返る' },
+            { id: 'none', label: '該当する行は 0 件になる' },
+          ],
+          correctId: 'none',
+          explanation: 'プレースホルダでは入力全体が値としてバインドされます。整数の文書 ID と解釈できないため、id が一致する行は 0 件になります。構文として解釈されないので UNION も動きません。',
+          apply: () => {
+            setMode('param')
+            setInput(PRESETS[2].value)
+          },
+        },
+      ]
+    : [
+        {
+          id: 'or-true',
+          question: "With string concatenation, what happens when the input is \"1' OR '1'='1\"?",
+          options: [
+            { id: 'one', label: 'Only the document with id 1 comes back' },
+            { id: 'all', label: 'Every row comes back, including private documents' },
+            { id: 'none', label: 'No row matches' },
+            { id: 'error', label: 'The SQL fails with a syntax error' },
+          ],
+          correctId: 'all',
+          explanation: "The input embedded in the WHERE clause makes the condition always true, so every row comes back. With a placeholder the input is bound as a value and this rewrite cannot happen.",
+          apply: () => {
+            setMode('concat')
+            setInput(PRESETS[1].value)
+          },
+        },
+        {
+          id: 'param-union',
+          question: "Switching to a placeholder, what happens when the input is \"1' UNION SELECT username, password FROM users --\"?",
+          options: [
+            { id: 'one', label: 'Only the document with id 1 comes back' },
+            { id: 'all', label: 'Every row comes back' },
+            { id: 'union', label: 'Rows from another table come back' },
+            { id: 'none', label: 'No row matches' },
+          ],
+          correctId: 'none',
+          explanation: 'With a placeholder the whole input is bound as a value. It is not an integer document id, so no row matches, and UNION is never parsed as SQL.',
+          apply: () => {
+            setMode('param')
+            setInput(PRESETS[2].value)
+          },
+        },
+      ]
 
   return (
     <DemoFrame
@@ -240,6 +319,8 @@ function SqlDemo({ lang }: { lang: Lang }) {
       intro={t.demoIntro}
       footnote={t.demoFootnote}
     >
+      <PredictionCheck scenarios={scenarios} resetKey={resetKey} />
+      <ResetDemoButton onClick={reset} />
       <Segmented<'concat' | 'param'>
         label={t.modeLabel}
         value={mode}

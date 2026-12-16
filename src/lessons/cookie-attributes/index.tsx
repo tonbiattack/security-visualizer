@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { DemoFrame } from '../../components/DemoFrame'
 import { KeyValue, Segmented, Switch, Verdict } from '../../components/controls'
+import { PredictionCheck, ResetDemoButton } from '../../components/PredictionCheck'
+import type { PredictionScenario } from '../../components/PredictionCheck'
 import { buildSetCookie, evaluateCookie } from '../../lib/cookie'
 import type { AccessMode, CookieContext, SameSite } from '../../lib/cookie'
 import { useShell } from '../../lib/lang'
@@ -88,14 +90,141 @@ function CookieDemo() {
   const [scheme, setScheme] = useState<CookieContext['scheme']>('https')
   const [relation, setRelation] = useState<CookieContext['relation']>('same-site')
   const [access, setAccess] = useState<AccessMode>('document.cookie')
+  const [resetKey, setResetKey] = useState(0)
 
   const attrs = { secure, httpOnly, sameSite }
   const ctx = { scheme, relation, access }
   const result = evaluateCookie(attrs, ctx, lang)
   const setCookie = buildSetCookie('session', 's3cr3t-session-id', attrs)
 
+  const reset = () => {
+    setSecure(false)
+    setHttpOnly(false)
+    setSameSite('Lax')
+    setScheme('https')
+    setRelation('same-site')
+    setAccess('document.cookie')
+    setResetKey((key) => key + 1)
+  }
+
+  const scenarios: PredictionScenario[] = lang === 'en'
+    ? [
+        {
+          id: 'cookie-none-insecure',
+          question: 'SameSite=None is set without Secure. Does the browser store the cookie?',
+          options: [
+            { id: 'stored', label: 'Yes, it is stored' },
+            { id: 'not-stored', label: 'No, it is rejected' },
+            { id: 'stored-not-sent', label: 'Stored but never sent' },
+            { id: 'js', label: 'Stored and readable from JavaScript' },
+          ],
+          correctId: 'not-stored',
+          explanation: 'SameSite=None requires Secure. Without Secure the browser rejects the cookie.',
+          apply: () => {
+            setSameSite('None')
+            setSecure(false)
+          },
+        },
+        {
+          id: 'cookie-lax-post',
+          question: 'Secure, HttpOnly and SameSite=Lax are set. A cross-site POST arrives. Is the cookie sent?',
+          options: [
+            { id: 'sent', label: 'Yes, it is sent' },
+            { id: 'not-sent', label: 'No, it is not sent' },
+            { id: 'not-stored', label: 'The cookie is not stored' },
+            { id: 'js', label: 'It is sent and readable from JavaScript' },
+          ],
+          correctId: 'not-sent',
+          explanation: 'SameSite=Lax only sends the cookie on top-level GET navigations. A cross-site POST does not carry it.',
+          apply: () => {
+            setSecure(true)
+            setHttpOnly(true)
+            setSameSite('Lax')
+            setRelation('cross-site')
+            setAccess('form-post')
+          },
+        },
+        {
+          id: 'cookie-js-readable',
+          question: 'HttpOnly is off and the cookie is stored. Can JavaScript read it?',
+          options: [
+            { id: 'readable', label: 'Yes, document.cookie can read it' },
+            { id: 'not-readable', label: 'No, HttpOnly is not the only protection' },
+            { id: 'not-stored', label: 'The cookie is not stored' },
+            { id: 'sent', label: 'It is only sent to the server' },
+          ],
+          correctId: 'readable',
+          explanation: 'Without HttpOnly, document.cookie exposes the value to scripts. An XSS bug can then steal the session.',
+          apply: () => {
+            setHttpOnly(false)
+            setSecure(true)
+            setSameSite('Lax')
+            setRelation('same-site')
+            setAccess('document.cookie')
+          },
+        },
+      ]
+    : [
+        {
+          id: 'cookie-none-insecure',
+          question: 'SameSite=None を Secure なしで設定しました。ブラウザは Cookie を保存しますか？',
+          options: [
+            { id: 'stored', label: '保存する' },
+            { id: 'not-stored', label: '保存しない（拒否される）' },
+            { id: 'stored-not-sent', label: '保存するが送信されない' },
+            { id: 'js', label: '保存され、JavaScript から読める' },
+          ],
+          correctId: 'not-stored',
+          explanation: 'SameSite=None には Secure が必要です。Secure が無いとブラウザは Cookie を拒否します。',
+          apply: () => {
+            setSameSite('None')
+            setSecure(false)
+          },
+        },
+        {
+          id: 'cookie-lax-post',
+          question: 'Secure・HttpOnly・SameSite=Lax を設定しました。クロスサイトの POST が届きます。Cookie は送られますか？',
+          options: [
+            { id: 'sent', label: '送られる' },
+            { id: 'not-sent', label: '送られない' },
+            { id: 'not-stored', label: 'Cookie が保存されない' },
+            { id: 'js', label: '送られ、JavaScript からも読める' },
+          ],
+          correctId: 'not-sent',
+          explanation: 'SameSite=Lax はトップレベルの GET 遷移でだけ Cookie を送ります。クロスサイトの POST には付きません。',
+          apply: () => {
+            setSecure(true)
+            setHttpOnly(true)
+            setSameSite('Lax')
+            setRelation('cross-site')
+            setAccess('form-post')
+          },
+        },
+        {
+          id: 'cookie-js-readable',
+          question: 'HttpOnly を外し、Cookie が保存されています。JavaScript から読めますか？',
+          options: [
+            { id: 'readable', label: '読める：document.cookie で取得できる' },
+            { id: 'not-readable', label: '読めない：HttpOnly 以外の保護がある' },
+            { id: 'not-stored', label: 'Cookie が保存されない' },
+            { id: 'sent', label: 'サーバーに送られるだけ' },
+          ],
+          correctId: 'readable',
+          explanation: 'HttpOnly が無いと document.cookie から値を読めます。XSS があればセッションを盗まれます。',
+          apply: () => {
+            setHttpOnly(false)
+            setSecure(true)
+            setSameSite('Lax')
+            setRelation('same-site')
+            setAccess('document.cookie')
+          },
+        },
+      ]
+
   return (
     <DemoFrame title={t.frameTitle} intro={t.frameIntro} footnote={t.footnote}>
+      <PredictionCheck scenarios={scenarios} resetKey={resetKey} />
+      <ResetDemoButton onClick={reset} />
       <div className="demo-grid">
         <Switch label="Secure" hint={t.secureHint} checked={secure} onChange={setSecure} />
         <Switch label="HttpOnly" hint={t.httpOnlyHint} checked={httpOnly} onChange={setHttpOnly} />

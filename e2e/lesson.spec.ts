@@ -159,5 +159,18 @@ test.describe('教材ページ', () => {
     await expect(card).toBeVisible();
     await expect(card).toBeFocused();
   });
-});
 
+  test('予測チェックで結果を予測し、条件をデモに適用してリセットできる', async ({ page }) => {
+    await page.goto('/#/lessons/sql-injection');
+    const check = page.getByTestId('prediction-check');
+    await expect(check).toBeVisible();
+    await expect(check.getByRole('button', { name: '予測を確認する' })).toBeDisabled();
+    await check.getByLabel('非公開の文書を含む全件が返る').check();
+    await check.getByRole('button', { name: '予測を確認する' }).click();
+    await expect(check.getByRole('status')).toContainText('予測どおり');
+    await check.getByRole('button', { name: 'この条件をデモに設定' }).click();
+    await expect(check.getByRole('status')).toContainText('デモの条件をこのシナリオに合わせました');
+    await page.getByRole('button', { name: 'デモの条件をリセット' }).click();
+    await expect(check.getByRole('status')).toContainText('まず、予測する結果を1つ選んでください。');
+  });
+});
