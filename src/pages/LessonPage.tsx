@@ -4,6 +4,7 @@ import { BeginnerGuide } from '../components/BeginnerGuide';
 import { CodeBlock } from '../components/CodeBlock';
 import { FlowDiagram } from '../components/FlowDiagram';
 import { ReferenceList } from '../components/ReferenceList';
+import { LessonDeepDive } from '../components/LessonDeepDive';
 import { CATEGORY_MAP } from '../data/categories';
 import { beginnerEntry } from '../data/beginner';
 import { DIFFICULTY_LABEL, lessonDifficulty } from '../data/lessonLevels';
@@ -11,6 +12,7 @@ import { LESSONS, getLesson, getLessonEn } from '../data/lessons';
 import { lessonEn } from '../data/lessonsI18n';
 import { prerequisitesOf } from '../data/roadmap';
 import { LESSON_RELATION_LABELS, incidentsForLesson } from '../data/cases';
+import { LESSON_DEEP_DIVES } from '../data/lessonDeepDives';
 import { useHomeText, useLessonText } from '../lib/i18n';
 import type { Lesson } from '../types';
 import { useShell } from '../lib/lang';
@@ -35,8 +37,9 @@ const SECTIONS = [
   { id: 'demo', no: '04', ja: '対策前後の比較', en: 'Before and after' },
   { id: 'code', no: '05', ja: 'コードで比べる', en: 'Compare the code' },
   { id: 'limits', no: '06', ja: '限界と注意', en: 'Limits and caveats' },
-  { id: 'references', no: '07', ja: '参考資料', en: 'References' },
-  { id: 'incidents', no: '08', ja: '関連する実在事故', en: 'Related real incidents' },
+  { id: 'deepdive', no: '07', ja: '深掘り', en: 'Deep dive' },
+  { id: 'references', no: '08', ja: '参考資料', en: 'References' },
+  { id: 'incidents', no: '09', ja: '関連する実在事故', en: 'Related real incidents' },
 ];
 
 const CHROME = {
@@ -180,7 +183,17 @@ export function LessonPage() {
   }
 
   const relatedIncidents = incidentsForLesson(lesson.slug);
-  const sections = SECTIONS.filter((section) => section.id !== 'incidents' || relatedIncidents.length > 0);
+  const deepDive = LESSON_DEEP_DIVES[lesson.slug];
+  const sections = SECTIONS.filter(
+    (section) =>
+      (section.id !== 'incidents' || relatedIncidents.length > 0) &&
+      (section.id !== 'deepdive' || Boolean(deepDive)),
+  ).map((section) => {
+    if (section.id === 'references' && !deepDive) return { ...section, no: '07' };
+    if (section.id === 'incidents' && !deepDive) return { ...section, no: '08' };
+    return section;
+  });
+  const sectionNo = (id: string) => sections.find((section) => section.id === id)?.no ?? '';
 
   const index = LESSONS.findIndex((item) => item.slug === lesson.slug);
   const prev = index > 0 ? LESSONS[index - 1] : null;
@@ -443,9 +456,11 @@ export function LessonPage() {
             </ul>
           </section>
 
+          {deepDive ? <LessonDeepDive deepDive={deepDive} slug={lesson.slug} lang={lang} /> : null}
+
           <section id="references" className="block" aria-labelledby="h-references">
             <h2 id="h-references" className="section-title">
-              <span className="section-title__no">07</span>{sec('references')}
+              <span className="section-title__no">{sectionNo('references')}</span>{sec('references')}
             </h2>
             <p className="block__lead">{c.referencesLead}</p>
             <dl className="review-meta">
@@ -480,7 +495,7 @@ export function LessonPage() {
           {relatedIncidents.length > 0 ? (
             <section id="incidents" className="block" aria-labelledby="h-incidents">
               <h2 id="h-incidents" className="section-title">
-                <span className="section-title__no">08</span>
+                <span className="section-title__no">{sectionNo('incidents')}</span>
                 {sec('incidents')}
               </h2>
               <p className="block__lead">{c.incidentsLead}</p>

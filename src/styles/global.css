@@ -4467,3 +4467,114 @@ kbd {
 @media (max-width: 760px) {
   .mastery-grid { grid-template-columns: 1fr; }
 }
+/* ── Lesson deep dive (#104) ──────────────────────────── */
+.deepdive {
+  --deepdive-border: var(--rule);
+}
+.deepdive__prereq {
+  max-width: var(--readw);
+  margin: 0 0 20px;
+  color: var(--ink-2);
+}
+.deepdive__details {
+  border: 1px solid var(--deepdive-border);
+  border-radius: 4px;
+  background: var(--paper-2);
+  padding: 0 18px;
+  margin: 0 0 12px;
+}
+.deepdive__details[open] {
+  padding-bottom: 16px;
+}
+.deepdive__summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 14px 0;
+  font-weight: 600;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.deepdive__summary::-webkit-details-marker {
+  display: none;
+}
+.deepdive__summary::before {
+  content: '+';
+  font-family: var(--font-mono);
+  color: var(--accent-2);
+  width: 1em;
+}
+.deepdive__details[open] > .deepdive__summary::before {
+  content: '−';
+}
+.deepdive__summary:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+.deepdive__group {
+  margin-top: 14px;
+}
+.deepdive__heading {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  margin: 0 0 8px;
+}
+.deepdive__myths {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.deepdive__myth {
+  border-left: 3px solid var(--warn);
+  background: var(--paper);
+  padding: 10px 14px;
+}
+.deepdive__myth p {
+  margin: 0 0 6px;
+  color: var(--ink-2);
+  line-height: 1.8;
+}
+.deepdive__badge {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  padding: 1px 6px;
+  border-radius: 2px;
+  margin-right: 4px;
+}
+.deepdive__badge--myth {
+  background: var(--paper-3);
+  color: var(--warn);
+}
+.deepdive__badge--reality {
+  background: var(--paper-3);
+  color: var(--accent-2);
+}
+.deepdive__next {
+  margin: 0;
+  padding-left: 1.1em;
+  line-height: 1.9;
+}
+.deepdive__sources {
+  margin: 0;
+  padding-left: 1.1em;
+  color: var(--ink-2);
+  font-size: 0.88rem;
+  line-height: 1.8;
+}
+
+.glossary__item.is-anchored {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 4px;
+  background: var(--paper-2);
+}
+.glossary__item:target {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 4px;
+}

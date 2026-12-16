@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { LESSONS } from '../data/lessons';
@@ -186,5 +186,60 @@ describe('関連する実在事故（#93）', () => {
     ).not.toBeInTheDocument();
     const toc = screen.getByRole('navigation', { name: /この教材の目次/ });
     expect(within(toc).queryByRole('button', { name: /関連する実在事故/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('段階別の深掘り（#104）', () => {
+  it('代表教材では深掘りセクションと入門・技術詳細・誤解・残存リスクを日英で表示する', () => {
+    renderLesson('sql-injection');
+    const section = document.getElementById('deepdive');
+    expect(section).not.toBeNull();
+    expect(
+      within(section!).getByRole('heading', { level: 2, name: /深掘り: 仕組み・誤解・残存リスク/ }),
+    ).toBeInTheDocument();
+    expect(within(section!).getByText('入門: 何が起き、何をすればよいか')).toBeInTheDocument();
+    expect(within(section!).getByText('技術詳細: 仕組みと限界')).toBeInTheDocument();
+    expect(within(section!).getByText('よくある誤解と実際')).toBeInTheDocument();
+    expect(within(section!).getByText('残存リスク')).toBeInTheDocument();
+    expect(within(section!).getByRole('link', { name: 'SQL インジェクション' })).toHaveAttribute(
+      'href',
+      '/glossary#term-sql-injection-SQL インジェクション',
+    );
+    expect(within(section!).getByRole('link', { name: /コマンドインジェクション/ })).toHaveAttribute(
+      'href',
+      '/lessons/command-injection',
+    );
+    const toc = screen.getByRole('navigation', { name: /この教材の目次/ });
+    expect(within(toc).getByRole('button', { name: /深掘り/ })).toBeInTheDocument();
+
+    cleanup();
+    renderLesson('sql-injection', 'en');
+    const enSection = document.getElementById('deepdive');
+    expect(enSection).not.toBeNull();
+    expect(
+      within(enSection!).getByRole('heading', {
+        level: 2,
+        name: /Deep dive: mechanisms, misconceptions and residual risk/,
+      }),
+    ).toBeInTheDocument();
+    expect(within(enSection!).getByText(/Prerequisites/)).toBeInTheDocument();
+    expect(within(enSection!).getByText('Common misconceptions and reality')).toBeInTheDocument();
+  });
+
+  it('深掘りを持たない教材ではセクションも目次項目も出さない', () => {
+    renderLesson('jwt');
+    expect(document.getElementById('deepdive')).toBeNull();
+    const toc = screen.getByRole('navigation', { name: /この教材の目次/ });
+    expect(within(toc).queryByRole('button', { name: /深掘り/ })).not.toBeInTheDocument();
+  });
+
+  it('資料の参照番号は深掘りの有無で 07/08/09 になる', () => {
+    renderLesson('sql-injection');
+    const refs = document.getElementById('references');
+    expect(refs!.querySelector('.section-title__no')?.textContent).toBe('08');
+    cleanup();
+    renderLesson('jwt');
+    const refsNoDive = document.getElementById('references');
+    expect(refsNoDive!.querySelector('.section-title__no')?.textContent).toBe('07');
   });
 });

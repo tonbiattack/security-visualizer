@@ -1,14 +1,35 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('教材ページ', () => {
-  test('カードから教材を開き、7 つのセクションを表示する', async ({ page }) => {
+  test('カードから教材を開き、段階別の深掘りを含むセクションを表示する', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('link', { name: /OAuth 2.0 と PKCE/ }).click();
     await expect(page).toHaveURL(/#\/lessons\/oauth-pkce$/);
     await expect(page.getByRole('heading', { level: 1 })).toContainText('OAuth 2.0 と PKCE');
-    for (const label of ['概要', '発生条件と被害', '仕組みの図解', '対策前後の比較', 'コードで比べる', '限界と注意', '参考資料']) {
+    for (const label of ['概要', '発生条件と被害', '仕組みの図解', '対策前後の比較', 'コードで比べる', '限界と注意', '深掘り', '参考資料']) {
       await expect(page.getByRole('heading', { level: 2, name: new RegExp(label) })).toBeVisible();
     }
+  });
+
+  test('深掘りは段階的に開けて、用語集と次の教材へ移動できる', async ({ page }) => {
+    await page.goto('/#/lessons/sql-injection');
+    const section = page.locator('#deepdive');
+    await expect(section.getByRole('heading', { level: 2, name: /深掘り/ })).toBeVisible();
+    const details = section.locator('details');
+    await expect(details.first()).not.toHaveAttribute('open', '');
+    await details.first().locator('summary').click();
+    await expect(details.first()).toHaveAttribute('open', '');
+    await expect(details.first()).toContainText('入門');
+    await section.getByRole('link', { name: 'SQL インジェクション' }).first().click();
+    await expect(page).toHaveURL(/#\/glossary#term-sql-injection-SQL/);
+    await expect(page.locator('[id="term-sql-injection-SQL インジェクション"]')).toBeInViewport();
+  });
+
+  test('深掘りを持たない教材では節と目次項目を出さない', async ({ page }) => {
+    await page.goto('/#/lessons/jwt');
+    await expect(page.locator('#deepdive')).toHaveCount(0);
+    await expect(page.getByRole('navigation', { name: 'この教材の目次' }).getByRole('button', { name: /深掘り/ })).toHaveCount(0);
+    await expect(page.locator('#references .section-title__no')).toHaveText('07');
   });
 
   test('目次を押してもルートが変わらず、該当セクションへ移動する', async ({ page }) => {

@@ -19,6 +19,22 @@ export interface UpdateEntry {
 
 export const UPDATES: UpdateEntry[] = [
   {
+    id: '2026-12-17-lesson-deepdives',
+    published: '2026-12-17',
+    kind: 'lesson',
+    url: '/#/lessons/sql-injection',
+    ja: {
+      title: '教材に段階別の深掘りを追加',
+      summary:
+        'SQL インジェクションなど代表的な 10 教材に、入門・技術詳細・実務の判断・よくある誤解・残存リスクを段階的に読める「深掘り」節を追加しました。用語集と前提教材へその場で移動できます。',
+    },
+    en: {
+      title: 'Progressive deep dives added to lessons',
+      summary:
+        'Ten representative lessons, including SQL injection, now include a deep-dive section covering the intro, technical detail, practitioner judgement, common misconceptions and residual risk. Links open the glossary and prerequisite lessons in place.',
+    },
+  },
+  {
     id: '2026-12-14-secrets-rate-limit',
     published: '2026-12-14',
     kind: 'lesson',

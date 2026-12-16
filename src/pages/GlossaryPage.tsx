@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { LESSONS, getLessonEn } from '../data/lessons';
 import { allGlossaryEntries, searchGlossary } from '../lib/glossary';
 import { useShell } from '../lib/lang';
@@ -49,10 +49,29 @@ const TEXT = {
 
 export function GlossaryPage() {
   const { lang } = useShell();
+  const location = useLocation();
   const text = TEXT[lang];
   const [query, setQuery] = useState('');
   const entries = useMemo(() => allGlossaryEntries(), []);
   const results = useMemo(() => searchGlossary(query, entries), [query, entries]);
+
+  useEffect(() => {
+    const raw = location.hash.replace(/^#/, '');
+    if (!raw) return;
+    let hash = raw;
+    try {
+      hash = decodeURIComponent(raw);
+    } catch {
+      // 不正なエスケープはそのままの文字列で探す
+    }
+    const target = document.getElementById(hash);
+    if (!target) return;
+    target.scrollIntoView({ block: 'start' });
+    target.setAttribute('tabindex', '-1');
+    target.focus({ preventScroll: true });
+    target.classList.add('is-anchored');
+    return () => target.classList.remove('is-anchored');
+  }, [location.hash, entries]);
 
   useEffect(() => {
     document.title = `${text.pageTitle} — Security Visualizer`;

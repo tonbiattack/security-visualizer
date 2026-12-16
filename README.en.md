@@ -25,6 +25,7 @@ Everything runs in the browser. There is no scanning, exploitation or probing of
 - **Mastery map**: across the six categories, shows lessons done, in progress and not started, along with quiz answers, accuracy and unanswered state. Accuracy for categories with few answers is marked as a reference only; weak areas link to unstarted lessons and recent wrong answers. Progress and history stay in the browser, and the map does not claim mastery from a surface look or accuracy alone.
 - **Machine-readable output**: JSON export and a CLI for the finding finder and risk assessment.
 - **Static entry pages** per lesson and per language, with OGP, `hreflang` and a sitemap.
+- **Progressive deep dives**: selected lessons include a deep-dive section that walks through the intro, technical detail, practitioner judgement, common misconceptions and residual risk at your own pace. Each item opens on demand, with links to the glossary and prerequisite lessons.
 
 ## Lessons
 
