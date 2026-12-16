@@ -176,6 +176,17 @@ const TOOLS: Tool[] = [
     en: { title: 'Incident case study', body: 'Decide what to check first, grounded only in public disclosures.' },
   },
   {
+    to: '/practice/languages',
+    ja: {
+      title: '言語別セキュア実装例',
+      body: 'SQL インジェクション・認可・入力検証・SSRF・エラー処理と秘密管理を、Go・Java・TypeScript・Python の安全な実装で比べる。',
+    },
+    en: {
+      title: 'Secure examples by language',
+      body: 'Compare safe implementations in Go, Java, TypeScript and Python across SQL injection, authorization, input validation, SSRF, and error handling and secrets.',
+    },
+  },
+  {
     to: '/quiz',
     ja: { title: '実務クイズ', body: '状況に対して、まず何を確認し、どこまでを不明として残すかを問う。' },
     en: {
