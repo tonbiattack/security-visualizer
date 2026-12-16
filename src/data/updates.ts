@@ -1,4 +1,4 @@
-/**
+﻿/**
  * 公開した変更の履歴。RSS / Atom フィードの元データになる。
  *
  * ルール:
@@ -19,6 +19,21 @@ export interface UpdateEntry {
 
 export const UPDATES: UpdateEntry[] = [
   {
+    id: '2026-12-17-language-examples',
+    published: '2026-12-17',
+    kind: 'tool',
+    url: '/#/practice/languages',
+    ja: {
+      title: '言語別セキュア実装例を追加',
+      summary:
+        'SQL インジェクション・認可・入力検証・SSRF・エラー処理と秘密管理の 5 テーマを、Go・Java・TypeScript・Python の安全な実装で比較できる実務ツールを追加しました。公式資料・確認日・実行検証の状態を明記し、未実行の例は抜粋と表示します。',
+    },
+    en: {
+      title: 'Secure examples by language added',
+      summary:
+        'A new practice tool compares safe implementations in Go, Java, TypeScript and Python across five themes: SQL injection, authorization, input validation, SSRF, and error handling and secrets. Official sources, check dates and verification status are shown, and untested examples are marked as excerpts.',
+    },
+  },  {
     id: '2026-12-17-interactive-prediction',
     published: '2026-12-17',
     kind: 'lesson',

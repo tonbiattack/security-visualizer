@@ -1,4 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
+﻿import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 async function seriousViolations(page: Page) {
@@ -125,6 +125,7 @@ test.describe('実務で使う', () => {
       '/#/practice/owners',
       '/#/practice/owasp',
       '/#/practice/search',
+      '/#/practice/languages',
       '/#/cases',
       '/#/cases?case=plaid-karte',
       '/#/quiz',
@@ -319,4 +320,22 @@ test('事故ケーススタディは開始直後に問題へ進め、回答に�
   await page.getByRole('button', { name: '次の問題' }).click();
   await expect(page.getByText('2 / 15 問')).toBeVisible();
   expect(await seriousViolations(page)).toEqual([]);
+});
+test('言語別セキュア実装例はテーマと言語を切り替え、状態と出典を表示する', async ({ page }) => {
+  await page.goto('/#/practice/languages');
+  await expect(page.getByRole('heading', { level: 1, name: '言語別セキュア実装例' })).toBeVisible();
+  await page.getByRole('radio', { name: /SSRF を防ぐ/ }).click();
+  await expect(page.getByRole('heading', { level: 2, name: /SSRF を防ぐ/ })).toBeVisible();
+  await page.getByRole('radio', { name: 'Python' }).click();
+  await expect(page.getByText('実行テスト済み')).toBeVisible();
+  await expect(page.getByText(/urlparse/).first()).toBeVisible();
+  await page.getByRole('radio', { name: 'Go' }).click();
+  await expect(page.getByText('コンパイル確認済み')).toBeVisible();
+  expect(await seriousViolations(page)).toEqual([]);
+  await page.goto('/');
+  const root = new URL(page.url()).pathname;
+  await page.goto(`${root}en/#/practice/languages`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Secure examples by language' })).toBeVisible();
+  await page.getByRole('radio', { name: 'Java' }).click();
+  await expect(page.getByText('Not run (excerpt)')).toBeVisible();
 });
