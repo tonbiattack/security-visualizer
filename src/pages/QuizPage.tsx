@@ -30,6 +30,7 @@ import {
 } from '../lib/quizHistory';
 import type { QuizHistoryEntry } from '../lib/quizHistory';
 import { analyzeHistory, reviewFocus } from '../lib/quizStats';
+import { ChallengeQuiz } from './ChallengeQuiz';
 
 const TEXT = {
   ja: {
@@ -37,6 +38,7 @@ const TEXT = {
     lead: '条件を読んで、最も適切な対応を選んでください。回答のあとに理由と、次に確認することを表示します。',
     fixed: '固定問題',
     random: 'ランダム生成',
+    challenge: 'チャレンジ',
     fixedLead: 'よくある状況を 12 問にまとめました。',
     randomLead: '条件とシステム構成を自動生成します。seed を共有すれば同じ問題を出題できます。',
     categories: 'カテゴリ',
@@ -98,6 +100,7 @@ const TEXT = {
     lead: 'Read the conditions and choose the most appropriate response. The reasoning and what to check next appear after you answer.',
     fixed: 'Fixed questions',
     random: 'Randomly generated',
+    challenge: 'Challenge',
     fixedLead: 'Twelve common situations.',
     randomLead: 'Scenarios and architectures are generated automatically. Share the seed to replay the same questions.',
     categories: 'Categories',
@@ -805,7 +808,10 @@ export function QuizPage() {
   const { lang } = useShell();
   const t = TEXT[lang];
   const [params] = useSearchParams();
-  const [mode, setMode] = useState<'fixed' | 'random'>(params.has('seed') ? 'random' : 'fixed');
+  const [mode, setMode] = useState<'fixed' | 'random' | 'challenge'>(
+    params.get('mode') === 'challenge' ? 'challenge' : params.has('seed') ? 'random' : 'fixed',
+  );
+  const seed = params.get('seed') ?? undefined;
 
   return (
     <div className="page quiz">
@@ -837,8 +843,24 @@ export function QuizPage() {
         >
           {t.fixed}
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === 'challenge'}
+          className={`quiz-tab${mode === 'challenge' ? ' is-on' : ''}`}
+          onClick={() => setMode('challenge')}
+          data-testid="quiz-mode-challenge"
+        >
+          {t.challenge}
+        </button>
       </div>
-      {mode === 'random' ? <RandomQuiz lang={lang} /> : <FixedQuiz lang={lang} />}
+      {mode === 'random' ? (
+        <RandomQuiz lang={lang} />
+      ) : mode === 'challenge' ? (
+        <ChallengeQuiz key={seed ?? 'challenge'} lang={lang} seed={seed} />
+      ) : (
+        <FixedQuiz lang={lang} />
+      )}
     </div>
   );
 }
