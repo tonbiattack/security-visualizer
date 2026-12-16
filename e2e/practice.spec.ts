@@ -1,4 +1,4 @@
-﻿import AxeBuilder from '@axe-core/playwright';
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 async function seriousViolations(page: Page) {
@@ -126,6 +126,7 @@ test.describe('実務で使う', () => {
       '/#/practice/owasp',
       '/#/practice/search',
       '/#/practice/languages',
+      '/#/practice/layers',
       '/#/cases',
       '/#/cases?case=plaid-karte',
       '/#/quiz',
@@ -339,3 +340,23 @@ test('言語別セキュア実装例はテーマと言語を切り替え、状�
   await page.getByRole('radio', { name: 'Java' }).click();
   await expect(page.getByText('Not run (excerpt)')).toBeVisible();
 });
+
+test('レイヤー別セキュリティ構成は構成を切り替え、層・判断問題・公式資料を表示する', async ({ page }) => {
+  await page.goto('/#/practice/layers');
+  await expect(page.getByRole('heading', { level: 1, name: 'レイヤー別セキュリティ構成' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 3, name: 'Web / API の多層構成' })).toBeVisible();
+  await expect(page.locator('#layer-web-browser')).toBeVisible();
+  await expect(page.getByText('根本対策').first()).toBeVisible();
+  await page.getByRole('radio', { name: 'AI' }).click();
+  await expect(page).toHaveURL(/arch=ai/);
+  await expect(page.getByRole('heading', { level: 3, name: 'AI エージェントの構成' })).toBeVisible();
+  await expect(page.locator('#layer-ai-mcp')).toBeVisible();
+  await expect(page.getByText('MCP 実装の混乱した代理人').first()).toBeVisible();
+  await page.getByRole('radio', { name: 'クラウド' }).click();
+  await expect(page.getByRole('heading', { level: 3, name: 'クラウドのマルチアカウント構成' })).toBeVisible();
+  const firstQuestion = page.locator('section[aria-labelledby="layer-quiz"] fieldset').first();
+  await firstQuestion.getByRole('radio').first().check();
+  await expect(page.getByText(/回答済み 1 \/ /)).toBeVisible();
+  expect(await seriousViolations(page)).toEqual([]);
+});
+

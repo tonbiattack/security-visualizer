@@ -115,6 +115,7 @@ const ROUTES = [
   ['practice/owasp', 'OWASP 対応表', 'OWASP Top 10 と教材・確認項目の対応を確認します。', 'OWASP map', 'Map OWASP Top 10 categories to lessons and checks.'],
   ['practice/search', '横断検索', '教材・ツール・確認項目をまとめて検索します。', 'Cross search', 'Search lessons, tools and checks in one place.'],
   ['practice/languages', '言語別セキュア実装例', 'SQL インジェクション・認可・入力検証・SSRF・エラー処理と秘密管理を、Go・Java・TypeScript・Python の安全な実装で比べます。', 'Secure examples by language', 'Compare safe implementations in Go, Java, TypeScript and Python across five security themes.'],
+  ['practice/layers', 'レイヤー別セキュリティ構成', 'Web / API・クラウド・AI エージェントの 3 つの架空構成を、層ごとの責任・信頼境界・対策の位置づけと判断問題で学びます。', 'Layered security architecture', 'Follow three fictional systems—web / API, cloud and AI agent—layer by layer with responsibilities, trust boundaries and judgement questions.'],
   ['practice/scenarios', '総合シナリオ演習', '架空の構成図・ログ・診断指摘から、信頼境界・リスク・対策の位置づけ・追加確認を判断します。', 'Scenario exercises', 'Judge trust boundaries, risk, what a change does and what to confirm from fictional systems.'],
   ['review', '設計レビューチェックリスト', '構成の条件から、確認項目・理由・確認方法・出典をまとめます。', 'Design review checklist', 'Checks, reasons, methods and sources for your architecture.'],
   ['compare', 'Before / After 残存リスク比較', '変更前後の構成と対策を比べ、残るリスクを整理します。', 'Before / after risk comparison', 'Compare the setup before and after a change and see what risk remains.'],

@@ -187,6 +187,17 @@ const TOOLS: Tool[] = [
     },
   },
   {
+    to: '/practice/layers',
+    ja: {
+      title: 'レイヤー別セキュリティ構成',
+      body: 'Web / API・クラウド・AI エージェントの 3 つの架空構成を、層ごとの責任・信頼境界・対策の位置づけと判断問題で学ぶ。',
+    },
+    en: {
+      title: 'Layered security architecture',
+      body: 'Follow three fictional systems—web / API, cloud and AI agent—layer by layer with responsibilities, trust boundaries and judgement questions.',
+    },
+  },
+  {
     to: '/quiz',
     ja: { title: '実務クイズ', body: '状況に対して、まず何を確認し、どこまでを不明として残すかを問う。' },
     en: {

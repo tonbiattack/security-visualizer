@@ -19,6 +19,23 @@ export interface UpdateEntry {
 
 export const UPDATES: UpdateEntry[] = [
   {
+    id: '2026-12-17-layered-security-architecture',
+    published: '2026-12-17',
+    kind: 'tool',
+    url: '/#/practice/layers',
+    ja: {
+      title: 'レイヤー別セキュリティ構成を追加',
+      summary:
+        'Web / API・クラウド・AI エージェントの 3 つの架空構成を、層ごとの責任・信頼境界・通信・根本対策と緩和策の区別・公式資料の範囲・判断問題で学べる実務ツールを追加しました。',
+    },
+    en: {
+      title: 'Layered security architecture added',
+      summary:
+        'A new practice tool follows three fictional systems—web / API, cloud and AI agent—layer by layer, covering responsibilities, trust boundaries, flows, root-cause fixes versus mitigations, source scope and judgement questions.',
+    },
+  },
+
+  {
     id: '2026-12-17-language-examples',
     published: '2026-12-17',
     kind: 'tool',
