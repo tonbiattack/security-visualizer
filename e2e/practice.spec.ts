@@ -113,6 +113,9 @@ test.describe('実務で使う', () => {
   });
 
   test('実務ツールの主要画面に重大なアクセシビリティ違反が無い', async ({ page }) => {
+    // 19 画面を順に axe で検査するため、既定の 30 秒では CI の低速な環境で
+    // タイムアウトすることがある。検査対象は減らさず、このテストだけ猶予を伸ばす。
+    test.setTimeout(180_000);
     for (const path of [
       '/#/practice',
       '/#/practice/architecture',
