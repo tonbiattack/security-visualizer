@@ -6,11 +6,13 @@
  */
 
 import type { RealIncident } from './cases.ts';
+import { INCIDENT_DIAGRAMS } from './incidentDiagrams.ts';
 import { INCIDENT_LESSON_TAG_LINKS } from './incidentLessonTags.ts';
 
 export const EXTRA_INCIDENTS: RealIncident[] = [
   {
     id: 'arara-2026-11',
+    diagram: INCIDENT_DIAGRAMS['arara-2026-11'],
     organization: 'アララ株式会社',
     organizationEn: 'ARARA, Inc.',
     role: 'vendor',
@@ -593,6 +595,7 @@ export const EXTRA_INCIDENTS: RealIncident[] = [
   },
   {
     id: 'bandai-logipal-2026-10',
+    diagram: INCIDENT_DIAGRAMS['bandai-logipal-2026-10'],
     organization: '株式会社バンダイロジパル',
     organizationEn: 'Bandai Logipal Inc.',
     role: 'victim',
@@ -676,6 +679,7 @@ export const EXTRA_INCIDENTS: RealIncident[] = [
   },
   {
     id: 'digital-agency-gss-files-2026-11',
+    diagram: INCIDENT_DIAGRAMS['digital-agency-gss-files-2026-11'],
     organization: 'デジタル庁',
     organizationEn: 'Digital Agency',
     role: 'victim',
@@ -826,6 +830,7 @@ export const EXTRA_INCIDENTS: RealIncident[] = [
   },
   {
     id: 'sagawa-tracking-2026-09',
+    diagram: INCIDENT_DIAGRAMS['sagawa-tracking-2026-09'],
     organization: '佐川急便株式会社',
     organizationEn: 'Sagawa Express Co., Ltd.',
     role: 'victim',
@@ -1352,6 +1357,7 @@ export const EXTRA_INCIDENTS: RealIncident[] = [
   },
   {
     id: 'yojiya-2026-11',
+    diagram: INCIDENT_DIAGRAMS['yojiya-2026-11'],
     organization: '株式会社よーじや',
     organizationEn: 'Yojiya Co., Ltd.',
     role: 'victim',

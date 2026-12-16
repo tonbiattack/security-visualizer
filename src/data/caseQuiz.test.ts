@@ -5,9 +5,9 @@ import { CASE_STUDIES, REAL_INCIDENTS } from './cases';
 const CASE_IDS = new Set([...REAL_INCIDENTS, ...CASE_STUDIES].map((item) => item.id));
 
 describe('事故ケーススタディクイズ', () => {
-  it('10 問で、ID が一意', () => {
-    expect(CASE_QUIZ).toHaveLength(10);
-    expect(new Set(CASE_QUIZ.map((question) => question.id)).size).toBe(10);
+  it('15 問で、ID が一意', () => {
+    expect(CASE_QUIZ).toHaveLength(15);
+    expect(new Set(CASE_QUIZ.map((question) => question.id)).size).toBe(15);
   });
 
   it('各問は 4 択で、正解 index が範囲内', () => {

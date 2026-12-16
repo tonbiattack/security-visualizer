@@ -36,7 +36,7 @@ const TEXT = {
     summary:
       '実在の事故は、企業・当局の一次資料に基づいて、確認できたことと不明なことを分けて整理します。一般化された学習シナリオは、実在の個別事故とは区別して掲載します。',
     meta: (real: number, generalized: number) => `実在事例 ${real} 件 / 一般化シナリオ ${generalized} 件`,
-    quizLink: 'ケーススタディクイズ（10 問）を始める',
+    quizLink: 'ケーススタディクイズ（15 問）を始める',
     noticeTitle: '読み方と限界',
     notice:
       '実在事例は、公表資料に書かれた事実だけを載せています。原因・侵入経路・悪用の有無が公表されていない場合は「不明」と明示し、推測で補いません。組織名は被害・提供元・委託先の役割を区別して表記し、責任や過失を推測しません。リンクは公開時点のものです。',
@@ -109,7 +109,7 @@ const TEXT = {
     summary:
       'Real incidents are organised from primary sources published by companies and authorities, separating what is confirmed from what is unknown. Generalised learning scenarios are kept separate from real incidents.',
     meta: (real: number, generalized: number) => `${real} real incidents / ${generalized} learning scenarios`,
-    quizLink: 'Try the case study quiz (10 questions)',
+    quizLink: 'Try the case study quiz (15 questions)',
     noticeTitle: 'How to read this, and its limits',
     notice:
       'Real incidents contain only facts stated in published material. When the cause, intrusion path or misuse is not published, the entry says “unknown” instead of guessing. Organizations are labeled by role (affected, provider, customer), without inferring fault. Links were valid when checked.',

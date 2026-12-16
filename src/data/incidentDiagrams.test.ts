@@ -85,11 +85,16 @@ describe('incident diagram data (#94)', () => {
     }
   });
 
-  it('keeps the three target incidents (1Password, SmartHR/Notion AI, PLAID KARTE)', () => {
+  it('keeps the originally diagrammed incidents and the five added in #102', () => {
     expect(Object.keys(INCIDENT_DIAGRAMS).sort()).toEqual([
       '1password-github',
+      'arara-2026-11',
+      'bandai-logipal-2026-10',
+      'digital-agency-gss-files-2026-11',
       'plaid-karte',
+      'sagawa-tracking-2026-09',
       'smarthr-notion-ai',
+      'yojiya-2026-11',
     ]);
   });
 

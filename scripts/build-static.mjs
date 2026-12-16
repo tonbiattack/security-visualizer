@@ -120,7 +120,7 @@ const ROUTES = [
   ['build', '構成図ビルダー', '要素を並べてリクエストの流れを整理し、確認点を表示します。', 'Diagram builder', 'Arrange the elements and trace the request path, with checks along the way.'],
   ['cases', '公開情報で知られる事故ケース', '確認できたことと不明なことを分けて、事故の型を読みます。', 'Public incident cases', 'Read incident patterns while separating what is known from what is not.'],
   ['cves', 'CVE・CWE の参照', '代表的な CVE と CWE を、教材への導線つきで整理しています。', 'CVE and CWE reference', 'Representative CVEs and CWEs, linked to lessons.'],
-  ['cases/quiz', '事故ケーススタディ', '公開情報で確認できたことだけを根拠に、最初の確認を選ぶ 10 問。', 'Incident case study', 'Ten questions on what to check first, grounded only in public disclosures.'],
+  ['cases/quiz', '事故ケーススタディ', '公開情報で確認できたことだけを根拠に、最初の確認を選ぶ 15 問。', 'Incident case study', 'Ten questions on what to check first, grounded only in public disclosures.'],
   ['cases/compare', '事故から学ぶ仮想 Before / After', '公開情報の事実を確認し、教材用の架空の対策で前後を比べます。実際に防げたとは断定しません。', 'Virtual before / after from incidents', 'Read the published facts, then compare a fictional measure. It does not claim the incident would have been prevented.'],
   ['cases/lessons', '事故の教訓タグから横断学習', '実在事故の持ち帰りをタグで分類し、関連する事故・教材・設計レビュー項目・クイズを横断して辿ります。', 'Cross-cutting learning from incident lesson tags', 'Classify incident takeaways by tag and follow related incidents, lessons, design review items and quizzes.'],
   ['cases/timeline', '実在事故の年代別年表', '複数の実在事故を発生日・発覚日・公表日・続報に分けて年代・月別に俯瞰します。', 'Chronology of real incidents', 'View multiple real incidents by year and month, separating occurrence, detection, disclosure and follow-ups.'],

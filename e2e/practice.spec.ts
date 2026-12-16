@@ -314,6 +314,6 @@ test('事故ケーススタディは開始直後に問題へ進め、回答に�
   await expect(page.getByText('正しい', { exact: true })).toBeVisible();
   await expect(page.getByText(/根拠:/)).toBeVisible();
   await page.getByRole('button', { name: '次の問題' }).click();
-  await expect(page.getByText('2 / 10 問')).toBeVisible();
+  await expect(page.getByText('2 / 15 問')).toBeVisible();
   expect(await seriousViolations(page)).toEqual([]);
 });

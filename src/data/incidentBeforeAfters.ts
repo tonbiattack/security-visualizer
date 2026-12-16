@@ -288,4 +288,281 @@ export const INCIDENT_BEFORE_AFTERS: IncidentBeforeAfter[] = [
       },
     ],
   },
+  {
+    incidentId: 'arara-2026-11',
+    theme: {
+      ja: 'メール配信委託先の侵害で、信頼される配信経路から不審メールが送られる',
+      en: 'A compromised email delivery vendor sending suspicious mail from a trusted delivery path',
+    },
+    model: {
+      ja: '実事故の「メール配信サービスへの不正アクセスと、その基盤から送られた不審メール」を、教材用に送信連携の検知モデルへ置き換えた。Before は監視なし、After は配信経路の異常検知とレート制限を追加した状態。',
+      en: 'The published “unauthorised access to the email delivery service and suspicious mail sent from that platform” is recast, for learning, as detection for an outbound delivery integration. Before has no monitoring; After adds anomaly detection and rate limiting on the delivery path.',
+    },
+    fictional: {
+      ja: '実事故では侵入経路・脆弱性の詳細が調査中。このモデルの監視は実際に導入された対策ではなく、送信経路の異常に気づくための学習上の仮想モデル。',
+      en: 'The intrusion path and vulnerability details remain under investigation. The monitoring here is not a confirmed measure from the incident; it is a learning model for noticing anomalies on a delivery path.',
+    },
+    before: { ...BASE, adminPath: 'unknown', defenses: [] },
+    after: { ...BASE, adminPath: 'unknown', defenses: ['rate-limit', 'monitoring'] },
+    changes: [
+      {
+        ja: '仮想モデルでは、送信量や宛先の急変を検知し、大量送信を抑える対策を After に追加した。原因は残る。',
+        en: 'In the virtual model, After adds detection of sudden changes in volume or recipients and controls on bulk sending. The cause remains.',
+      },
+    ],
+    recovery: {
+      ja: '実事故では不正アクセス環境の遮断、サービスの全面停止、外部専門家による調査、認証情報の全面的な変更が行われた。仮想モデルでは、停止・再開の成否や期間は判定しない。',
+      en: 'In the real incident, the abused environments were blocked, the service fully stopped, an external expert investigation commissioned and credentials fully changed. The virtual model does not judge whether the stop or restart worked, or how long it took.',
+    },
+    checks: [
+      {
+        ja: '委託先の侵害時に、自社のメール配信を止める手順と連絡先が決まっているか確認する。',
+        en: 'Confirm the procedure and contacts for stopping your own email delivery if the vendor is compromised.',
+      },
+      {
+        ja: '送信ドメイン認証は正規の配信基盤からの不審メールを止められないことを踏まえ、本文の要求を疑う案内があるか確認する。',
+        en: 'Given that sender authentication cannot stop suspicious mail from a legitimate delivery platform, confirm that people are told to question the request in the body.',
+      },
+      {
+        ja: '監視が対象の送信経路とログを実際に拾えるか確認する。',
+        en: 'Confirm that the monitoring captures the relevant delivery path and logs.',
+      },
+    ],
+    unmodeled: [
+      {
+        ja: '委託先との契約・監査権限',
+        en: 'Contracts and audit rights for vendors',
+      },
+      {
+        ja: '送信停止の連絡体制',
+        en: 'Contacts and procedures for stopping delivery',
+      },
+      {
+        ja: '顧客への事前の注意喚起',
+        en: 'Advance customer communication',
+      },
+    ],
+  },
+  {
+    incidentId: 'yojiya-2026-11',
+    theme: {
+      ja: 'API 認証キーの漏えいを前提にした利用元の制限',
+      en: 'Restricting where an API key can be used, assuming the key may leak',
+    },
+    model: {
+      ja: '実事故の「会員情報取得 API への外部からの不正アクセスと API 認証キーの不正利用」を、教材用に API の到達範囲のモデルへ置き換えた。Before はインターネットから到達可能、After は特定環境からのみ到達可能にした状態。',
+      en: 'The published “external unauthorised access to the member information API and misuse of an API authentication key” is recast, for learning, as the reach of an API. Before is reachable from the internet; After is reachable only from a specific environment.',
+    },
+    fictional: {
+      ja: '実事故では認証キーが流出した具体的な経路は調査中。このモデルの「特定環境」は、公表された対応方針を学習用に単純化したもので、実際の設定を再現しない。',
+      en: 'The specific route by which the key leaked remains under investigation. The “specific environment” here is a simplified learning representation of the published response direction, not an actual setting.',
+    },
+    before: { ...BASE },
+    after: { ...BASE, exposure: 'intranet' },
+    changes: [
+      {
+        ja: '仮想モデルでは、API の到達範囲を外部から社内の特定環境へ限定することを、公開範囲の変更として After に置き換えた。',
+        en: 'In the virtual model, limiting API reach from the internet to a specific internal environment is represented as a change in exposure in After.',
+      },
+    ],
+    recovery: {
+      ja: '実事故では API 認証キーの無効化と新キー発行、不正アクセス元 IP の遮断、当局への報告、対象者への連絡が行われた。仮想モデルでは、失効や通知の成否は判定しない。',
+      en: 'In the real incident, the API key was revoked and reissued, source IPs blocked, authorities notified and affected people contacted. The virtual model does not judge whether revocation or notification succeeded.',
+    },
+    checks: [
+      {
+        ja: 'API 認証キーの発行・保管・失効手順と、利用元を限定できるかを確認する。',
+        en: 'Confirm how API keys are issued, stored and revoked, and whether caller restrictions are possible.',
+      },
+      {
+        ja: '退会した会員の情報をどこまで、いつまで保持しているかを確認する。',
+        en: 'Confirm how much withdrawn-member data is retained and for how long.',
+      },
+      {
+        ja: '公開範囲を限定しても、認証キーが使える範囲そのものが最小か確認する。',
+        en: 'Even with reach restricted, confirm that the key itself can do no more than necessary.',
+      },
+    ],
+    unmodeled: [
+      {
+        ja: '認証キーの利用条件と発行手順',
+        en: 'Key usage conditions and issuance procedures',
+      },
+      {
+        ja: '退会者データの保持期間と削除方針',
+        en: 'Retention periods and deletion policy for withdrawn members',
+      },
+      {
+        ja: '検知後の失効・遮断手順',
+        en: 'Revocation and blocking procedures after detection',
+      },
+    ],
+  },
+  {
+    incidentId: 'bandai-logipal-2026-10',
+    theme: {
+      ja: '物流委託先の侵害に備えた業務停止と顧客通知',
+      en: 'Business continuity and customer notification for a logistics vendor compromise',
+    },
+    model: {
+      ja: '実事故の「物流システムへの不正アクセスと出荷システムの一時停止」を、教材用に委託先との接続を分離するネットワークモデルへ置き換えた。Before は単一のフラットなネットワーク、After は分離と監視を追加した状態。',
+      en: 'The published “unauthorised access to a logistics system and temporary suspension of the shipping system” is recast, for learning, as separation of the connection to the vendor. Before is a flat network; After adds segmentation and monitoring.',
+    },
+    fictional: {
+      ja: '実事故では漏えい件数・範囲・侵入経路が調査中。このモデルのネットワーク分離は実際に採用された対策を再現するものではなく、委託先の侵害を前提とした学習用モデル。',
+      en: 'The number, scope and intrusion path remain under investigation. The segmentation here does not reproduce the actual measures; it is a learning model that assumes a vendor compromise.',
+    },
+    before: { ...BASE, network: 'flat', defenses: [] },
+    after: { ...BASE, network: 'segmented', defenses: ['monitoring'] },
+    changes: [
+      {
+        ja: '仮想モデルでは、委託先との接続を隔離し、不正アクセスの痕跡を検知する監視を After に追加した。到達できる範囲は狭まるが、原因は残る。',
+        en: 'In the virtual model, After isolates the vendor connection and adds monitoring to detect traces of unauthorised access. Reach narrows, but the cause remains.',
+      },
+    ],
+    recovery: {
+      ja: '実事故では出荷システムの一時停止、不正アクセス痕跡サーバーの停止、ネットワーク経路の遮断、顧客への通知が行われた。仮想モデルでは、停止期間や通知の成否は判定しない。',
+      en: 'In the real incident, the shipping system was suspended, the server with traces was stopped, network paths blocked and customers notified. The virtual model does not judge the outage length or whether notification succeeded.',
+    },
+    checks: [
+      {
+        ja: '委託先に渡しているデータの種類と範囲を棚卸しする。',
+        en: 'Inventory the kinds and scope of data shared with the vendor.',
+      },
+      {
+        ja: '委託先システムの停止時に、代替の出荷・受付手順があるか確認する。',
+        en: 'Confirm whether alternate shipping and intake procedures exist if the vendor system stops.',
+      },
+      {
+        ja: '監視が対象のログと経路を実際に拾えるか確認する。',
+        en: 'Confirm that the monitoring actually captures the relevant logs and paths.',
+      },
+    ],
+    unmodeled: [
+      {
+        ja: '委託先とのデータ範囲の棚卸し',
+        en: 'Inventory of data shared with the vendor',
+      },
+      {
+        ja: '業務継続手順と顧客通知',
+        en: 'Business continuity procedures and customer notification',
+      },
+      {
+        ja: '委託先の監査',
+        en: 'Vendor audits',
+      },
+    ],
+  },
+  {
+    incidentId: 'sagawa-tracking-2026-09',
+    theme: {
+      ja: '公開問い合わせインターフェースの認可と悪用速度の制限',
+      en: 'Authorisation and rate limiting for a public inquiry interface',
+    },
+    model: {
+      ja: '実事故の「お荷物問い合わせサービスへの不正アクセス」を、教材用に公開インターフェースの認可モデルへ置き換えた。Before は認証なしで問い合わせ番号だけで引ける状態、After は認証の必須化とレート制限を追加した状態。',
+      en: 'The published “unauthorised access to the parcel inquiry service” is recast, for learning, as authorisation for a public interface. Before allows lookup by tracking number with no authentication; After requires authentication and adds rate limiting.',
+    },
+    fictional: {
+      ja: '実事故では侵入経路・悪用の有無が調査中。認可やレート制限が実際の原因だったと公表されたわけではなく、公開問い合わせ機能の設計を学ぶための仮想モデル。',
+      en: 'The intrusion path and whether data was misused remain under investigation. Authorisation or rate limiting was not published as the actual cause; this is a virtual model for learning the design of a public inquiry feature.',
+    },
+    before: { ...BASE, auth: 'none', defenses: [] },
+    after: { ...BASE, auth: 'mfa', defenses: ['rate-limit'] },
+    changes: [
+      {
+        ja: '仮想モデルでは、問い合わせのたびに利用者を確認する認証必須化と、大量の問い合わせを抑えるレート制限を After に追加した。',
+        en: 'In the virtual model, After adds authentication for each inquiry and rate limiting to curb bulk lookups.',
+      },
+    ],
+    recovery: {
+      ja: '実事故では外部からのアクセス遮断、一部 Web サービスの停止、第三者専門機関による点検、問い合わせサービスの再開が行われた。仮想モデルでは、再開までの期間や成否は判定しない。',
+      en: 'In the real incident, external access was blocked, some web services stopped, a third-party specialist reviewed the systems and the inquiry service resumed. The virtual model does not judge the time to resumption or whether it succeeded.',
+    },
+    checks: [
+      {
+        ja: '問い合わせ番号だけで他人の情報を引けないか、リクエストごとに持ち主を照合しているか確認する。',
+        en: 'Confirm that a tracking number alone cannot retrieve another person’s data, and that ownership is checked on every request.',
+      },
+      {
+        ja: 'レート制限が分散した試行や 1 回で成立する要求に効くか確認する。',
+        en: 'Confirm whether rate limiting works against distributed attempts or single-request attacks.',
+      },
+      {
+        ja: '停止時の代替の問い合わせ手段と業務継続手順を確認する。',
+        en: 'Confirm alternate inquiry channels and business continuity procedures for outages.',
+      },
+    ],
+    unmodeled: [
+      {
+        ja: '問い合わせデータの保持と公開範囲',
+        en: 'Retention and exposure of inquiry data',
+      },
+      {
+        ja: '停止時の業務継続手順',
+        en: 'Business continuity during outages',
+      },
+      {
+        ja: '検知と遮断の運用',
+        en: 'Detection and blocking operations',
+      },
+    ],
+  },
+  {
+    incidentId: 'digital-agency-gss-files-2026-11',
+    theme: {
+      ja: 'ファイル共有の公開範囲と外部共有権限の見直し',
+      en: 'Reviewing file-sharing exposure and external sharing permissions',
+    },
+    model: {
+      ja: '実事故の「ファイル共有サービスへの正規の共有相手先以外からのアクセスの可能性」を、教材用にファイル共有の公開範囲のモデルへ置き換えた。Before はインターネットから到達可能、After は外部から到達できない状態にした。',
+      en: 'The published “possible access from outside the authorised sharing partners to the file-sharing service” is recast, for learning, as the exposure of file sharing. Before is reachable from the internet; After is not reachable from outside.',
+    },
+    fictional: {
+      ja: '実事故ではアクセスされたファイルの詳細・範囲・主体が調査中。このモデルの公開範囲の変更は実際の設定を再現せず、外部共有の権限設計を学ぶための仮想モデル。',
+      en: 'The details, scope and actor of the accessed files remain under investigation. The exposure change here does not reproduce the actual settings; it is a virtual model for learning external-sharing permissions.',
+    },
+    before: { ...BASE },
+    after: { ...BASE, exposure: 'intranet' },
+    changes: [
+      {
+        ja: '仮想モデルでは、ファイル共有を外部から到達できない範囲に限定することを、公開範囲の変更として After に置き換えた。',
+        en: 'In the virtual model, limiting file sharing to a range not reachable from outside is represented as a change in exposure in After.',
+      },
+    ],
+    recovery: {
+      ja: '実事故では検知後すぐにサービスと外部の通信を遮断し、外部からのアクセス防止と調査が行われた。仮想モデルでは、遮断や調査の成否は判定しない。',
+      en: 'In the real incident, the service and external communication were blocked immediately after detection, followed by prevention of external access and an investigation. The virtual model does not judge whether blocking or investigation succeeded.',
+    },
+    checks: [
+      {
+        ja: 'ファイル共有の公開範囲と外部共有の権限を、共有リンクごとに確認する。',
+        en: 'Confirm file-sharing exposure and external sharing permissions for each shared link.',
+      },
+      {
+        ja: '共有相手先の範囲と、共有の有効期限・失効手順を確認する。',
+        en: 'Confirm the range of sharing partners and the expiry and revocation procedures for shares.',
+      },
+      {
+        ja: '監視と遮断が、対象の共有経路を実際に拾えるか確認する。',
+        en: 'Confirm that monitoring and blocking actually cover the relevant sharing path.',
+      },
+    ],
+    unmodeled: [
+      {
+        ja: '共有リンクの棚卸しと失効',
+        en: 'Inventory and expiration of shared links',
+      },
+      {
+        ja: '外部共有の承認手順',
+        en: 'Approval procedures for external sharing',
+      },
+      {
+        ja: '検知後の遮断と調査体制',
+        en: 'Blocking and investigation structure after detection',
+      },
+    ],
+  },
+
+
 ];

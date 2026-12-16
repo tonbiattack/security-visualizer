@@ -1,5 +1,5 @@
 /**
- * 事故ケーススタディクイズの初期問題（10 問）。
+ * 事故ケーススタディクイズ（15 問）。
  *
  * 方針:
  * - 公開情報で確認できたことだけを正解の根拠にする。公表されていない事項を断定する選択肢は不正解。
@@ -218,4 +218,102 @@ export const CASE_QUIZ: CaseQuizQuestion[] = [
       en: 'SSRF is about reaching internal addresses, including metadata. Blocking all external fetches is unnecessary; limiting the destination range comes first.',
     },
   },
+  {
+    id: 'cq-11',
+    caseId: 'arara-2026-11',
+    prompt: {
+      ja: 'メール配信サービスの侵害で、自社をかたる不審メールが送信された可能性がある。最初に確認するのはどれか。',
+      en: 'An email delivery service was compromised and suspicious mail impersonating your company may have been sent. What should you check first?',
+    },
+    choices: [
+      { ja: '自社の配信経路を止める手段と、顧客への通知手順', en: 'How to stop your own delivery path and the customer notification procedure' },
+      { ja: '送信ドメイン認証を追加すれば正規の配信基盤からの不審メールも止まるので様子を見る', en: 'Add sender authentication, which stops suspicious mail from a legitimate platform too, so just observe' },
+      { ja: '配信サービスの料金プラン', en: 'The delivery service pricing plan' },
+      { ja: '自社のメールサーバーの台数', en: 'How many mail servers the company has' },
+    ],
+    answer: 0,
+    explanation: {
+      ja: 'アララの第 3 報では、配信基盤からクレジットカード会社を装う不審メールが実際に送信された。送信ドメイン認証は正規の配信基盤から送られるメールを止められないため、配信経路の停止と顧客通知を先に決める。',
+      en: 'ARARA’s third report confirms that suspicious emails impersonating credit card companies were actually sent from the delivery platform. Sender authentication cannot stop mail sent from a legitimate delivery platform, so the priority is stopping the delivery path and notifying customers.',
+    },
+  },
+  {
+    id: 'cq-12',
+    caseId: 'yojiya-2026-11',
+    prompt: {
+      ja: '会員情報取得 API の認証キーが不正利用されたとの公表がある。キーが流出した経路について、正しい理解はどれか。',
+      en: 'A disclosure says an API authentication key for a member-information API was misused. What is the correct understanding of how the key leaked?',
+    },
+    choices: [
+      { ja: '調査中で、公表時点では特定されていない', en: 'Under investigation; not identified as of the disclosure' },
+      { ja: 'フィッシングメールで特定された', en: 'Identified as a phishing email' },
+      { ja: '退会者データベースから流出したと特定された', en: 'Identified as a leak from a withdrawn-member database' },
+      { ja: '外部委託先の端末から流出したと特定された', en: 'Identified as a leak from a contractor terminal' },
+    ],
+    answer: 0,
+    answerIsUnknown: true,
+    explanation: {
+      ja: 'よーじやの公表では API 認証キーの不正利用が原因とみられるが、キーの流出経路は調査中で特定されていない。分からないことを分からないと扱う。公表済みの対応はキー失効、IP 遮断、アクセス制限の追加など。',
+      en: 'Yojiya’s disclosure says misuse of an API authentication key is believed to be the cause, but the route by which the key leaked is still under investigation. Treat unknown as unknown. The published response includes revoking the key, blocking IPs and adding access restrictions.',
+    },
+  },
+  {
+    id: 'cq-13',
+    caseId: 'bandai-logipal-2026-10',
+    prompt: {
+      ja: '物流委託先のシステムが不正アクセスを受けた可能性がある。自社の顧客データへの影響を考えるとき、最初に確認するのはどれか。',
+      en: 'A logistics vendor’s system may have been breached. When considering the impact on your customer data, what should you check first?',
+    },
+    choices: [
+      { ja: '委託先に渡しているデータの種類と範囲、停止時の業務継続と顧客通知の手順', en: 'The kinds and scope of data shared with the vendor, and continuity and customer-notification procedures for outages' },
+      { ja: '委託先のシステムは自社と無関係なので確認しない', en: 'The vendor’s system is unrelated to us, so skip checking' },
+      { ja: '委託先の決算情報', en: 'The vendor’s financial statements' },
+      { ja: '自社の広告の効果', en: 'The performance of your own advertising' },
+    ],
+    answer: 0,
+    explanation: {
+      ja: 'バンダイロジパルの公表では、配送情報（氏名・住所・電話番号）の一部に及ぶ可能性があり、出荷システムの一時停止、ネットワーク遮断、対象者への通知が行われた。クレジットカード情報は含まれず、不正使用は確認されていない。委託先に渡したデータと停止時の手順を先に確認する。',
+      en: 'Bandai Logipal’s disclosure says some delivery information (names, addresses and phone numbers) may be involved, and that the shipping system was suspended, network paths blocked and affected people notified. Credit card data was not included and no fraudulent use was confirmed. Check the shared data and outage procedures first.',
+    },
+  },
+  {
+    id: 'cq-14',
+    caseId: 'sagawa-tracking-2026-09',
+    prompt: {
+      ja: '「最大約 5,323 万件」という公表の読み方として正しいのはどれか。',
+      en: 'Which is the correct reading of the disclosed “up to about 53.23 million records”?',
+    },
+    choices: [
+      { ja: '重複を含む件数で、クレジットカード情報・パスワードは含まれないとされている', en: 'Records including duplicates; credit card data and passwords were not included' },
+      { ja: '5,323 万人分の個人情報が確実に流出した', en: 'The personal data of 53.23 million people definitely leaked' },
+      { ja: '5,323 件の予約情報が流出した', en: '5,323 reservation records leaked' },
+      { ja: '顧客のパスワードも含まれていた', en: 'Customer passwords were also included' },
+    ],
+    answer: 0,
+    explanation: {
+      ja: '佐川急便の公表では、送り状データ・契約者情報・会員情報で最大約 5,323 万件（同一人物の重複を含む）とされ、クレジットカード情報・パスワードは含まれない。件数と人数、含まれる情報の種類を分けて読む。',
+      en: 'Sagawa Express’s disclosure gives up to about 53.23 million records (including duplicates of the same person) for waybill, contract-customer and member data, and states that credit card data and passwords were not included. Read the count separately from the number of people and from the types of data involved.',
+    },
+  },
+  {
+    id: 'cq-15',
+    caseId: 'digital-agency-gss-files-2026-11',
+    prompt: {
+      ja: 'ファイル共有サービスで正規の共有相手先以外からアクセスの可能性を検知した。最初に確認するのはどれか。',
+      en: 'A file-sharing service detected possible access from outside the authorised sharing partners. What should you check first?',
+    },
+    choices: [
+      { ja: '外部共有の公開範囲・権限と、アクセスされたファイルの範囲', en: 'External-sharing exposure and permissions, and the scope of the accessed files' },
+      { ja: '共有相手の人数', en: 'How many sharing partners there are' },
+      { ja: 'ファイル名の長さ', en: 'The length of the file names' },
+      { ja: 'サーバーの CPU 使用率', en: 'The server’s CPU usage' },
+    ],
+    answer: 0,
+    explanation: {
+      ja: 'デジタル庁の公表では、2026 年 7 月 30 日から 11 月 12 日の間に正規の共有相手先以外からのアクセスの可能性を確認し、検知後すぐサービスと外部通信を遮断した。アクセスされたファイルの詳細・件数・主体は調査中。公開範囲と権限、アクセス範囲を先に確認する。',
+      en: 'The Digital Agency disclosed that access from outside the authorised sharing partners may have occurred between 30 July and 12 November 2026, and that the service and external communication were blocked immediately after detection. The details, count and actor of the accessed files remain under investigation. Check exposure, permissions and the accessed scope first.',
+    },
+  },
+
+
 ];

@@ -1,4 +1,5 @@
 import type { Localized } from './cases.ts';
+import { EXTRA_INCIDENT_DIAGRAMS } from './incidentDiagramsExtra.ts';
 
 /**
  * 実在事故の構成図データ。
@@ -70,6 +71,7 @@ const NOTION_SOURCE =
 const PLAID_SOURCE = 'https://plaid.co.jp/news/20261120/';
 
 export const INCIDENT_DIAGRAMS: Record<string, IncidentDiagram> = {
+  ...EXTRA_INCIDENT_DIAGRAMS,
   '1password-github': {
     title: {
       ja: '1Password のバックエンド侵害（2026-11）',
