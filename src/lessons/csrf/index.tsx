@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { DemoFrame } from '../../components/DemoFrame'
 import { NoteList, Segmented, Switch, Verdict } from '../../components/controls'
+import { PredictionCheck, ResetDemoButton } from '../../components/PredictionCheck'
+import type { PredictionScenario } from '../../components/PredictionCheck'
 import { evaluateCsrf } from '../../lib/csrf'
 import type { CsrfDefense } from '../../lib/csrf'
 import type { Lang } from '../../lib/i18n'
@@ -224,12 +226,130 @@ function CsrfDemo({ lang }: { lang: Lang }) {
   const [defense, setDefense] = useState<CsrfDefense>('none')
   const [crossSite, setCrossSite] = useState(true)
   const [attackerKnowsToken, setAttackerKnowsToken] = useState(false)
+  const [resetKey, setResetKey] = useState(0)
 
   const result = evaluateCsrf({ defense, attackerKnowsToken, crossSite, lang })
   const options = DEFENSE_VALUES.map((value, index) => ({ value, ...t.defenses[index] }))
 
+  const reset = () => {
+    setDefense('none')
+    setCrossSite(true)
+    setAttackerKnowsToken(false)
+    setResetKey((key) => key + 1)
+  }
+
+  const scenarios: PredictionScenario[] = lang === 'en'
+    ? [
+        {
+          id: 'csrf-none',
+          question: 'No CSRF defense, the request comes from another site, and the attacker does not know any token. What happens?',
+          options: [
+            { id: 'executed', label: 'The transfer runs' },
+            { id: 'blocked', label: 'The server rejects it' },
+            { id: 'nocookie', label: 'The cookie is not sent' },
+            { id: 'token', label: 'The token check fails' },
+          ],
+          correctId: 'executed',
+          explanation: 'The browser attaches the bank cookie to the cross-site request, and the server has no check to stop it. The transfer runs.',
+          apply: () => {
+            setDefense('none');
+            setCrossSite(true);
+            setAttackerKnowsToken(false);
+          },
+        },
+        {
+          id: 'csrf-token',
+          question: 'The server checks a CSRF token, and the attacker does not know it. What happens?',
+          options: [
+            { id: 'executed', label: 'The transfer runs' },
+            { id: 'blocked', label: 'The token check fails and the request is rejected' },
+            { id: 'nocookie', label: 'The cookie is not sent' },
+            { id: 'warn', label: 'It runs but is logged' },
+          ],
+          correctId: 'blocked',
+          explanation: 'The attacker cannot read the token because of the same-origin policy, so the token check fails and the request is rejected.',
+          apply: () => {
+            setDefense('token');
+            setCrossSite(true);
+            setAttackerKnowsToken(false);
+          },
+        },
+        {
+          id: 'csrf-samesite',
+          question: 'SameSite=Lax is set and the request is a cross-site POST. What happens?',
+          options: [
+            { id: 'executed', label: 'The transfer runs' },
+            { id: 'blocked', label: 'The server rejects it' },
+            { id: 'nocookie', label: 'The cookie is not sent, so the request is unauthenticated' },
+            { id: 'token', label: 'The token check fails' },
+          ],
+          correctId: 'nocookie',
+          explanation: 'SameSite=Lax does not send the cookie on a cross-site POST, so the request arrives without the session and cannot act as the user.',
+          apply: () => {
+            setDefense('samesite');
+            setCrossSite(true);
+            setAttackerKnowsToken(false);
+          },
+        },
+      ]
+    : [
+        {
+          id: 'csrf-none',
+          question: 'CSRF 対策なし、別サイトからのリクエスト、攻撃者はトークンを知らない。送金はどうなりますか？',
+          options: [
+            { id: 'executed', label: '送金が実行される' },
+            { id: 'blocked', label: 'サーバーが拒否する' },
+            { id: 'nocookie', label: 'Cookie が送られない' },
+            { id: 'token', label: 'トークン検証で失敗する' },
+          ],
+          correctId: 'executed',
+          explanation: 'ブラウザが別サイトからのリクエストに銀行の Cookie を付けてしまい、サーバー側に止める仕組みが無いため送金が実行されます。',
+          apply: () => {
+            setDefense('none');
+            setCrossSite(true);
+            setAttackerKnowsToken(false);
+          },
+        },
+        {
+          id: 'csrf-token',
+          question: 'サーバーが CSRF トークンを検証し、攻撃者はトークンを知りません。どうなりますか？',
+          options: [
+            { id: 'executed', label: '送金が実行される' },
+            { id: 'blocked', label: 'トークン検証に失敗し、リクエストが拒否される' },
+            { id: 'nocookie', label: 'Cookie が送られない' },
+            { id: 'warn', label: '実行されるがログに残る' },
+          ],
+          correctId: 'blocked',
+          explanation: '同一オリジンポリシーにより攻撃者はトークンを読めないため、トークン検証が失敗しリクエストは拒否されます。',
+          apply: () => {
+            setDefense('token');
+            setCrossSite(true);
+            setAttackerKnowsToken(false);
+          },
+        },
+        {
+          id: 'csrf-samesite',
+          question: 'SameSite=Lax を設定し、リクエストはクロスサイトの POST です。どうなりますか？',
+          options: [
+            { id: 'executed', label: '送金が実行される' },
+            { id: 'blocked', label: 'サーバーが拒否する' },
+            { id: 'nocookie', label: 'Cookie が送られず、未認証のリクエストになる' },
+            { id: 'token', label: 'トークン検証で失敗する' },
+          ],
+          correctId: 'nocookie',
+          explanation: 'SameSite=Lax はクロスサイトの POST に Cookie を付けません。セッション無しで届くため、利用者としての操作にはなりません。',
+          apply: () => {
+            setDefense('samesite');
+            setCrossSite(true);
+            setAttackerKnowsToken(false);
+          },
+        },
+      ]
+
   return (
     <DemoFrame title={t.demoTitle} intro={t.demoIntro}>
+      <PredictionCheck scenarios={scenarios} resetKey={resetKey} />
+      <ResetDemoButton onClick={reset} />
       <Segmented<CsrfDefense> label={t.defenseLabel} value={defense} onChange={setDefense} options={options} />
 
       <div className="demo-grid">

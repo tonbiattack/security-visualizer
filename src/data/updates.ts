@@ -19,6 +19,21 @@ export interface UpdateEntry {
 
 export const UPDATES: UpdateEntry[] = [
   {
+    id: '2026-12-17-interactive-prediction',
+    published: '2026-12-17',
+    kind: 'lesson',
+    url: '/#/lessons/sql-injection',
+    ja: {
+      title: '教材に操作前の結果予測チェックを追加',
+      summary:
+        'SQL インジェクション、XSS、CSRF、SSRF など代表的な 10 教材に、条件を操作する前に結果を予測して実際の判定と因果を確認できる小問を追加しました。予測シナリオはデモの条件に適用でき、リセットからやり直せます。',
+    },
+    en: {
+      title: 'Pre-operation prediction checks added to lessons',
+      summary:
+        'Ten representative lessons, including SQL injection, XSS, CSRF and SSRF, now include optional prediction questions that ask for the outcome before changing the demo, then compare it with the actual verdict and explain why. Scenarios can be applied to the demo and reset.',
+    },
+  },  {
     id: '2026-12-17-lesson-deepdives',
     published: '2026-12-17',
     kind: 'lesson',

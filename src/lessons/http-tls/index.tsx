@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { DemoFrame } from '../../components/DemoFrame'
 import { KeyValue, Switch, Verdict } from '../../components/controls'
+import { PredictionCheck, ResetDemoButton } from '../../components/PredictionCheck'
+import type { PredictionScenario } from '../../components/PredictionCheck'
 import { evaluateTransport } from '../../lib/tls'
 import type { Lang } from '../../lib/i18n'
 import type { Lesson } from '../../types'
@@ -325,8 +327,85 @@ function HttpTlsDemo({ lang }: { lang: Lang }) {
   const t = TEXT[lang]
   const [https, setHttps] = useState(false)
   const [verifyCert, setVerifyCert] = useState(true)
+  const [resetKey, setResetKey] = useState(0)
 
   const result = evaluateTransport({ https, verifyCert, lang })
+
+  const reset = () => {
+    setHttps(false)
+    setVerifyCert(true)
+    setResetKey((key) => key + 1)
+  }
+
+  const scenarios: PredictionScenario[] = lang === 'en'
+    ? [
+        {
+          id: 'http-plain',
+          question: 'The page is served over plain HTTP. What can a network attacker read on the path?',
+          options: [
+            { id: 'all', label: 'The URL, headers and body in the clear' },
+            { id: 'body', label: 'Only the body' },
+            { id: 'none', label: 'Nothing: HTTP is also encrypted' },
+            { id: 'tamper-only', label: 'Nothing is readable, but tampering is detectable' },
+          ],
+          correctId: 'all',
+          explanation: 'HTTP carries the request in cleartext. The path, headers and body are all readable and can be modified along the way.',
+          apply: () => {
+            setHttps(false)
+            setVerifyCert(true)
+          },
+        },
+        {
+          id: 'https-no-verify',
+          question: 'HTTPS is on but certificate verification is off. What is the risk?',
+          options: [
+            { id: 'safe', label: 'Still safe: the traffic is encrypted' },
+            { id: 'mitm', label: 'Encrypted, but a man in the middle can impersonate the site' },
+            { id: 'plain', label: 'The traffic becomes plaintext again' },
+            { id: 'slow', label: 'Only performance gets worse' },
+          ],
+          correctId: 'mitm',
+          explanation: 'Encryption alone does not tell you whom you are talking to. Without verification, an attacker with a forged certificate can stand in the middle.',
+          apply: () => {
+            setHttps(true)
+            setVerifyCert(false)
+          },
+        },
+      ]
+    : [
+        {
+          id: 'http-plain',
+          question: 'ページが HTTP のまま配信されています。経路上の攻撃者は何を読めますか？',
+          options: [
+            { id: 'all', label: 'URL・ヘッダー・本文がそのまま' },
+            { id: 'body', label: '本文だけ' },
+            { id: 'none', label: '何も読めない（HTTP も暗号化される）' },
+            { id: 'tamper-only', label: '読めないが改ざんは検知できる' },
+          ],
+          correctId: 'all',
+          explanation: 'HTTP は平文で運ばれるため、リクエストのパス・ヘッダー・本文がすべて読め、途中で書き換えることもできます。',
+          apply: () => {
+            setHttps(false)
+            setVerifyCert(true)
+          },
+        },
+        {
+          id: 'https-no-verify',
+          question: 'HTTPS に切り替えたが、証明書の検証を無効にしています。何が危険ですか？',
+          options: [
+            { id: 'safe', label: '暗号化されているので安全' },
+            { id: 'mitm', label: '暗号化されても中間者がサイトになりすませる' },
+            { id: 'plain', label: '再び平文に戻る' },
+            { id: 'slow', label: '遅くなるだけで安全性は同じ' },
+          ],
+          correctId: 'mitm',
+          explanation: '暗号化だけでは接続先が本物か確認できません。検証しないと、偽の証明書を持つ攻撃者が間に入り、サイトになりすませます。',
+          apply: () => {
+            setHttps(true)
+            setVerifyCert(false)
+          },
+        },
+      ]
   const requestLine = 'GET /login HTTP/1.1'
   const bodyLine = 'email=alice%40example.test&password=correct-horse'
 
@@ -334,6 +413,8 @@ function HttpTlsDemo({ lang }: { lang: Lang }) {
 
   return (
     <DemoFrame title={t.demoTitle} intro={t.demoIntro}>
+      <PredictionCheck scenarios={scenarios} resetKey={resetKey} />
+      <ResetDemoButton onClick={reset} />
       <div className="demo-grid">
         <Switch label={t.switchHttps} hint={t.switchHttpsHint} checked={https} onChange={setHttps} />
         <Switch

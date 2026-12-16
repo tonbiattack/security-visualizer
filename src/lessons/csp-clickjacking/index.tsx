@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { DemoFrame } from '../../components/DemoFrame';
+import { PredictionCheck, ResetDemoButton } from '../../components/PredictionCheck';
+import type { PredictionScenario } from '../../components/PredictionCheck';
 import { KeyValue, Segmented, Switch, Verdict } from '../../components/controls';
 import { evaluateCsp } from '../../lib/csp';
 import type { CspPolicy } from '../../lib/csp';
@@ -102,14 +104,97 @@ function buildLesson(lang: Lang): Lesson {
     const [allowCdn, setAllowCdn] = useState(false);
     const [usesCdn, setUsesCdn] = useState(false);
     const [frameAncestors, setFrameAncestors] = useState<CspPolicy['frameAncestors']>('unset');
+    const [resetKey, setResetKey] = useState(0);
 
     const result = evaluateCsp(
       { hasInlineScript, unsafeInline, nonce, allowCdn, usesCdn, frameAncestors },
       active,
     );
 
+    const reset = () => {
+      setHasInlineScript(true);
+      setUnsafeInline(true);
+      setNonce(false);
+      setAllowCdn(false);
+      setUsesCdn(false);
+      setFrameAncestors('unset');
+      setResetKey((key) => key + 1);
+    };
+
+    const scenarios: PredictionScenario[] = active === 'en'
+      ? [
+          {
+            id: 'csp-nonce',
+            question: 'The page has an inline script. With nonce enabled and unsafe-inline turned off, does the inline script run?',
+            options: [
+              { id: 'run', label: 'Yes: the nonce matches the inline script tag' },
+              { id: 'blocked', label: 'No: CSP blocks it because unsafe-inline is off' },
+              { id: 'always', label: 'Yes: CSP never blocks inline scripts' },
+              { id: 'cdn', label: 'Only if a CDN is allowed' },
+            ],
+            correctId: 'run',
+            explanation: 'A nonce lets one matching inline script run even without unsafe-inline. The rest of the inline script is blocked.',
+            apply: () => {
+              setHasInlineScript(true);
+              setUnsafeInline(false);
+              setNonce(true);
+            },
+          },
+          {
+            id: 'csp-frame',
+            question: 'frame-ancestors is left unset. What can another site do?',
+            options: [
+              { id: 'none', label: 'Nothing: CSP blocks framing by default' },
+              { id: 'frame', label: 'It can load the page in an iframe (clickjacking risk)' },
+              { id: 'script', label: 'It can inject an inline script' },
+              { id: 'cdn', label: 'It can only read the CDN content' },
+            ],
+            correctId: 'frame',
+            explanation: 'Framing is not blocked unless frame-ancestors is set. Another site can frame the page and overlay UI to trick clicks.',
+            apply: () => {
+              setFrameAncestors('unset');
+            },
+          },
+        ]
+      : [
+          {
+            id: 'csp-nonce',
+            question: 'インラインスクリプトがあるページで、nonce を有効にし unsafe-inline を外すと、スクリプトは実行されますか？',
+            options: [
+              { id: 'run', label: '実行される：nonce が一致するため' },
+              { id: 'blocked', label: '実行されない：unsafe-inline が無いため CSP が遮断する' },
+              { id: 'always', label: '実行される：CSP はインラインを遮断しない' },
+              { id: 'cdn', label: 'CDN を許可したときだけ' },
+            ],
+            correctId: 'run',
+            explanation: 'nonce が一致したインラインスクリプトは unsafe-inline が無くても実行できます。それ以外のインラインスクリプトは遮断されます。',
+            apply: () => {
+              setHasInlineScript(true);
+              setUnsafeInline(false);
+              setNonce(true);
+            },
+          },
+          {
+            id: 'csp-frame',
+            question: 'frame-ancestors を設定していません。別のサイトは何ができますか？',
+            options: [
+              { id: 'none', label: '何もできない：CSP が既定でフレーム化を防ぐ' },
+              { id: 'frame', label: 'ページを iframe に読み込める（クリックジャッキングの危険）' },
+              { id: 'script', label: 'インラインスクリプトを注入できる' },
+              { id: 'cdn', label: 'CDN の内容だけ読める' },
+            ],
+            correctId: 'frame',
+            explanation: 'frame-ancestors を設定しないとフレーム化は防がれません。別サイトがページを iframe に読み込み、UI を重ねてクリックを誘導できます。',
+            apply: () => {
+              setFrameAncestors('unset');
+            },
+          },
+        ]
+
     return (
       <DemoFrame title={text.demoTitle} intro={text.demoIntro} footnote={text.footnote}>
+        <PredictionCheck scenarios={scenarios} resetKey={resetKey} />
+        <ResetDemoButton onClick={reset} />
         <div className="demo-grid">
           <Switch
             label={text.hasInlineLabel}

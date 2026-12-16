@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { DemoFrame } from '../../components/DemoFrame'
 import { KeyValue, Segmented, Switch, Verdict } from '../../components/controls'
+import { PredictionCheck, ResetDemoButton } from '../../components/PredictionCheck'
+import type { PredictionScenario } from '../../components/PredictionCheck'
 import { REQUEST_KINDS, evaluateCors } from '../../lib/cors'
 import type { AllowOrigin, RequestKind } from '../../lib/cors'
 import { useShell } from '../../lib/lang'
@@ -95,6 +97,7 @@ function CorsDemo() {
   const [allowCredentials, setAllowCredentials] = useState(false)
   const [kind, setKind] = useState<RequestKind>('simple-get')
   const [withCredentials, setWithCredentials] = useState(false)
+  const [resetKey, setResetKey] = useState(0)
 
   const result = evaluateCors(
     {
@@ -109,8 +112,92 @@ function CorsDemo() {
 
   const tone = result.verdict === 'blocked' ? 'bad' : result.verdict
 
+  const reset = () => {
+    setAllowOrigin('none')
+    setAllowCredentials(false)
+    setKind('simple-get')
+    setWithCredentials(false)
+    setResetKey((key) => key + 1)
+  }
+
+  const scenarios: PredictionScenario[] = lang === 'en'
+    ? [
+        {
+          id: 'cors-wildcard-creds',
+          question: 'The server returns Allow-Origin: * with Allow-Credentials: true, and the page sends credentials. Can the page read the response?',
+          options: [
+            { id: 'yes', label: 'Yes: the wildcard matches every origin' },
+            { id: 'no', label: 'No: the browser blocks it' },
+            { id: 'preflight', label: 'Yes, but only for JSON POST' },
+            { id: 'depends', label: 'It depends on the request method' },
+          ],
+          correctId: 'no',
+          explanation: 'The specification forbids using * together with credentials. The browser blocks the request, so the response is not readable.',
+          apply: () => {
+            setAllowOrigin('wildcard')
+            setAllowCredentials(true)
+            setWithCredentials(true)
+          },
+        },
+        {
+          id: 'cors-origin-creds',
+          question: 'The server echoes the request origin and allows credentials. The request is a simple GET with cookies. What happens?',
+          options: [
+            { id: 'blocked', label: 'The browser blocks it' },
+            { id: 'readable', label: 'The request is sent and the response is readable' },
+            { id: 'preflight', label: 'A preflight is sent first' },
+            { id: 'noread', label: 'Sent, but the response is not readable' },
+          ],
+          correctId: 'readable',
+          explanation: 'A single matching origin with Allow-Credentials: true is the valid CORS setup. The response is readable for that origin.',
+          apply: () => {
+            setAllowOrigin('origin')
+            setAllowCredentials(true)
+            setWithCredentials(true)
+          },
+        },
+      ]
+    : [
+        {
+          id: 'cors-wildcard-creds',
+          question: 'サーバーが Allow-Origin: * と Allow-Credentials: true を返し、ページが資格情報付きで送信します。レスポンスは読めますか？',
+          options: [
+            { id: 'yes', label: '読める：* はすべてのオリジンに一致する' },
+            { id: 'no', label: '読めない：ブラウザが遮断する' },
+            { id: 'preflight', label: '読めるが JSON POST のときだけ' },
+            { id: 'depends', label: 'リクエストの種類次第' },
+          ],
+          correctId: 'no',
+          explanation: '仕様は * と資格情報の併用を禁止しています。ブラウザが遮断するため、レスポンスは読めません。',
+          apply: () => {
+            setAllowOrigin('wildcard')
+            setAllowCredentials(true)
+            setWithCredentials(true)
+          },
+        },
+        {
+          id: 'cors-origin-creds',
+          question: 'サーバーがリクエストのオリジンをそのまま返し、資格情報も許可する設定です。Cookie 付きの単純 GET を送るとどうなりますか？',
+          options: [
+            { id: 'blocked', label: 'ブラウザが遮断する' },
+            { id: 'readable', label: '送信され、レスポンスも読める' },
+            { id: 'preflight', label: '先にプリフライトが送られる' },
+            { id: 'noread', label: '送信されるがレスポンスは読めない' },
+          ],
+          correctId: 'readable',
+          explanation: '一致したオリジンを返し Allow-Credentials: true も付ける形は正しい CORS 設定です。そのオリジンからレスポンスを読めます。',
+          apply: () => {
+            setAllowOrigin('origin')
+            setAllowCredentials(true)
+            setWithCredentials(true)
+          },
+        },
+      ]
+
   return (
     <DemoFrame title={t.frameTitle} intro={t.frameIntro} footnote={t.footnote}>
+      <PredictionCheck scenarios={scenarios} resetKey={resetKey} />
+      <ResetDemoButton onClick={reset} />
       <div className="demo-grid">
         <Segmented<AllowOrigin>
           label="Access-Control-Allow-Origin"

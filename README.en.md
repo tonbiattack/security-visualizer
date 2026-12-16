@@ -26,6 +26,7 @@ Everything runs in the browser. There is no scanning, exploitation or probing of
 - **Machine-readable output**: JSON export and a CLI for the finding finder and risk assessment.
 - **Static entry pages** per lesson and per language, with OGP, `hreflang` and a sitemap.
 - **Progressive deep dives**: selected lessons include a deep-dive section that walks through the intro, technical detail, practitioner judgement, common misconceptions and residual risk at your own pace. Each item opens on demand, with links to the glossary and prerequisite lessons.
+- **Predict before operating**: ten representative lessons include optional prediction questions that ask for the outcome before changing the demo. Scenarios can be applied to the demo and reset, and compare the prediction with the actual verdict and a causal explanation.
 
 ## Lessons
 

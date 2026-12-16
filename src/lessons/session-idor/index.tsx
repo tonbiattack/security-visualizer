@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { DemoFrame } from '../../components/DemoFrame'
 import { KeyValue, Switch, Verdict } from '../../components/controls'
+import { PredictionCheck, ResetDemoButton } from '../../components/PredictionCheck'
+import type { PredictionScenario } from '../../components/PredictionCheck'
 import { RECORDS, RECORD_TITLES_EN, USERS, authorizeDocument } from '../../lib/authz'
 import { useShell } from '../../lib/lang'
 import type { Lesson } from '../../types'
@@ -79,6 +81,7 @@ function AuthzDemo() {
   const [userId, setUserId] = useState(USERS[0].id)
   const [docId, setDocId] = useState(RECORDS[1].id)
   const [objectLevelCheck, setObjectLevelCheck] = useState(false)
+  const [resetKey, setResetKey] = useState(0)
 
   const result = authorizeDocument(userId, docId, { objectLevelCheck }, lang)
   const user = USERS.find((item) => item.id === userId)
@@ -86,8 +89,91 @@ function AuthzDemo() {
   const docTitle = (id: string, fallback: string) =>
     lang === 'en' ? (RECORD_TITLES_EN[id] ?? fallback) : fallback
 
+  const reset = () => {
+    setUserId(USERS[0].id)
+    setDocId(RECORDS[1].id)
+    setObjectLevelCheck(false)
+    setResetKey((key) => key + 1)
+  }
+
+  const scenarios: PredictionScenario[] = lang === 'en'
+    ? [
+        {
+          id: 'idor-read',
+          question: 'Alice (member) opens doc-77, which Bob owns and marked private. With the object-level check off, what comes back?',
+          options: [
+            { id: 'ok-body', label: 'HTTP 200 and the body' },
+            { id: 'denied', label: 'HTTP 403 Forbidden' },
+            { id: 'notfound', label: 'HTTP 404 Not Found' },
+            { id: 'no-body', label: 'HTTP 200 with an empty body' },
+          ],
+          correctId: 'ok-body',
+          explanation: 'Authentication passed, so a logged-in user is allowed to receive the body without an owner check. Bob’s private document is exposed to Alice.',
+          apply: () => {
+            setUserId(USERS[0].id)
+            setDocId(RECORDS[1].id)
+            setObjectLevelCheck(false)
+          },
+        },
+        {
+          id: 'idor-404',
+          question: 'Now turn on the object-level check. Alice opens doc-77 again. What comes back?',
+          options: [
+            { id: 'ok-body', label: 'HTTP 200 and the body' },
+            { id: 'denied', label: 'HTTP 403 Forbidden' },
+            { id: 'notfound', label: 'HTTP 404 Not Found' },
+            { id: 'empty', label: 'HTTP 204 No Content' },
+          ],
+          correctId: 'notfound',
+          explanation: 'The owner, visibility and role checks fail, and the code returns 404 instead of 403. A 403 would reveal that the document exists, while 404 hides it.',
+          apply: () => {
+            setUserId(USERS[0].id)
+            setDocId(RECORDS[1].id)
+            setObjectLevelCheck(true)
+          },
+        },
+      ]
+    : [
+        {
+          id: 'idor-read',
+          question: 'メンバーの Alice が、Bob 所有の非公開文書 doc-77 を開きます。オブジェクト単位の確認が切れていると、何が返りますか？',
+          options: [
+            { id: 'ok-body', label: 'HTTP 200 と本文' },
+            { id: 'denied', label: 'HTTP 403 Forbidden' },
+            { id: 'notfound', label: 'HTTP 404 Not Found' },
+            { id: 'no-body', label: 'HTTP 200 で本文なし' },
+          ],
+          correctId: 'ok-body',
+          explanation: '認証は通っているため、所有者チェックが無いとログイン済みの利用者に本文が返ります。Bob の非公開文書が Alice に露出します。',
+          apply: () => {
+            setUserId(USERS[0].id)
+            setDocId(RECORDS[1].id)
+            setObjectLevelCheck(false)
+          },
+        },
+        {
+          id: 'idor-404',
+          question: 'オブジェクト単位の確認をオンにして、同じ Alice が doc-77 を開くと何が返りますか？',
+          options: [
+            { id: 'ok-body', label: 'HTTP 200 と本文' },
+            { id: 'denied', label: 'HTTP 403 Forbidden' },
+            { id: 'notfound', label: 'HTTP 404 Not Found' },
+            { id: 'empty', label: 'HTTP 204 No Content' },
+          ],
+          correctId: 'notfound',
+          explanation: '所有者・公開設定・管理者ロールのどれも満たさず、403 ではなく 404 を返します。403 は文書の存在を教えてしまうため、404 で隠します。',
+          apply: () => {
+            setUserId(USERS[0].id)
+            setDocId(RECORDS[1].id)
+            setObjectLevelCheck(true)
+          },
+        },
+      ]
+
   return (
     <DemoFrame title={t.frameTitle} intro={t.frameIntro} footnote={t.footnote}>
+      <PredictionCheck scenarios={scenarios} resetKey={resetKey} />
+      <ResetDemoButton onClick={reset} />
       <div className="demo-grid">
         <div className="field">
           <label className="field__label" htmlFor="authz-user">

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { DemoFrame } from '../../components/DemoFrame'
 import { KeyValue, Switch, Verdict } from '../../components/controls'
+import { PredictionCheck, ResetDemoButton } from '../../components/PredictionCheck'
+import type { PredictionScenario } from '../../components/PredictionCheck'
 import { challengeFor, evaluateOAuth, newVerifier } from '../../lib/oauth'
 import { useShell } from '../../lib/lang'
 import type { Lesson } from '../../types'
@@ -110,6 +112,7 @@ function OAuthDemo() {
   const [attackerHasCode, setAttackerHasCode] = useState(true)
   const [attackerHasVerifier, setAttackerHasVerifier] = useState(false)
   const [attackerInjectsCode, setAttackerInjectsCode] = useState(false)
+  const [resetKey, setResetKey] = useState(0)
 
   const [verifier, setVerifier] = useState(() => newVerifier())
   const [challenge, setChallenge] = useState('')
@@ -136,8 +139,127 @@ function OAuthDemo() {
     lang,
   )
 
+  const reset = () => {
+    setUsePkce(false)
+    setUseStateParam(false)
+    setStrictRedirect(true)
+    setAttackerHasCode(true)
+    setAttackerHasVerifier(false)
+    setAttackerInjectsCode(false)
+    setVerifier(newVerifier())
+    setResetKey((key) => key + 1)
+  }
+
+  const scenarios: PredictionScenario[] = lang === 'en'
+    ? [
+        {
+          id: 'oauth-no-pkce',
+          question: 'PKCE is off and the attacker intercepted the authorization code. Who can exchange it for a token?',
+          options: [
+            { id: 'attacker', label: 'The attacker' },
+            { id: 'client', label: 'Only the legitimate client' },
+            { id: 'nobody', label: 'Nobody: the code is single-use' },
+            { id: 'both', label: 'Both the client and the attacker' },
+          ],
+          correctId: 'attacker',
+          explanation: 'Without PKCE the code alone is enough to exchange for a token. The attacker who intercepted it can get the token.',
+          apply: () => {
+            setUsePkce(false)
+            setAttackerHasCode(true)
+            setAttackerHasVerifier(false)
+          },
+        },
+        {
+          id: 'oauth-pkce',
+          question: 'PKCE is on and the attacker has the code but not the code_verifier. Who gets the token?',
+          options: [
+            { id: 'attacker', label: 'The attacker' },
+            { id: 'client', label: 'Only the legitimate client' },
+            { id: 'nobody', label: 'Nobody' },
+            { id: 'both', label: 'Both' },
+          ],
+          correctId: 'client',
+          explanation: 'The token endpoint checks that the verifier matches the challenge. The attacker lacks the verifier, so only the client can exchange the code.',
+          apply: () => {
+            setUsePkce(true)
+            setAttackerHasCode(true)
+            setAttackerHasVerifier(false)
+          },
+        },
+        {
+          id: 'oauth-login-csrf',
+          question: 'The attacker injects their own authorization code and state is not verified. What happens?',
+          options: [
+            { id: 'login-csrf', label: 'The victim’s session is bound to the attacker’s account (login CSRF)' },
+            { id: 'blocked', label: 'The server rejects the code' },
+            { id: 'attacker-token', label: 'The attacker gets the victim’s token' },
+            { id: 'nothing', label: 'Nothing: PKCE prevents it' },
+          ],
+          correctId: 'login-csrf',
+          explanation: 'Without state verification the client cannot tell whose authorization response this is, so the victim ends up logged in as the attacker.',
+          apply: () => {
+            setUseStateParam(false)
+            setAttackerInjectsCode(true)
+          },
+        },
+      ]
+    : [
+        {
+          id: 'oauth-no-pkce',
+          question: 'PKCE なしで、攻撃者が認可コードを横取りしました。トークンに交換できるのは誰ですか？',
+          options: [
+            { id: 'attacker', label: '攻撃者' },
+            { id: 'client', label: '正規のクライアントだけ' },
+            { id: 'nobody', label: '誰もできない（コードは使い捨て）' },
+            { id: 'both', label: 'クライアントと攻撃者の両方' },
+          ],
+          correctId: 'attacker',
+          explanation: 'PKCE が無いと認可コードだけでトークンに交換できます。横取りした攻撃者がトークンを取得できます。',
+          apply: () => {
+            setUsePkce(false)
+            setAttackerHasCode(true)
+            setAttackerHasVerifier(false)
+          },
+        },
+        {
+          id: 'oauth-pkce',
+          question: 'PKCE ありで、攻撃者はコードを持っていますが code_verifier は知りません。トークンを得るのは誰ですか？',
+          options: [
+            { id: 'attacker', label: '攻撃者' },
+            { id: 'client', label: '正規のクライアントだけ' },
+            { id: 'nobody', label: '誰も得られない' },
+            { id: 'both', label: '両方' },
+          ],
+          correctId: 'client',
+          explanation: 'トークンエンドポイントは verifier が challenge と一致するか確認します。攻撃者は verifier を持たないため、クライアントだけが交換できます。',
+          apply: () => {
+            setUsePkce(true)
+            setAttackerHasCode(true)
+            setAttackerHasVerifier(false)
+          },
+        },
+        {
+          id: 'oauth-login-csrf',
+          question: '攻撃者が自分の認可コードを差し込み、state を照合していません。何が起きますか？',
+          options: [
+            { id: 'login-csrf', label: '被害者のセッションが攻撃者のアカウントに結び付く（ログイン CSRF）' },
+            { id: 'blocked', label: 'サーバーがコードを拒否する' },
+            { id: 'attacker-token', label: '攻撃者が被害者のトークンを得る' },
+            { id: 'nothing', label: '何も起きない：PKCE が防ぐ' },
+          ],
+          correctId: 'login-csrf',
+          explanation: 'state を照合しないと、クライアントは誰の認可応答か判別できず、被害者が攻撃者のアカウントでログインした状態になります。',
+          apply: () => {
+            setUseStateParam(false)
+            setAttackerInjectsCode(true)
+          },
+        },
+      ]
+
   return (
     <DemoFrame title={t.frameTitle} intro={t.frameIntro} footnote={t.footnote}>
+      <PredictionCheck scenarios={scenarios} resetKey={resetKey} />
+      <ResetDemoButton onClick={reset} />
       <div className="demo-grid">
         <Switch label={t.pkceLabel} hint={t.pkceHint} checked={usePkce} onChange={setUsePkce} />
         <Switch label={t.stateLabel} hint={t.stateHint} checked={useStateParam} onChange={setUseStateParam} />
