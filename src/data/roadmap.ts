@@ -217,6 +217,7 @@ export const ROADMAP_ROUTES: RoadmapRoute[] = [
     ],
     links: [
       { to: '/practice/architecture', label: { ja: '構成シミュレーター', en: 'Architecture simulator' } },
+      { to: '/practice/layers', label: { ja: 'レイヤー別セキュリティ構成', en: 'Layered security architecture' } },
       { to: '/practice/defenses', label: { ja: '防御策の組合せ', en: 'Defenses comparison' } },
       { to: '/review', label: { ja: '設計レビュー', en: 'Design review' } },
       { to: '/compare', label: { ja: 'Before / After 比較', en: 'Before / After comparison' } },
@@ -257,6 +258,7 @@ export const ROADMAP_ROUTES: RoadmapRoute[] = [
     ],
     links: [
       { to: '/practice/architecture', label: { ja: '構成シミュレーター', en: 'Architecture simulator' } },
+      { to: '/practice/layers', label: { ja: 'レイヤー別セキュリティ構成', en: 'Layered security architecture' } },
       { to: '/review', label: { ja: '設計レビュー', en: 'Design review' } },
       { to: '/compare', label: { ja: 'Before / After 比較', en: 'Before / After comparison' } },
       { to: '/practice/owners', label: { ja: '対策の持ち主', en: 'Control owners' } },
@@ -297,6 +299,7 @@ export const ROADMAP_ROUTES: RoadmapRoute[] = [
       { to: '/review', label: { ja: '設計レビュー', en: 'Design review' } },
       { to: '/compare', label: { ja: 'Before / After 比較', en: 'Before / After comparison' } },
       { to: '/practice/architecture', label: { ja: '構成シミュレーター', en: 'Architecture simulator' } },
+      { to: '/practice/layers', label: { ja: 'レイヤー別セキュリティ構成', en: 'Layered security architecture' } },
       { to: '/quiz', label: { ja: '実務クイズ', en: 'Practice quiz' } },
     ],
   },

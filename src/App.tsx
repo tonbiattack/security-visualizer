@@ -35,6 +35,7 @@ import { MasteryPage } from './pages/MasteryPage';
 import { GraphPage } from './pages/GraphPage';
 import { QuizPage } from './pages/QuizPage';
 import { LanguageExamplesPage } from './pages/LanguageExamplesPage';
+import { LayerArchitecturePage } from './pages/LayerArchitecturePage';
 import { LangContext, useShell } from './lib/lang';
 import { LANG_STORAGE_KEY, langFromPath, pathForLang, readLang, writeLang, SHELL_TEXT, type Lang } from './lib/i18n';
 
@@ -175,6 +176,7 @@ function Shell() {
           <Route path="/practice/owasp" element={<OwaspPage />} />
           <Route path="/practice/search" element={<SearchPage />} />
           <Route path="/practice/languages" element={<LanguageExamplesPage />} />
+          <Route path="/practice/layers" element={<LayerArchitecturePage />} />
           <Route path="/review" element={<ReviewPage />} />
           <Route path="/review/ai" element={<AiReviewPage />} />
           <Route path="/compare" element={<ComparePage />} />
