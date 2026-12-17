@@ -122,13 +122,20 @@ test.describe('教材ページ', () => {
     await expect(page).toHaveURL(/#\/lessons\/http-tls$/);
   });
 
-  test('図解の上では ←→ が教材移動ではなく手順移動になる', async ({ page }) => {
+  test('図解にフォーカスしているときは ←→ が教材移動ではなく手順移動になる', async ({ page }) => {
     await page.goto('/#/lessons/csrf');
     const flow = page.locator('.flow');
-    await flow.hover();
+    await flow.focus();
     await page.keyboard.press('ArrowRight');
     await expect(flow.getByText('2 / 6')).toBeVisible();
     await expect(page).toHaveURL(/#\/lessons\/csrf$/);
+  });
+
+  test('図解の上にマウスを置いただけでは ←→ の教材移動を妨げない', async ({ page }) => {
+    await page.goto('/#/lessons/csrf');
+    await page.locator('.flow').hover();
+    await page.keyboard.press('ArrowRight');
+    await expect(page).toHaveURL(/#\/lessons\/sql-injection$/);
   });
   test('参考資料は新しいタブで開く', async ({ page }) => {
     await page.goto('/#/lessons/xss');
