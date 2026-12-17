@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { NewTabLink } from '../components/NewTabLink';
 import { ProfileForm } from '../components/ProfileForm';
 import { DEFENSES, DEFENSE_EN } from '../data/practice/defenses';
 import { compareDesign, compareToJson, compareToMarkdown, CHANGE_META, CHANGE_META_EN, SNAPSHOT_DEFAULT, type CompareResult, type DesignSnapshot } from '../lib/compare';
@@ -246,9 +247,9 @@ export function ComparePage() {
               <li key={topic.topicId} className={`compare-item compare-item--${topic.change}`}>
                 <div className="compare-item__head">
                   <span className={`change-badge change-badge--${meta[topic.change].tone}`}>{meta[topic.change].label}</span>
-                  <Link className="compare-item__title" to={`/lessons/${topic.lessonSlug}`}>
+                  <NewTabLink className="compare-item__title" to={`/lessons/${topic.lessonSlug}`}>
                     {topic.title}
-                  </Link>
+                  </NewTabLink>
                   <span className="compare-item__status">
                     {topic.beforeStatus} → {topic.afterStatus}
                   </span>

@@ -20,9 +20,12 @@ test.describe('教材ページ', () => {
     await details.first().locator('summary').click();
     await expect(details.first()).toHaveAttribute('open', '');
     await expect(details.first()).toContainText('入門');
-    await section.getByRole('link', { name: 'SQL インジェクション' }).first().click();
-    await expect(page).toHaveURL(/#\/glossary#term-sql-injection-SQL/);
-    await expect(page.locator('[id="term-sql-injection-SQL インジェクション"]')).toBeInViewport();
+    const [glossary] = await Promise.all([
+      page.waitForEvent('popup'),
+      section.getByRole('link', { name: 'SQL インジェクション' }).first().click(),
+    ]);
+    await expect(glossary).toHaveURL(/#\/glossary#term-sql-injection-SQL/);
+    await expect(glossary.locator('[id="term-sql-injection-SQL インジェクション"]')).toBeInViewport();
   });
 
   test('深掘りを持たない教材では節と目次項目を出さない', async ({ page }) => {
@@ -161,15 +164,14 @@ test.describe('教材ページ', () => {
       section.getByRole('heading', { level: 3, name: 'サントリーホールディングス株式会社' }),
     ).toBeVisible();
     await expect(section.getByText('一般的な学習上の関連').first()).toBeVisible();
-    await expect(
-      section.getByRole('link', { name: '個別ケース: /cases?case=suntory-cloud-files' }),
-    ).toBeVisible();
+    const link = section.getByRole('link', { name: '個別ケース: /cases?case=suntory-cloud-files' });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', /noopener/);
 
-    await section
-      .getByRole('link', { name: '個別ケース: /cases?case=suntory-cloud-files' })
-      .click();
-    await expect(page).toHaveURL(/#\/cases\?case=suntory-cloud-files/);
-    const card = page.locator('#incident-suntory-cloud-files');
+    const [cases] = await Promise.all([page.waitForEvent('popup'), link.click()]);
+    await expect(cases).toHaveURL(/#\/cases\?case=suntory-cloud-files/);
+    const card = cases.locator('#incident-suntory-cloud-files');
     await expect(card).toBeVisible();
     await expect(card).toBeFocused();
   });

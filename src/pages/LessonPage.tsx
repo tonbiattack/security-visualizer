@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { NewTabLink } from '../components/NewTabLink';
 import { BeginnerGuide } from '../components/BeginnerGuide';
 import { CodeBlock } from '../components/CodeBlock';
 import { FlowDiagram } from '../components/FlowDiagram';
@@ -354,9 +355,9 @@ export function LessonPage() {
             </button>
           ))}
         </div>
-        <Link to="/roadmap" className="lesson-progress__roadmap">
+        <NewTabLink to="/roadmap" className="lesson-progress__roadmap">
           {lang === 'en' ? 'Open the roadmap' : 'ロードマップで見る'}
-        </Link>
+        </NewTabLink>
       </div>
 
       {prerequisites.length > 0 ? (
@@ -369,7 +370,7 @@ export function LessonPage() {
             return (
               <span key={slug}>
                 {index > 0 ? ', ' : null}
-                <Link to={`/lessons/${slug}`}>{priorTitle}</Link>
+                <NewTabLink to={`/lessons/${slug}`}>{priorTitle}</NewTabLink>
               </span>
             );
           })}
@@ -574,9 +575,9 @@ export function LessonPage() {
                       ))}
                   </ul>
                   <p className="checklist__links">
-                    <Link className="case-link" to={caseHref(incident.id)}>
+                    <NewTabLink className="case-link" to={caseHref(incident.id)}>
                       {c.caseLink}: {caseHref(incident.id)}
-                    </Link>
+                    </NewTabLink>
                   </p>
                 </section>
               ))}

@@ -8,17 +8,23 @@ test('診断指摘から教材、リスク判定へ進める', async ({ page }) 
   await expect(page.getByRole('status')).toHaveText('1 件 「CWE-614」');
   await expect(page.getByRole('heading', { name: 'Secure 属性のない Cookie' })).toBeVisible();
 
-  await page.getByRole('link', { name: /原因と対策を確認する/ }).click();
-  await expect(page).toHaveURL(/#\/lessons\/cookie-attributes$/);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Cookie の属性');
+  const [lesson] = await Promise.all([
+    page.waitForEvent('popup'),
+    page.getByRole('link', { name: /原因と対策を確認する/ }).click(),
+  ]);
+  await expect(lesson).toHaveURL(/#\/lessons\/cookie-attributes$/);
+  await expect(lesson.getByRole('heading', { level: 1 })).toContainText('Cookie の属性');
+  await lesson.close();
 
-  await page.goBack();
   await expect(page.getByRole('status')).toHaveText('1 件 「CWE-614」');
 
-  await page.getByRole('link', { name: /リスク判定で確認する/ }).click();
-  await expect(page).toHaveURL(/#\/risk\?topic=cookie-flags$/);
-  await expect(page.getByRole('tab', { name: 'Cookie' })).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByText(/要追加調査/)).toBeVisible();
+  const [risk] = await Promise.all([
+    page.waitForEvent('popup'),
+    page.getByRole('link', { name: /リスク判定で確認する/ }).click(),
+  ]);
+  await expect(risk).toHaveURL(/#\/risk\?topic=cookie-flags$/);
+  await expect(risk.getByRole('tab', { name: 'Cookie' })).toHaveAttribute('aria-selected', 'true');
+  await expect(risk.getByText(/要追加調査/)).toBeVisible();
 });
 
 test('直リンクと戻る操作でテーマと検索語が保たれる', async ({ page }) => {
@@ -27,10 +33,12 @@ test('直リンクと戻る操作でテーマと検索語が保たれる', async
   await expect(page.getByRole('heading', { level: 2 })).toContainText('SQL');
 
   await page.goto('/#/findings?q=CWE-89');
-  await page.getByRole('link', { name: /リスク判定で確認する/ }).click();
-  await expect(page.getByRole('tab', { name: 'SQLi' })).toHaveAttribute('aria-selected', 'true');
-
-  await page.goBack();
+  const [risk] = await Promise.all([
+    page.waitForEvent('popup'),
+    page.getByRole('link', { name: /リスク判定で確認する/ }).click(),
+  ]);
+  await expect(risk.getByRole('tab', { name: 'SQLi' })).toHaveAttribute('aria-selected', 'true');
+  await risk.close();
   await expect(page.getByRole('status')).toHaveText('1 件 「CWE-89」');
 });
 
@@ -58,12 +66,19 @@ test('モバイルとダークモードでも一連の導線が使える', async
   await page.getByRole('button', { name: 'ダーク' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
-  await page.getByRole('link', { name: /原因と対策を確認する/ }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('ディレクトリトラバーサル');
+  const [lesson] = await Promise.all([
+    page.waitForEvent('popup'),
+    page.getByRole('link', { name: /原因と対策を確認する/ }).click(),
+  ]);
+  await expect(lesson.getByRole('heading', { level: 1 })).toContainText('ディレクトリトラバーサル');
+  await lesson.close();
 
-  await page.goBack();
-  await page.getByRole('link', { name: /リスク判定で確認する/ }).click();
-  await expect(page.getByRole('tab', { name: 'パス' })).toHaveAttribute('aria-selected', 'true');
+  const [risk] = await Promise.all([
+    page.waitForEvent('popup'),
+    page.getByRole('link', { name: /リスク判定で確認する/ }).click(),
+  ]);
+  await expect(risk.getByRole('tab', { name: 'パス' })).toHaveAttribute('aria-selected', 'true');
+  await risk.close();
 
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

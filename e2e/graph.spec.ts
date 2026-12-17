@@ -21,9 +21,12 @@ test.describe('教材の関連図', () => {
     await expect(order.locator('li').last()).toHaveClass(/is-current/);
     await expect(order.locator('a').first()).toHaveAttribute('href', /\/lessons\/http-tls$/);
 
-    await page.locator('.graph-focus__open').click();
-    await expect(page).toHaveURL(/#\/lessons\/jwt$/);
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('JWT');
+    const [lesson] = await Promise.all([
+      page.waitForEvent('popup'),
+      page.locator('.graph-focus__open').click(),
+    ]);
+    await expect(lesson).toHaveURL(/#\/lessons\/jwt$/);
+    await expect(lesson.getByRole('heading', { level: 1 })).toContainText('JWT');
   });
 
   test('カテゴリで絞り込み、URL のクエリから同じ状態を復元できる', async ({ page }) => {
@@ -45,8 +48,8 @@ test.describe('教材の関連図', () => {
     const other = page.locator('.graph-neighbors__group a').first();
     await other.focus();
     await expect(other).toBeFocused();
-    await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(/#\/lessons\//);
+    const [lesson] = await Promise.all([page.waitForEvent('popup'), page.keyboard.press('Enter')]);
+    await expect(lesson).toHaveURL(/#\/lessons\//);
   });
 
   test('英語表示では英語のラベルと教材名で表示される', async ({ page }) => {

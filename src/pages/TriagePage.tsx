@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { NewTabLink } from '../components/NewTabLink';
 import { useShell } from '../lib/lang';
 
 interface TriageStep {
@@ -214,7 +215,7 @@ export function TriagePage() {
 
         <p className="note">
           {text.note}
-          <Link to="/owners">{text.owners}</Link>
+          <NewTabLink to="/owners">{text.owners}</NewTabLink>
           {text.noteAfter}
         </p>
       </section>

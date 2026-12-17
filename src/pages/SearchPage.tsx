@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { NewTabLink } from '../components/NewTabLink';
 import {
   KIND_LABEL,
   KIND_LABEL_EN,
@@ -149,14 +150,14 @@ export function SearchPage() {
               <ul className="search-list">
                 {items.map((item) => (
                   <li key={item.id}>
-                    <Link className="search-item" to={item.href}>
+                    <NewTabLink className="search-item" to={item.href}>
                       <span className="search-item__title">
                         {lang === 'en' ? (item.titleEn ?? item.title) : item.title}
                       </span>
                       <span className="search-item__detail">
                         {lang === 'en' ? (item.detailEn ?? item.detail) : item.detail}
                       </span>
-                    </Link>
+                    </NewTabLink>
                   </li>
                 ))}
               </ul>

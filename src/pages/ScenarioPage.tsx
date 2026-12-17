@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { NewTabLink } from '../components/NewTabLink';
 import { SCENARIOS, ZONE_LABEL, ZONE_ORDER, type LocalText, type Scenario } from '../data/scenarios';
 import { useShell } from '../lib/lang';
 import {
@@ -262,9 +263,9 @@ export function ScenarioPage() {
         <p className="scenario-lessons">
           {t.lessons}:{' '}
           {scenario.lessons.map((slug) => (
-            <Link key={slug} to={`/lessons/${slug}`}>
+            <NewTabLink key={slug} to={`/lessons/${slug}`}>
               {lessonLabel(slug, lang)}
-            </Link>
+            </NewTabLink>
           ))}
         </p>
       </section>

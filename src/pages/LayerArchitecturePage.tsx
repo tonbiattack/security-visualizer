@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { NewTabLink } from '../components/NewTabLink';
 import {
   ARCHITECTURE_LABELS,
   ARCHITECTURE_ORDER,
@@ -447,11 +448,11 @@ export function LayerArchitecturePage() {
                 <ul className="layer-card__lessons">
                   {layer.lessons.map((slug) => (
                     <li key={slug}>
-                      <Link to={`/lessons/${slug}`}>
+                      <NewTabLink to={`/lessons/${slug}`}>
                         {lang === 'en'
                           ? (LESSON_EN[slug]?.title ?? LESSON_TITLE.get(slug) ?? slug)
                           : (LESSON_TITLE.get(slug) ?? slug)}
-                      </Link>
+                      </NewTabLink>
                     </li>
                   ))}
                 </ul>
@@ -567,18 +568,18 @@ export function LayerArchitecturePage() {
       <nav className="layer-architecture__related" aria-label={text.relatedTools}>
         <h2 className="section-title">{text.relatedTools}</h2>
         <div className="tool-grid">
-          <Link className="tool-card" to="/practice/scenarios">
+          <NewTabLink className="tool-card" to="/practice/scenarios">
             <span className="tool-card__title">{text.toolScenarios}</span>
-          </Link>
-          <Link className="tool-card" to="/review">
+          </NewTabLink>
+          <NewTabLink className="tool-card" to="/review">
             <span className="tool-card__title">{text.toolReview}</span>
-          </Link>
-          <Link className="tool-card" to="/practice/languages">
+          </NewTabLink>
+          <NewTabLink className="tool-card" to="/practice/languages">
             <span className="tool-card__title">{text.toolLanguages}</span>
-          </Link>
-          <Link className="tool-card" to="/compare">
+          </NewTabLink>
+          <NewTabLink className="tool-card" to="/compare">
             <span className="tool-card__title">{text.toolCompare}</span>
-          </Link>
+          </NewTabLink>
         </div>
       </nav>
     </article>

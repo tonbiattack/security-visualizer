@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { NewTabLink } from '../components/NewTabLink';
 import { getLesson } from '../data/lessons';
 import { lessonEn } from '../data/lessonsI18n';
 import { useHomeText } from '../lib/i18n';
@@ -91,7 +91,7 @@ export function MasteryPage() {
             const title = (en ? lessonEn(slug)?.title : undefined) ?? lesson.title;
             return (
               <li key={slug}>
-                <Link to={`/lessons/${slug}`}>{title}</Link>
+                <NewTabLink to={`/lessons/${slug}`}>{title}</NewTabLink>
               </li>
             );
           })}
@@ -170,9 +170,9 @@ export function MasteryPage() {
           </p>
         ) : null}
         <div className="roadmap-summary__actions">
-          <Link className="chip" to="/quiz">
+          <NewTabLink className="chip" to="/quiz">
             {en ? 'Open quiz' : 'クイズを開く'}
-          </Link>
+          </NewTabLink>
           <button
             type="button"
             className={`btn${confirmProgress ? ' btn--danger' : ''}`}
@@ -281,9 +281,9 @@ export function MasteryPage() {
                 ) : null}
                 {renderUnstarted(category)}
                 <p className="mastery-card__links">
-                  <Link className="chip" to="/quiz">
+                  <NewTabLink className="chip" to="/quiz">
                     {en ? 'Review with a quiz' : 'クイズで復習'}
-                  </Link>
+                  </NewTabLink>
                 </p>
               </article>
             );
@@ -320,7 +320,7 @@ export function MasteryPage() {
                   ) : null}
                   <p className="mastery-wrong__meta">
                     {en ? 'Related lesson' : '関連教材'}:{' '}
-                    <Link to={`/lessons/${item.question.lessonSlug}`}>{lessonTitle}</Link>
+                    <NewTabLink to={`/lessons/${item.question.lessonSlug}`}>{lessonTitle}</NewTabLink>
                   </p>
                 </li>
               );

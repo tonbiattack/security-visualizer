@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
+import { NewTabLink } from '../components/NewTabLink';
 import { CATEGORIES } from '../data/categories'
 import { LESSONS, getLesson } from '../data/lessons'
 import { lessonEn } from '../data/lessonsI18n'
@@ -245,9 +246,9 @@ export function GraphPage() {
                   const isCurrent = lesson.slug === selected?.slug
                   return (
                     <li key={lesson.slug} className={`graph-overview__item${isCurrent ? ' is-current' : ''}`}>
-                      <Link to={graphHref(category, lesson.slug)} aria-current={isCurrent ? 'true' : undefined}>
+                      <NewTabLink to={graphHref(category, lesson.slug)} aria-current={isCurrent ? 'true' : undefined}>
                         {titleOf(lesson, lang)}
-                      </Link>
+                      </NewTabLink>
                       <span className="graph-overview__meta">
                         {text.counts.prerequisite} {n.prerequisite.length} · {text.counts.advanced}{' '}
                         {n.advanced.length} · {text.counts.related} {n.related.length} · {text.counts.defense}{' '}
@@ -266,9 +267,9 @@ export function GraphPage() {
         <section className="graph-focus" aria-labelledby="graph-focus-title">
           <div className="graph-focus__head">
             <h2 id="graph-focus-title">{text.focusTitle(centerTitle)}</h2>
-            <Link className="graph-focus__open" to={`/lessons/${selected.slug}`}>
+            <NewTabLink className="graph-focus__open" to={`/lessons/${selected.slug}`}>
               {text.openLesson} →
-            </Link>
+            </NewTabLink>
           </div>
 
           <figure className="graph-diagram">
@@ -339,7 +340,7 @@ export function GraphPage() {
                         if (!lesson) return null
                         return (
                           <li key={slug}>
-                            <Link to={`/lessons/${slug}`}>{titleOf(lesson, lang)}</Link>
+                            <NewTabLink to={`/lessons/${slug}`}>{titleOf(lesson, lang)}</NewTabLink>
                           </li>
                         )
                       })}
@@ -358,9 +359,9 @@ export function GraphPage() {
                   const isCurrent = slug === selected.slug
                   return (
                     <li key={slug} className={isCurrent ? 'is-current' : undefined}>
-                      <Link to={`/lessons/${slug}`} aria-current={isCurrent ? 'true' : undefined}>
+                      <NewTabLink to={`/lessons/${slug}`} aria-current={isCurrent ? 'true' : undefined}>
                         {titleOf(lesson, lang)}
-                      </Link>
+                      </NewTabLink>
                       {isCurrent ? <span className="graph-order__current">{text.current}</span> : null}
                     </li>
                   )

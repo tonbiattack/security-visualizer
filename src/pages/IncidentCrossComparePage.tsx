@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { NewTabLink } from '../components/NewTabLink';
 import {
   INCIDENT_KIND_LABELS,
   INCIDENT_ROLE_LABELS,
@@ -330,9 +331,9 @@ export function IncidentCrossComparePage() {
                     aria-labelledby={`compare-incident-${incident.id}`}
                   >
                     <h4 id={`compare-incident-${incident.id}`} className="compare-incident__title">
-                      <Link to={`/cases?case=${incident.id}`}>
+                      <NewTabLink to={`/cases?case=${incident.id}`}>
                         {lang === 'en' ? incident.organizationEn : incident.organization}
-                      </Link>
+                      </NewTabLink>
                     </h4>
                     <div className="case-card__badges">
                       <span className="case-badge">{INCIDENT_KIND_LABELS[incident.kind][lang]}</span>
@@ -397,7 +398,7 @@ export function IncidentCrossComparePage() {
                     <ul className="case-sources">
                       {[incident.primaryLesson, ...incident.relatedLessons].map((slug) => (
                         <li key={slug}>
-                          <Link to={`/lessons/${slug}`}>{lessonLabel(slug, lang)}</Link>
+                          <NewTabLink to={`/lessons/${slug}`}>{lessonLabel(slug, lang)}</NewTabLink>
                         </li>
                       ))}
                     </ul>
@@ -438,9 +439,9 @@ export function IncidentCrossComparePage() {
                 {rows.map(({ incident, comparison }) => (
                   <tr key={incident.id}>
                     <th scope="row">
-                      <Link to={`/cases?case=${incident.id}`}>
+                      <NewTabLink to={`/cases?case=${incident.id}`}>
                         {lang === 'en' ? incident.organizationEn : incident.organization}
-                      </Link>
+                      </NewTabLink>
                     </th>
                     <td>{INCIDENT_KIND_LABELS[incident.kind][lang]}</td>
                     <td>{INCIDENT_ROLE_LABELS[incident.role][lang]}</td>
@@ -476,7 +477,7 @@ export function IncidentCrossComparePage() {
                       <ul className="compare-table__links">
                         {[incident.primaryLesson, ...incident.relatedLessons].map((slug) => (
                           <li key={slug}>
-                            <Link to={`/lessons/${slug}`}>{lessonLabel(slug, lang)}</Link>
+                            <NewTabLink to={`/lessons/${slug}`}>{lessonLabel(slug, lang)}</NewTabLink>
                           </li>
                         ))}
                       </ul>

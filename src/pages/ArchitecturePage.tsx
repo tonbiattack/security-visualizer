@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { NewTabLink } from '../components/NewTabLink';
 import { Segmented } from '../components/controls';
 import {
   ARCH_DEFAULT,
@@ -208,9 +209,9 @@ export function ArchitecturePage() {
                   <li key={finding.topicId} className="arch-item">
                     <div className="arch-item__head">
                       <h4 className="arch-item__title">{finding.title}</h4>
-                      <Link className="arch-item__lesson" to={`/lessons/${finding.lessonSlug}`}>
+                      <NewTabLink className="arch-item__lesson" to={`/lessons/${finding.lessonSlug}`}>
                         {text.lesson} <span aria-hidden="true">→</span>
-                      </Link>
+                      </NewTabLink>
                     </div>
                     <p className="arch-item__reason">{finding.reason}</p>
                     <ul className="arch-item__checks">

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { NewTabLink } from '../components/NewTabLink';
 import { categoryOf } from '../data/categories';
 import { FINDINGS } from '../data/findings';
 import { FINDING_EN } from '../data/findingsI18n';
@@ -182,13 +183,13 @@ export function FindingsPage() {
 
                 <div className="finding__aside">
                   <p className="finding__lesson">{lessonTitle ?? finding.lessonSlug}</p>
-                  <Link className="finding__go" to={`/lessons/${finding.lessonSlug}`}>
+                  <NewTabLink className="finding__go" to={`/lessons/${finding.lessonSlug}`}>
                     {text.toLesson} <span aria-hidden="true">→</span>
-                  </Link>
+                  </NewTabLink>
                   {finding.riskTopic ? (
-                    <Link className="finding__go finding__go--risk" to={`/risk?topic=${finding.riskTopic}`}>
+                    <NewTabLink className="finding__go finding__go--risk" to={`/risk?topic=${finding.riskTopic}`}>
                       {text.toRisk} <span aria-hidden="true">→</span>
-                    </Link>
+                    </NewTabLink>
                   ) : null}
                 </div>
 

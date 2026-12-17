@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { NewTabLink } from '../components/NewTabLink';
 import { ProfileForm } from '../components/ProfileForm';
 import { ROLE_EN } from '../data/practice/rolesI18n';
 import {
@@ -140,7 +141,7 @@ export function ReviewPage() {
         <p className="lesson__summary">{t.summary}</p>
         <p className="lesson__meta">{t.meta(RULES_VERSION, Object.keys(lang === 'en' ? PM_LABELS_EN : PM_LABELS).length)}</p>
         <p className="note">
-          <Link to="/review/ai">{lang === 'en' ? 'AI / LLM design review and residual risk →' : 'AI・LLM システム向け設計レビューと残存リスク →'}</Link>
+          <NewTabLink to="/review/ai">{lang === 'en' ? 'AI / LLM design review and residual risk →' : 'AI・LLM システム向け設計レビューと残存リスク →'}</NewTabLink>
         </p>
       </header>
 
@@ -217,9 +218,9 @@ export function ReviewPage() {
                     <p className="checklist__links">
                       {t.lessons}
                       {item.lessons.map((slug) => (
-                        <Link key={slug} to={`/lessons/${slug}`}>
+                        <NewTabLink key={slug} to={`/lessons/${slug}`}>
                           {lessonLabel(slug, lang)}
-                        </Link>
+                        </NewTabLink>
                       ))}
                       {item.sources.map((source) => (
                         <a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer">

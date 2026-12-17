@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { NewTabLink } from '../components/NewTabLink';
 import { CHAIN_SCENARIOS, CHAIN_MAP } from '../data/practice/chains';
 import { CHAIN_EN } from '../data/practice/chainsI18n';
 import { LESSONS } from '../data/lessons';
@@ -155,7 +156,7 @@ export function ChainPage() {
         <ul className="link-list">
           {scenario.lessons.map((slug) => (
             <li key={slug}>
-              <Link to={`/lessons/${slug}`}>{LESSON_TITLE.get(slug) ?? slug}</Link>
+              <NewTabLink to={`/lessons/${slug}`}>{LESSON_TITLE.get(slug) ?? slug}</NewTabLink>
             </li>
           ))}
         </ul>

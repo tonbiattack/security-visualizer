@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { Link } from 'react-router-dom';
+
+import { NewTabLink } from '../components/NewTabLink';
 import { lessonLabel } from '../lib/review';
 import { DEFAULT_FILTERS, categoryLabel, formatSeed, generateSession, hashSeed } from '../lib/quizGen';
 import type { QuizSession } from '../lib/quizGen';
@@ -326,7 +327,7 @@ export function ChallengeQuiz({ lang, seed }: { lang: Lang; seed?: string }) {
               <ul>
                 {missedLessons.map((slug) => (
                   <li key={slug}>
-                    <Link to={`/lessons/${slug}`}>{lessonLabel(slug, lang)}</Link>
+                    <NewTabLink to={`/lessons/${slug}`}>{lessonLabel(slug, lang)}</NewTabLink>
                   </li>
                 ))}
               </ul>
@@ -514,9 +515,9 @@ export function ChallengeQuiz({ lang, seed }: { lang: Lang; seed?: string }) {
               </p>
               <p className="challenge__lesson">
                 {t.lesson}:{' '}
-                <Link to={`/lessons/${question.lessonSlug}`}>
+                <NewTabLink to={`/lessons/${question.lessonSlug}`}>
                   {lessonLabel(question.lessonSlug, lang)}
-                </Link>
+                </NewTabLink>
               </p>
             </div>
             <button

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
+import { NewTabLink } from '../components/NewTabLink';
 import { QUIZ_QUESTIONS, scoreQuiz } from '../data/quiz';
 import type { QuizQuestion } from '../data/quiz';
 import { lessonLabel } from '../lib/review';
@@ -252,7 +253,7 @@ function FixedQuiz({ lang }: { lang: Lang }) {
                   );
                 })()}
                 <p className="quiz__related">
-                  {t.lesson}: <Link to={`/lessons/${question.lessonSlug}`}>{lessonLabel(question.lessonSlug, lang)}</Link>
+                  {t.lesson}: <NewTabLink to={`/lessons/${question.lessonSlug}`}>{lessonLabel(question.lessonSlug, lang)}</NewTabLink>
                 </p>
               </div>
             ) : null}
@@ -357,7 +358,7 @@ function QuestionCard({
           <h4 className="quiz-explain__title">{t.residual}</h4>
           <p>{question.residualRisk[lang]}</p>
           <p className="quiz-explain__lesson">
-            {t.lesson}: <Link to={`/lessons/${question.lessonSlug}`}>{lessonLabel(question.lessonSlug, lang)}</Link>
+            {t.lesson}: <NewTabLink to={`/lessons/${question.lessonSlug}`}>{lessonLabel(question.lessonSlug, lang)}</NewTabLink>
           </p>
           <p className="quiz-explain__refs">
             {t.references}:{' '}
@@ -707,7 +708,7 @@ function RandomQuiz({ lang }: { lang: Lang }) {
                     <ul>
                       {missedLessons.map((slug) => (
                         <li key={slug}>
-                          <Link to={`/lessons/${slug}`}>{lessonLabel(slug, lang)}</Link>
+                          <NewTabLink to={`/lessons/${slug}`}>{lessonLabel(slug, lang)}</NewTabLink>
                         </li>
                       ))}
                     </ul>
