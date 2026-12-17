@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { NewTabLink } from '../components/NewTabLink';
 import { LESSONS, getLessonEn } from '../data/lessons';
 import { allGlossaryEntries, searchGlossary } from '../lib/glossary';
 import { useShell } from '../lib/lang';
@@ -174,14 +175,14 @@ export function GlossaryPage() {
                     <span>{text.aliases}:</span> {entry.aliases.join(' / ')}
                   </p>
                 ) : null}
-                <Link className="glossary__lesson" to={`/lessons/${entry.lessonSlug}`}>
+                <NewTabLink className="glossary__lesson" to={`/lessons/${entry.lessonSlug}`}>
                   <span className="glossary__lesson-label">{text.lessonLabel}</span>
                   <span className="glossary__lesson-title">{title}</span>
                   <span className="glossary__lesson-arrow" aria-hidden="true">
                     →
                   </span>
                   <span className="visually-hidden">{text.openLesson}</span>
-                </Link>
+                </NewTabLink>
               </li>
             );
           })}

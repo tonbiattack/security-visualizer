@@ -1,5 +1,6 @@
-﻿import { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { NewTabLink } from '../components/NewTabLink';
 import {
   EXAMPLE_STATUS_LABELS,
   LANGUAGE_EXAMPLES_CHECKED,
@@ -305,11 +306,11 @@ export function LanguageExamplesPage() {
           <ul>
             {theme.relatedLessons.map((slug) => (
               <li key={slug}>
-                <Link to={`/lessons/${slug}`}>
+                <NewTabLink to={`/lessons/${slug}`}>
                   {lang === 'en'
                     ? (LESSON_EN[slug]?.title ?? LESSON_TITLE.get(slug) ?? slug)
                     : (LESSON_TITLE.get(slug) ?? slug)}
-                </Link>
+                </NewTabLink>
               </li>
             ))}
           </ul>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
+import { NewTabLink } from '../components/NewTabLink';
 import { RISK_TOPICS } from '../data/riskTopics';
 import {
   LEVEL_META,
@@ -203,9 +204,9 @@ export function RiskPage() {
             </h2>
             <p className="risk__topic-sub">{lang === 'en' ? topic.subtitleEn ?? topic.subtitle : topic.subtitle}</p>
           </div>
-          <Link className="btn btn--ghost" to={`/lessons/${topic.lessonSlug}`}>
+          <NewTabLink className="btn btn--ghost" to={`/lessons/${topic.lessonSlug}`}>
             {lang === 'en' ? 'Lesson' : '教材'}: {lang === 'en' ? topic.lessonTitleEn ?? topic.lessonTitle : topic.lessonTitle} <span aria-hidden="true">→</span>
-          </Link>
+          </NewTabLink>
         </div>
 
         <div className="risk__verdict" aria-live="polite">

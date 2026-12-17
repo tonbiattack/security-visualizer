@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { NewTabLink } from './NewTabLink';
 import type { LessonDeepDive as LessonDeepDiveData } from '../data/lessonDeepDives';
 import { GLOSSARY } from '../data/practice/glossary';
 import { getLesson, getLessonEn } from '../data/lessons';
@@ -136,9 +136,9 @@ export function LessonDeepDive({ deepDive, slug, lang }: { deepDive: LessonDeepD
           <ul className="chips">
             {deepDive.terms.map((term) => (
               <li key={term}>
-                <Link className="chip" to={termHref(slug, term)}>
+                <NewTabLink className="chip" to={termHref(slug, term)}>
                   {term}
-                </Link>
+                </NewTabLink>
               </li>
             ))}
           </ul>
@@ -155,7 +155,7 @@ export function LessonDeepDive({ deepDive, slug, lang }: { deepDive: LessonDeepD
               const title = lang === 'en' ? getLessonEn(next)?.title ?? lesson.title : lesson.title;
               return (
                 <li key={next}>
-                  <Link to={`/lessons/${next}`}>{title}</Link>
+                  <NewTabLink to={`/lessons/${next}`}>{title}</NewTabLink>
                 </li>
               );
             })}

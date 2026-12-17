@@ -13,17 +13,23 @@ test.describe('診断の指摘からの逆引き', () => {
     await page.getByRole('searchbox', { name: /指摘名・別名・CWE/ }).fill('CWE-79');
     await expect(page.getByRole('status')).toContainText('1 件');
     await expect(page.getByRole('heading', { name: /クロスサイトスクリプティング/ })).toBeVisible();
-    await page.getByRole('link', { name: /原因と対策を確認する/ }).click();
-    await expect(page).toHaveURL(/#\/lessons\/xss/);
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('XSS');
+    const [lesson] = await Promise.all([
+      page.waitForEvent('popup'),
+      page.getByRole('link', { name: /原因と対策を確認する/ }).click(),
+    ]);
+    await expect(lesson).toHaveURL(/#\/lessons\/xss/);
+    await expect(lesson.getByRole('heading', { level: 1 })).toContainText('XSS');
   });
 
   test('新しい指摘（CWE-22）からトラバーサル教材へ遷移できる', async ({ page }) => {
     await page.goto('/#/findings');
     await page.getByRole('searchbox', { name: /指摘名・別名・CWE/ }).fill('CWE-22');
     await expect(page.getByRole('status')).toContainText('1 件');
-    await page.getByRole('link', { name: /原因と対策を確認する/ }).click();
-    await expect(page).toHaveURL(/#\/lessons\/directory-traversal/);
+    const [lesson] = await Promise.all([
+      page.waitForEvent('popup'),
+      page.getByRole('link', { name: /原因と対策を確認する/ }).click(),
+    ]);
+    await expect(lesson).toHaveURL(/#\/lessons\/directory-traversal/);
   });
 
   test('該当が無いときは一覧への導線を出す', async ({ page }) => {

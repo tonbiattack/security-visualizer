@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { NewTabLink } from '../components/NewTabLink';
 import { CVES, CWE_INFO, type CveEntry } from '../data/cves';
 import { lessonLabel } from '../lib/review';
 import { useShell } from '../lib/lang';
@@ -134,9 +135,9 @@ export function CvesPage() {
         <h1 className="lesson__title">{t.heading}</h1>
         <p className="lesson__summary">{t.summary}</p>
         <p className="case-quiz__link">
-          <Link className="btn btn--ghost" to="/sources">
+          <NewTabLink className="btn btn--ghost" to="/sources">
             {lang === 'en' ? 'Update operations' : '更新運用'}
-          </Link>
+          </NewTabLink>
         </p>
       </header>
 
@@ -270,7 +271,7 @@ export function CvesPage() {
             <ul className="case-cve-lessons">
               {entry.lessons.map((lesson) => (
                 <li key={lesson.slug}>
-                  <Link to={`/lessons/${lesson.slug}`}>{lessonLabel(lesson.slug)}</Link>{' '}
+                  <NewTabLink to={`/lessons/${lesson.slug}`}>{lessonLabel(lesson.slug)}</NewTabLink>{' '}
                   <span className="case-badge">{lesson.relation === 'direct' ? t.direct : t.reference}</span>
                   <span className="case-muted">
                     {t.lessonNote} {lesson.note[lang]}

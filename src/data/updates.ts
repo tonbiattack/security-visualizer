@@ -19,6 +19,22 @@ export interface UpdateEntry {
 
 export const UPDATES: UpdateEntry[] = [
   {
+    id: '2026-12-17-reference-links-new-tab',
+    published: '2026-12-17',
+    kind: 'fix',
+    url: '/#/lessons/xss',
+    ja: {
+      title: '参照リンクを新しいタブで開くように変更',
+      summary:
+        '関連教材・用語集・個別ケース・関連ツールなどの参照リンクを新しいタブで開くようにしました。読んでいるページの位置や入力状態を保ったまま参照できます。ヘッダーや前後移動などの主な導線は同じタブで移動します。',
+    },
+    en: {
+      title: 'Reference links now open in a new tab',
+      summary:
+        'Related lessons, glossary terms, individual incident cases and related tools now open in a new tab so the page you are reading keeps its position and input state. Primary navigation such as the header and previous/next links stays in the same tab.',
+    },
+  },
+  {
     id: '2026-12-17-quiz-challenge',
     published: '2026-12-17',
     kind: 'tool',

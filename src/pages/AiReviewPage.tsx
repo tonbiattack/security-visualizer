@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { NewTabLink } from '../components/NewTabLink';
 import {
   AI_MODEL_HOSTING_LABEL,
   AI_MODEL_HOSTING_LABEL_EN,
@@ -320,9 +321,9 @@ export function AiReviewPage() {
                     <p className="checklist__links">
                       {t.lessons}
                       {item.lessons.map((slug) => (
-                        <Link key={slug} to={`/lessons/${slug}`}>
+                        <NewTabLink key={slug} to={`/lessons/${slug}`}>
                           {lessonLabel(slug, lang)}
-                        </Link>
+                        </NewTabLink>
                       ))}
                       {item.sources.map((source) => (
                         <a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer">

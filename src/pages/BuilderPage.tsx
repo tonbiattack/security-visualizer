@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { NewTabLink } from '../components/NewTabLink';
 import { LESSON_EN } from '../data/lessonsI18n';
 import { LESSONS } from '../data/lessons';
 import { useShell } from '../lib/lang';
@@ -234,9 +235,9 @@ export function BuilderPage() {
                   <div className="flow__body">
                     <p className="flow__label">{item.label}</p>
                     <p className="flow__role">{item.role}</p>
-                    <Link className="flow__lesson" to={`/lessons/${item.lessonSlug}`}>
+                    <NewTabLink className="flow__lesson" to={`/lessons/${item.lessonSlug}`}>
                       {text.lesson}: {lessonTitle(item.lessonSlug)}
-                    </Link>
+                    </NewTabLink>
                   </div>
                   <div className="flow__actions">
                     <button type="button" className="btn btn--ghost" onClick={() => move(index, -1)} disabled={index === 0} aria-label={text.up(item.label)}>
@@ -282,7 +283,7 @@ export function BuilderPage() {
               </div>
               <p className="checklist__reason">{note.risk}</p>
               <p className="checklist__links">
-                {text.lesson}: <Link to={`/lessons/${note.slug}`}>{lessonTitle(note.slug)}</Link>
+                {text.lesson}: <NewTabLink to={`/lessons/${note.slug}`}>{lessonTitle(note.slug)}</NewTabLink>
               </p>
             </li>
           ))}

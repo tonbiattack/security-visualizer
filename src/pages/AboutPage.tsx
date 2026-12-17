@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { NewTabLink } from '../components/NewTabLink';
 import { CATEGORIES } from '../data/categories';
 import { LESSONS } from '../data/lessons';
 import { LESSON_EN } from '../data/lessonsI18n';
@@ -80,15 +81,15 @@ export function AboutPage() {
         <p>
           {en ? (
             <>
-              The lesson list is not the only entry point. <Link to="/findings">Finder</Link> maps finding
-              names, aliases and CWE numbers to lessons. <Link to="/risk">Risk check</Link> orders work from
+              The lesson list is not the only entry point. <NewTabLink to="/findings">Finder</NewTabLink> maps finding
+              names, aliases and CWE numbers to lessons. <NewTabLink to="/risk">Risk check</NewTabLink> orders work from
               exposure, authentication and existing controls.
             </>
           ) : (
             <>
               教材を読む入口は、一覧だけではありません。診断レポートの指摘名・別名・CWE 番号から対応する教材を
-              引ける「<Link to="/findings">逆引き検索</Link>」と、公開範囲・認証方式・既存の対策から修正の優先度を
-              整理する「<Link to="/risk">リスク判定</Link>」を用意しています。
+              引ける「<NewTabLink to="/findings">逆引き検索</NewTabLink>」と、公開範囲・認証方式・既存の対策から修正の優先度を
+              整理する「<NewTabLink to="/risk">リスク判定</NewTabLink>」を用意しています。
             </>
           )}
         </p>
@@ -178,7 +179,7 @@ export function AboutPage() {
             const title = en ? (LESSON_EN[slug]?.title ?? lesson.title) : lesson.title;
             return (
               <li key={slug}>
-                <Link to={`/lessons/${slug}`}>{title}</Link> — {en ? (VOLATILE_EN[slug] ?? '') : reason}
+                <NewTabLink to={`/lessons/${slug}`}>{title}</NewTabLink> — {en ? (VOLATILE_EN[slug] ?? '') : reason}
               </li>
             );
           })}
@@ -271,13 +272,13 @@ export function AboutPage() {
           {en ? (
             <>
               Entry points for using lessons in design reviews and finding triage live under{' '}
-              <Link to="/practice">Practice</Link>: architecture simulator, control combinations, triage,
+              <NewTabLink to="/practice">Practice</NewTabLink>: architecture simulator, control combinations, triage,
               impact chains, control owners, OWASP coverage and cross search. Conditions are fictional, input
               is calculated in the browser, and nothing is stored or sent.
             </>
           ) : (
             <>
-              教材の内容を設計の確認や診断結果の整理に使うための入口を用意しています（<Link to="/practice">実務で使う</Link>）。
+              教材の内容を設計の確認や診断結果の整理に使うための入口を用意しています（<NewTabLink to="/practice">実務で使う</NewTabLink>）。
               構成シミュレーター、防御策の組合せ、指摘の整理、影響の連鎖、対策の持ち主、OWASP 対応表、横断検索の 7 つです。
               条件は架空のもので、入力はブラウザ内だけで計算し、保存・送信しません。
             </>

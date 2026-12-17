@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
+import { NewTabLink } from '../components/NewTabLink';
 import { DIFFICULTY_LABEL, lessonDifficulty } from '../data/lessonLevels';
 import { LESSONS, getLesson } from '../data/lessons';
 import { lessonEn } from '../data/lessonsI18n';
@@ -81,9 +82,9 @@ export function RoadmapPage() {
               </span>
               <div className="roadmap-item__body">
                 <div className="roadmap-item__head">
-                  <Link className="roadmap-item__link" to={`/lessons/${lesson.slug}`}>
+                  <NewTabLink className="roadmap-item__link" to={`/lessons/${lesson.slug}`}>
                     {text.title}
-                  </Link>
+                  </NewTabLink>
                   <span className={`level level--${level}`}>{DIFFICULTY_LABEL[level][lang]}</span>
                 </div>
                 <p className="roadmap-item__summary">{text.summary}</p>
@@ -97,7 +98,7 @@ export function RoadmapPage() {
                       return (
                         <span key={slug}>
                           {i > 0 ? ', ' : null}
-                          <Link to={`/lessons/${slug}`}>{priorText.title}</Link>
+                          <NewTabLink to={`/lessons/${slug}`}>{priorText.title}</NewTabLink>
                         </span>
                       );
                     })}
@@ -276,9 +277,9 @@ export function RoadmapPage() {
         {route.links && route.links.length > 0 ? (
           <nav className="roadmap-links" aria-label={en ? 'Related practice tools' : '関連する実務ツール'}>
             {route.links.map((link) => (
-              <Link key={link.to} className="chip" to={link.to}>
+              <NewTabLink key={link.to} className="chip" to={link.to}>
                 {link.label[lang]}
-              </Link>
+              </NewTabLink>
             ))}
           </nav>
         ) : null}
@@ -290,11 +291,11 @@ export function RoadmapPage() {
           : '進捗はこのブラウザ内にだけ保存され、どのルートでも同じ教材の進捗として共有されます。クイズの履歴とは別に管理されます。'}
       </p>
       <p className="note">
-        <Link to="/syllabus">
+        <NewTabLink to="/syllabus">
           {en
             ? 'See how the lessons map to the Information Security Specialist Examination syllabus'
             : '情報処理安全確保支援士試験のシラバスとの対応を見る'}
-        </Link>
+        </NewTabLink>
       </p>
     </div>
   );

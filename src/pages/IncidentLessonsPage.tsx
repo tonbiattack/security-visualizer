@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import { NewTabLink } from '../components/NewTabLink';
 import {
   INCIDENT_KIND_LABELS,
   INCIDENT_ROLE_LABELS,
@@ -135,9 +136,9 @@ export function IncidentLessonsPage() {
             {incidents.map(({ incident, link }) => (
               <li key={incident.id}>
                 <span className="case-badge">{LESSON_TAG_BASIS_LABELS[link.basis][lang]}</span>{' '}
-                <Link to={`/cases?case=${incident.id}`}>
+                <NewTabLink to={`/cases?case=${incident.id}`}>
                   {lang === 'en' ? incident.organizationEn : incident.organization}
-                </Link>
+                </NewTabLink>
                 <span className="case-card__summary"> — {link.reason[lang]}</span>
               </li>
             ))}
@@ -149,7 +150,7 @@ export function IncidentLessonsPage() {
           {tag.lessons.map((slug, index) => (
             <span key={slug}>
               {index > 0 ? ' / ' : null}
-              <Link to={`/lessons/${slug}`}>{lessonLabel(slug, lang)}</Link>
+              <NewTabLink to={`/lessons/${slug}`}>{lessonLabel(slug, lang)}</NewTabLink>
             </span>
           ))}
         </p>
@@ -162,7 +163,7 @@ export function IncidentLessonsPage() {
             {tag.reviewItems.map((id, index) => (
               <span key={id}>
                 {index > 0 ? ' / ' : null}
-                <Link to="/review">{reviewTitles.get(id) ?? id}</Link>
+                <NewTabLink to="/review">{reviewTitles.get(id) ?? id}</NewTabLink>
               </span>
             ))}
           </p>
@@ -177,7 +178,7 @@ export function IncidentLessonsPage() {
             return (
               <span key={id}>
                 {index > 0 ? ' / ' : null}
-                <Link to={href}>{id}</Link>
+                <NewTabLink to={href}>{id}</NewTabLink>
               </span>
             );
           })}
@@ -189,15 +190,15 @@ export function IncidentLessonsPage() {
             const category = OWASP_MAP.get(id as OwaspId);
             return (
               <span key={id}>
-                <Link to={`/owasp#${id}`}>
+                <NewTabLink to={`/owasp#${id}`}>
                   {id} {category ? (lang === 'en' ? category.name : category.nameJa) : ''}
-                </Link>{' '}
+                </NewTabLink>{' '}
               </span>
             );
           })}
           {tag.cwes.map((cwe) => (
             <span key={cwe}>
-              <Link to={`/findings?q=${encodeURIComponent(cwe)}`}>{cwe}</Link>{' '}
+              <NewTabLink to={`/findings?q=${encodeURIComponent(cwe)}`}>{cwe}</NewTabLink>{' '}
             </span>
           ))}
         </p>
@@ -259,9 +260,9 @@ export function IncidentLessonsPage() {
               aria-labelledby={`tag-incident-title-${incident.id}`}
             >
               <h3 id={`tag-incident-title-${incident.id}`} className="case-card__title">
-                <Link to={`/cases?case=${incident.id}`}>
+                <NewTabLink to={`/cases?case=${incident.id}`}>
                   {lang === 'en' ? incident.organizationEn : incident.organization}
-                </Link>
+                </NewTabLink>
               </h3>
               <p className="case-card__badges">
                 <span className="case-badge">{INCIDENT_KIND_LABELS[incident.kind][lang]}</span>
@@ -273,7 +274,7 @@ export function IncidentLessonsPage() {
                   return (
                     <li key={link.tagId}>
                       <span className="case-badge">{LESSON_TAG_BASIS_LABELS[link.basis][lang]}</span>{' '}
-                      <Link to={`/cases/lessons#${link.tagId}`}>{tag?.label[lang] ?? link.tagId}</Link>
+                      <NewTabLink to={`/cases/lessons#${link.tagId}`}>{tag?.label[lang] ?? link.tagId}</NewTabLink>
                       <span className="case-card__summary"> — {link.reason[lang]}</span>
                     </li>
                   );

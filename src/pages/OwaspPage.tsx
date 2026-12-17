@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { NewTabLink } from '../components/NewTabLink';
 import { OWASP_CATEGORIES, OWASP_CHECKED, OWASP_SOURCE, OWASP_VERSION } from '../data/practice/owasp';
 import { OWASP_EN, OWASP_NOTE_EN } from '../data/practice/owaspI18n';
 import { LESSONS } from '../data/lessons';
@@ -127,11 +128,11 @@ export function OwaspPage() {
                         const note = lang === 'en' ? OWASP_NOTE_EN[`${mapping.lessonSlug}:${category.id}`] : mapping.note;
                         return (
                           <li key={mapping.lessonSlug}>
-                            <Link to={`/lessons/${mapping.lessonSlug}`}>
+                            <NewTabLink to={`/lessons/${mapping.lessonSlug}`}>
                               {lang === 'en'
                                 ? (LESSON_EN[mapping.lessonSlug]?.title ?? LESSON_TITLE.get(mapping.lessonSlug) ?? mapping.lessonSlug)
                                 : (LESSON_TITLE.get(mapping.lessonSlug) ?? mapping.lessonSlug)}
-                            </Link>
+                            </NewTabLink>
                             <span className={`coverage coverage--${mapping.level}`}>
                               {mapping.level === 'direct' ? text.levelDirect : text.levelPartial}
                             </span>
@@ -151,9 +152,9 @@ export function OwaspPage() {
                 <p className="owasp-card__cwes">
                   <span className="owasp-card__label">{text.cwesLabel}</span>{' '}
                   {category.cwes.map((cwe) => (
-                    <Link key={cwe} className="cwe" to={`/findings?cwe=${encodeURIComponent(cwe)}`}>
+                    <NewTabLink key={cwe} className="cwe" to={`/findings?cwe=${encodeURIComponent(cwe)}`}>
                       {cwe}
-                    </Link>
+                    </NewTabLink>
                   ))}
                 </p>
               </section>

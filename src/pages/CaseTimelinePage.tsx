@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { NewTabLink } from '../components/NewTabLink';
 import {
   INCIDENT_KIND_LABELS,
   REAL_INCIDENTS,
@@ -267,7 +268,7 @@ export function CaseTimelinePage() {
                     {group.events.map((event) => (
                       <li key={event.id}>
                         <span className="case-badge">{TIMELINE_KIND_LABELS[event.kind][lang]}</span>{' '}
-                        <Link to={event.href}>{event.organization[lang]}</Link>
+                        <NewTabLink to={event.href}>{event.organization[lang]}</NewTabLink>
                         <span className="case-card__summary"> — {event.label[lang]}</span>
                       </li>
                     ))}
@@ -293,9 +294,9 @@ export function CaseTimelinePage() {
             <ul className="case-sources">
               {unknown.occurredUnknown.map((incident) => (
                 <li key={incident.id}>
-                  <Link to={`/cases?case=${incident.id}`}>
+                  <NewTabLink to={`/cases?case=${incident.id}`}>
                     {lang === 'en' ? incident.organizationEn : incident.organization}
-                  </Link>
+                  </NewTabLink>
                 </li>
               ))}
             </ul>
@@ -307,9 +308,9 @@ export function CaseTimelinePage() {
             <ul className="case-sources">
               {unknown.detectedUnknown.map((incident) => (
                 <li key={incident.id}>
-                  <Link to={`/cases?case=${incident.id}`}>
+                  <NewTabLink to={`/cases?case=${incident.id}`}>
                     {lang === 'en' ? incident.organizationEn : incident.organization}
-                  </Link>
+                  </NewTabLink>
                 </li>
               ))}
             </ul>
@@ -334,9 +335,9 @@ export function CaseTimelinePage() {
               <ul className="case-sources">
                 {group.incidents.map((incident) => (
                   <li key={incident.id}>
-                    <Link to={`/cases?case=${incident.id}`}>
+                    <NewTabLink to={`/cases?case=${incident.id}`}>
                       {lang === 'en' ? incident.organizationEn : incident.organization}
-                    </Link>{' '}
+                    </NewTabLink>{' '}
                     <span className="case-badge">{INCIDENT_KIND_LABELS[incident.kind][lang]}</span>
                   </li>
                 ))}

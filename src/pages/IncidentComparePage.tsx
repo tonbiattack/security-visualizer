@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { NewTabLink } from '../components/NewTabLink';
 import { INCIDENT_BEFORE_AFTERS, type IncidentBeforeAfter } from '../data/incidentBeforeAfters';
 import { REAL_INCIDENTS, lessonsForIncident } from '../data/cases';
 import { DEFENSE_EN } from '../data/practice/defenses';
@@ -332,9 +333,9 @@ export function IncidentComparePage() {
             {t.factsChecked}: <time dateTime={incident.lastChecked}>{incident.lastChecked}</time>
           </p>
           <p className="checklist__links">
-            <Link className="case-link" to={`/cases?case=${encodeURIComponent(incident.id)}`}>
+            <NewTabLink className="case-link" to={`/cases?case=${encodeURIComponent(incident.id)}`}>
               {t.factsReadCase}
-            </Link>
+            </NewTabLink>
           </p>
         </div>
       </section>
@@ -449,9 +450,9 @@ export function IncidentComparePage() {
               <li key={topic.topicId} className={`compare-item compare-item--${topic.change}`}>
                 <div className="compare-item__head">
                   <span className={`change-badge change-badge--${meta[topic.change].tone}`}>{meta[topic.change].label}</span>
-                  <Link className="compare-item__title" to={`/lessons/${topic.lessonSlug}`}>
+                  <NewTabLink className="compare-item__title" to={`/lessons/${topic.lessonSlug}`}>
                     {topic.title}
-                  </Link>
+                  </NewTabLink>
                   <span className="compare-item__status">
                     {statusLabel(topic.beforeStatus)} → {statusLabel(topic.afterStatus)}
                   </span>
@@ -471,7 +472,7 @@ export function IncidentComparePage() {
           {lessons.map((entry, index) => (
             <span key={entry.slug}>
               {index > 0 ? ' / ' : null}
-              <Link to={`/lessons/${entry.slug}`}>{lessonLabel(entry.slug, lang)}</Link>
+              <NewTabLink to={`/lessons/${entry.slug}`}>{lessonLabel(entry.slug, lang)}</NewTabLink>
             </span>
           ))}
         </p>

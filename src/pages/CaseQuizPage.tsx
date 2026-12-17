@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { NewTabLink } from '../components/NewTabLink';
 import { CASE_QUIZ } from '../data/caseQuiz';
 import { REAL_INCIDENTS } from '../data/cases';
 import { useShell } from '../lib/lang';
@@ -202,9 +203,9 @@ export function CaseQuizPage() {
               <strong>{t.explanation}:</strong> {question.explanation[lang]}
             </p>
             {caseId ? (
-              <Link className="case-link" to={`/cases?case=${question.caseId}`}>
+              <NewTabLink className="case-link" to={`/cases?case=${question.caseId}`}>
                 {t.openCase}
-              </Link>
+              </NewTabLink>
             ) : null}
           </div>
         ) : null}

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { NewTabLink } from '../components/NewTabLink';
 import { REAL_INCIDENTS } from '../data/cases';
 import { CVES } from '../data/cves';
 import {
@@ -211,7 +212,7 @@ export function SourceOpsPage() {
                   <tr key={`${row.kind}-${row.id}`}>
                     <td>{row.kind === 'case' ? text.kindCase : text.kindCve}</td>
                     <td>
-                      <Link to={row.href}>{row.name}</Link>
+                      <NewTabLink to={row.href}>{row.name}</NewTabLink>
                     </td>
                     <td>{row.lastChecked}</td>
                     <td>{daysSince(row.lastChecked, now)}</td>
@@ -240,7 +241,7 @@ export function SourceOpsPage() {
                   {item.kind === 'case' ? text.kindCase : text.kindCve} · {item.reason === 'followup-due' ? text.reasonFollowup : text.reasonRecheck}
                 </p>
                 <h3 className="owasp-card__title">
-                  <Link to={item.href}>{item.title[lang]}</Link>
+                  <NewTabLink to={item.href}>{item.title[lang]}</NewTabLink>
                 </h3>
                 <p className="owasp-card__summary">
                   {item.lastChecked}（{item.daysSinceChecked}日）
@@ -296,10 +297,10 @@ export function SourceOpsPage() {
         </h2>
         <ul className="source-ops__links">
           <li>
-            <Link to="/cases">{text.casesLink}</Link>
+            <NewTabLink to="/cases">{text.casesLink}</NewTabLink>
           </li>
           <li>
-            <Link to="/cves">{text.cvesLink}</Link>
+            <NewTabLink to="/cves">{text.cvesLink}</NewTabLink>
           </li>
           <li>
             <a href="/feed.xml">{text.feedLink}</a>

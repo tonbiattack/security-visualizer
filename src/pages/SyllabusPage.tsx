@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { NewTabLink } from '../components/NewTabLink';
 import {
   SYLLABUS_AM2_SOURCE,
   SYLLABUS_AM2_VERSION,
@@ -201,11 +202,11 @@ export function SyllabusPage() {
                       <ul className="owasp-card__lessons">
                         {item.lessons.map((slug) => (
                           <li key={slug}>
-                            <Link to={`/lessons/${slug}`}>
+                            <NewTabLink to={`/lessons/${slug}`}>
                               {lang === 'en'
                                 ? (LESSON_EN[slug]?.title ?? LESSON_TITLE.get(slug) ?? slug)
                                 : (LESSON_TITLE.get(slug) ?? slug)}
-                            </Link>
+                            </NewTabLink>
                           </li>
                         ))}
                       </ul>
@@ -224,9 +225,9 @@ export function SyllabusPage() {
       </section>
 
       <p className="note">
-        <Link to="/roadmap">{text.roadmapLink}</Link>
+        <NewTabLink to="/roadmap">{text.roadmapLink}</NewTabLink>
         {' ・ '}
-        <Link to="/owasp">{text.owaspLink}</Link>
+        <NewTabLink to="/owasp">{text.owaspLink}</NewTabLink>
       </p>
       <p className="note">{text.footer}</p>
     </article>

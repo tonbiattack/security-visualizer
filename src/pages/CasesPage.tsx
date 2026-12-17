@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { NewTabLink } from '../components/NewTabLink';
 import {
   CASE_STUDIES,
   INCIDENT_KIND_LABELS,
@@ -499,16 +500,16 @@ export function CasesPage() {
                 <span key={entry.slug}>
                   {index > 0 ? ' / ' : null}
                   <span>{entry.role === 'primary' ? t.primaryLesson : t.relatedLesson}</span>:{' '}
-                  <Link to={`/lessons/${entry.slug}`}>{lessonLabel(entry.slug, lang)}</Link>{' '}
+                  <NewTabLink to={`/lessons/${entry.slug}`}>{lessonLabel(entry.slug, lang)}</NewTabLink>{' '}
                   <span className="case-badge">{LESSON_RELATION_LABELS[entry.relation.type][lang]}</span>
                 </span>
               ))}
               <button type="button" className="case-link" onClick={() => copyLink(incident.id)}>
                 {copiedId === incident.id ? t.copied : t.share}
               </button>
-              <Link className="case-link" to={caseHref(incident.id)}>
+              <NewTabLink className="case-link" to={caseHref(incident.id)}>
                 #{incident.id}
-              </Link>
+              </NewTabLink>
             </p>
             <p className="checklist__links">
               {lang === 'en' ? 'Lesson tags:' : '教訓タグ:'}{' '}
@@ -517,7 +518,7 @@ export function CasesPage() {
                 return (
                   <span key={link.tagId}>
                     {index > 0 ? ' / ' : null}
-                    <Link to={`/cases/lessons#${link.tagId}`}>{tag?.label[lang] ?? link.tagId}</Link>{' '}
+                    <NewTabLink to={`/cases/lessons#${link.tagId}`}>{tag?.label[lang] ?? link.tagId}</NewTabLink>{' '}
                     <span className="case-badge">{LESSON_TAG_BASIS_LABELS[link.basis][lang]}</span>
                   </span>
                 );
@@ -580,7 +581,7 @@ export function CasesPage() {
                 </div>
               </dl>
               <p className="checklist__links">
-                {t.lesson} <Link to={`/lessons/${entry.lessonSlug}`}>{lessonLabel(entry.lessonSlug)}</Link>
+                {t.lesson} <NewTabLink to={`/lessons/${entry.lessonSlug}`}>{lessonLabel(entry.lessonSlug)}</NewTabLink>
                 {entry.sources.map((source) => (
                   <a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer">
                     {t.source} {source.label}
