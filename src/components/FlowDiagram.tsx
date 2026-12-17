@@ -122,9 +122,6 @@ export function FlowDiagram({ steps, caption, autoPlay = false }: FlowDiagramPro
       onFocus={() => {
         activeDiagram = idRef.current;
       }}
-      onPointerEnter={() => {
-        activeDiagram = idRef.current;
-      }}
     >
       <div className="flow__canvas">
         <svg

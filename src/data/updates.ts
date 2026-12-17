@@ -19,6 +19,22 @@ export interface UpdateEntry {
 
 export const UPDATES: UpdateEntry[] = [
   {
+    id: '2026-12-17-lesson-arrow-keys-hover',
+    published: '2026-12-17',
+    kind: 'fix',
+    url: '/#/lessons/csrf',
+    ja: {
+      title: '図解にマウスを置いただけで ←→ の教材移動が止まる問題を修正',
+      summary:
+        '図解の上にマウスを置いただけの状態で ←→ キーが図解の手順移動に取られ、前後の教材へ移動できなくなっていました。図解にフォーカスしているときだけ ←→ で手順を移動し、それ以外は前後の教材へ移動するようにしました。',
+    },
+    en: {
+      title: 'Arrow-key lesson navigation no longer blocked by hovering a diagram',
+      summary:
+        'Hovering over a diagram used to capture the arrow keys for stepping through the diagram, so previous/next lesson navigation stopped working. Arrow keys now step through a diagram only while it has keyboard focus; otherwise they move between lessons.',
+    },
+  },
+  {
     id: '2026-12-17-reference-links-new-tab',
     published: '2026-12-17',
     kind: 'fix',
